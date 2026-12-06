@@ -175,7 +175,13 @@ export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor =
 
 // Las páginas de una persona (/fernanda): quien entra desde ahí queda marcado, para saber que vino por ella
 export const PAGINAS = ['fernanda'];
-export const paginaDe = (req) => { const p = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cupido_pag=([a-z]{3,20})/)?.[1]; return PAGINAS.includes(p) ? p : null; };
+// y si llegó por un anuncio (utm_content), cuál: así se sabe qué anuncio trae gente que sí entra
+export const paginaDe = (req) => {
+  const c = req.headers.get('cookie') || '';
+  const p = c.match(/(?:^|;\s*)cupido_pag=([a-z]{3,20})/)?.[1];
+  if (!PAGINAS.includes(p)) return null;
+  return { pagina: p, anuncio: c.match(/(?:^|;\s*)cupido_anu=([a-z0-9-]{2,60})/)?.[1] || null };
+};
 
 export async function canjearEnlace(env, token, invitadoPor = null, pagina = null) {
   if (!/^[a-z0-9]{20,40}$/.test(String(token))) return { ok: false, motivo: 'inválido' };
@@ -203,9 +209,14 @@ export async function canjearEnlace(env, token, invitadoPor = null, pagina = nul
     await anotar(env, 'acceso', 'Se creó una cuenta nueva', await hash(e.correo));
     P = await env.DB.prepare(`SELECT * FROM personas WHERE id = ?`).bind(id).first();
   } else await anotar(env, 'acceso', 'Alguien entró con su enlace', P.nombre);
-  if (pagina) {
+  if (pagina?.pagina) {
     let aj = {}; try { aj = JSON.parse(P.ajustes || '{}'); } catch {}
-    if (!aj.pagina) { aj.pagina = pagina; aj.pagina_fecha = new Date().toISOString(); await env.DB.prepare(`UPDATE personas SET ajustes = ? WHERE id = ?`).bind(JSON.stringify(aj), P.id).run(); await anotar(env, 'programa', `Alguien llegó por la página de ${pagina[0].toUpperCase() + pagina.slice(1)}`, nueva ? 'cuenta nueva' : 'ya tenía cuenta'); }
+    const nom = pagina.pagina[0].toUpperCase() + pagina.pagina.slice(1);
+    if (!aj.pagina) {
+      aj.pagina = pagina.pagina; aj.pagina_fecha = new Date().toISOString(); if (pagina.anuncio) aj.anuncio = pagina.anuncio;
+      await env.DB.prepare(`UPDATE personas SET ajustes = ? WHERE id = ?`).bind(JSON.stringify(aj), P.id).run();
+      await anotar(env, 'programa', `Alguien llegó por la página de ${nom}`, [nueva ? 'cuenta nueva' : 'ya tenía cuenta', pagina.anuncio ? `anuncio ${pagina.anuncio}` : ''].filter(Boolean).join(' · '));
+    }
   }
   const sesion = await crearSesion(env, P.id, false);
   return { ok: true, sesion, nueva, completo: !!P.completo };
