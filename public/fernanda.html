@@ -52,6 +52,7 @@
         </ul>
         <div class="pg-acciones">
           <a class="boton" href="#eres-tu">¿Eres tú? Descúbrelo en 43 preguntas →</a>
+          <a class="enlace" href="#comparte">¿Pensaste en un amigo? Mándaselo</a>
           <a class="enlace" href="#como-es">Conócela primero ↓</a>
         </div>
       </div>
@@ -159,6 +160,19 @@
     </section>
   </div>
 
+  <div class="pg-env pg-centro" id="comparte">
+    <section class="pg-comparte">
+      <p class="eyebrow">🤫 Esto no es para todo mundo</p>
+      <h2>¿Pensaste en alguien? <em>Mándaselo solo a él.</em></h2>
+      <p class="pg-sub">No lo compartas con todos. Solo con tus mejores amigos, los que más admiras: un hombre íntegro, trabajador, que vaya en serio. Los buenos se recomiendan entre buenos.</p>
+      <div class="pg-comparte-botones">
+        <a class="boton" id="comp-wa" href="https://wa.me/?text=" target="_blank" rel="noopener">Mandárselo por WhatsApp</a>
+        <button class="boton boton-claro" type="button" id="comp-mas">Compartir de otra forma</button>
+      </div>
+      <p class="nota-entrar" id="comp-msg" aria-live="polite"></p>
+    </section>
+  </div>
+
   <div class="pg-env">
     <section class="pg-cuida">
       <p>🔒 Esta página cuida a Fernanda. Las fotos son de su <b>twin digital</b>: se parece a ella, pero no es ella. Sus apellidos no son los reales, y aquí no hay correo, teléfono, dirección ni el nombre de dónde trabaja. Nada lleva a ella hasta que ella diga que sí.</p>
@@ -177,6 +191,18 @@ const PAGINA = 'fernanda';
 // si llegó por un anuncio, se recuerda cuál (utm_content) durante 30 días; nada más
 const anuncio = new URLSearchParams(location.search).get('utm_content');
 if (anuncio && /^[a-z0-9-]{2,60}$/.test(anuncio)) document.cookie = `cupido_anu=${anuncio}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+// compartir: solo con los mejores amigos. La liga lleva de dónde vino (amigo + el anuncio original, si hubo)
+const deCookie = document.cookie.match(/(?:^|;\s*)cupido_anu=([a-z0-9-]{2,60})/)?.[1];
+const origen = ((anuncio && /^[a-z0-9-]{2,60}$/.test(anuncio) ? anuncio : deCookie) || '').replace(/^(amigo-?)+/, '');
+const ligaAmigo = `https://cupido.capitaltorreon.com/fernanda?utm_source=amigo&utm_medium=compartido&utm_campaign=cupido_fernanda&utm_content=${('amigo-' + origen).replace(/-$/, '').slice(0, 60)}`;
+const textoAmigo = 'Me acordé de ti. Fernanda es real, tiene 38 años y busca a un hombre íntegro que vaya en serio. No es para todo mundo, por eso te lo mando a ti:';
+$('#comp-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`${textoAmigo} ${ligaAmigo}`);
+$('#comp-mas').onclick = async () => {
+  const msg = $('#comp-msg');
+  if (navigator.share) { try { await navigator.share({ title: 'Fernanda, 38 · ¿Eres tú?', text: textoAmigo, url: ligaAmigo }); } catch {} return; }
+  try { await navigator.clipboard.writeText(`${textoAmigo} ${ligaAmigo}`); msg.textContent = '✓ Copiado. Pégaselo solo a él.'; }
+  catch { msg.textContent = ligaAmigo; }
+};
 const marcar = () => { document.cookie = `cupido_pag=${PAGINA}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
 $('#f-correo').onsubmit = async (e) => {
   e.preventDefault();

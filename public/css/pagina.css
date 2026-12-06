@@ -113,4 +113,8 @@
   .pg-banda::before { background: linear-gradient(0deg, rgba(28, 22, 34, .92) 0%, rgba(28, 22, 34, .6) 50%, rgba(28, 22, 34, .1) 85%); }
   .pg-banda-in { padding-bottom: 44px !important; }
 }
+/* compártelo solo con los mejores amigos */
+.pg-comparte { border-top: 1px solid var(--linea); }
+.pg-comparte-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+.pg-acciones .enlace { font-size: 15px; }
 /* fin · RLR */
