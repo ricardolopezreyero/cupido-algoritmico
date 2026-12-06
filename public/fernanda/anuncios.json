@@ -91,5 +91,26 @@
    "nombre": "FER_A6 - Imagen - 43 preguntas",
    "url": "https://cupido.capitaltorreon.com/fernanda?utm_source=meta&utm_medium=paid&utm_campaign=cupido_fernanda&utm_term=fer_01&utm_content=fer-a6-43-preguntas&ad_id={{ad.id}}&placement={{placement}}"
   }
- ]
+ ],
+ "pesos": {
+  "a1-11": 250899,
+  "a1-45": 295041,
+  "a1-916": 375502,
+  "a2-11": 258700,
+  "a2-45": 300447,
+  "a2-916": 370636,
+  "a3-11": 222692,
+  "a3-45": 270119,
+  "a3-916": 334316,
+  "a4-11": 235504,
+  "a4-45": 272729,
+  "a4-916": 326017,
+  "a5-11": 328534,
+  "a5-45": 383462,
+  "a5-916": 444652,
+  "a6-11": 299735,
+  "a6-45": 356818,
+  "a6-916": 449092,
+  "zip": 5787328
+ }
 }

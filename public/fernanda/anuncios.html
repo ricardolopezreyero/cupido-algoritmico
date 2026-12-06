@@ -144,8 +144,9 @@ document.addEventListener('click', async (e) => {
 });
 // el peso de cada archivo, antes del clic
 const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
-for (const a of document.querySelectorAll('[data-peso]')) fetch(a.dataset.peso, { method: 'HEAD' }).then((r) => { const t = +r.headers.get('content-length'); if (t) a.textContent = `⬇ Descargar JPG · ${kb(t)}`; });
-fetch('/img/fernanda/anuncios/fernanda-anuncios-meta.zip', { method: 'HEAD' }).then((r) => { const t = +r.headers.get('content-length'); if (t) document.getElementById('zip-peso').textContent = `18 imágenes JPG + un TXT con todos los textos · ${kb(t)}`; });
+const P = D.pesos || {};
+for (const a of document.querySelectorAll('[data-peso]')) { const t = P[a.dataset.peso.match(/(a\d-\d+)\.jpg$/)[1]]; if (t) a.textContent = `⬇ Descargar JPG · ${kb(t)}`; }
+if (P.zip) document.getElementById('zip-peso').textContent = `18 imágenes JPG + un TXT con todos los textos · ${kb(P.zip)}`;
 </script>
 </body>
 </html>
