@@ -1,0 +1,96 @@
+/* Cupido Algorítmico · La página de una persona (la primera: /fernanda) · RLR · Ricardo López Reyero
+   Una página limpia para enseñar a alguien en su mejor versión y que quien crea ser la persona correcta
+   conteste las 43 preguntas. Las fotos pueden ser suyas o de su twin digital; el nombre, uno que ella elija.
+   Nada lleva a ella: ni apellidos reales, ni correo, ni teléfono, ni dónde vive o trabaja. */
+.pg { --pg-ancho: 1120px; }
+.pg main { overflow: hidden; }
+.pg main img { height: auto; }
+.pg-env { max-width: var(--pg-ancho); margin: 0 auto; padding: 0 22px; }
+.pg section { padding: 72px 0; }
+.pg h2 { font: 600 clamp(30px, 4.4vw, 46px)/1.08 var(--serif); letter-spacing: -.015em; margin: 6px 0 14px; text-wrap: balance; }
+.pg h2 em { color: var(--rosa); font-style: italic; }
+.pg .pg-sub { color: var(--tinta-2); font-size: 18px; line-height: 1.6; max-width: 60ch; margin: 0; }
+
+/* portada */
+.pg-portada { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 56px 0 64px !important; }
+.pg-portada .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
+.pg-nombre { font: 700 clamp(64px, 10vw, 128px)/.9 var(--serif); letter-spacing: -.035em; margin: 10px 0 8px; }
+.pg-completo { font: italic 600 clamp(19px, 2.2vw, 24px)/1.2 var(--serif); color: var(--tinta-2); margin: 0 0 22px; }
+.pg-frase { font: 400 clamp(19px, 2vw, 22px)/1.55 var(--sans); color: var(--tinta); margin: 0 0 26px; max-width: 34ch; }
+.pg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
+.pg-chips li { background: var(--blanco); border: 1px solid var(--linea); border-radius: 999px; padding: 8px 14px; font-size: 14.5px; font-weight: 600; color: var(--tinta-2); }
+.pg-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.pg-foto-portada { position: relative; margin: 0; }
+.pg-foto-portada img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px -24px rgba(33, 29, 36, .35); }
+.pg-twin { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(6px); border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600; color: var(--tinta); }
+
+/* cómo es ella */
+.pg-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 34px; }
+.pg-carta { background: var(--blanco); border: 1px solid var(--linea); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; }
+.pg-carta img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.pg-carta div { padding: 20px 22px 24px; }
+.pg-carta h3 { font: 600 24px/1.2 var(--serif); margin: 0 0 8px; }
+.pg-carta p { margin: 0; color: var(--tinta-2); font-size: 16.5px; line-height: 1.6; }
+
+/* su carrera */
+.pg-oscura { background: var(--noche); color: #fff; }
+.pg-oscura .eyebrow { color: #f3a9b8; }
+.pg-oscura .pg-sub { color: rgba(255, 255, 255, .78); }
+.pg-oscura h2 { color: #fff; }
+.pg-carrera { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: start; }
+.pg-carrera figure { margin: 0; position: sticky; top: 90px; }
+.pg-carrera figure img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 24px; display: block; }
+.pg-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 30px 0 34px; }
+.pg-cifras div { border: 1px solid var(--noche-3); border-radius: 18px; padding: 16px 18px; }
+.pg-cifras b { display: block; font: 700 32px/1 var(--serif); color: #fff; margin-bottom: 6px; }
+.pg-cifras span { font-size: 14px; color: rgba(255, 255, 255, .72); line-height: 1.4; display: block; }
+.pg-linea { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--noche-3); }
+.pg-linea li { position: relative; padding: 0 0 26px 26px; }
+.pg-linea li::before { content: ''; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--rosa); box-shadow: 0 0 0 4px var(--noche); }
+.pg-linea .cuando { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: #f3a9b8; text-transform: uppercase; }
+.pg-linea h3 { font: 600 21px/1.3 var(--serif); margin: 4px 0 6px; color: #fff; }
+.pg-linea p { margin: 0; color: rgba(255, 255, 255, .78); font-size: 16px; line-height: 1.6; }
+.pg-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pg-extra span { border: 1px solid var(--noche-3); border-radius: 999px; padding: 7px 13px; font-size: 14px; color: rgba(255, 255, 255, .85); }
+
+/* a quién espera */
+.pg-espera { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.pg-lista { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.pg-lista li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; background: var(--blanco); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 18px; }
+.pg-lista .ico { font-size: 24px; line-height: 1.2; text-align: center; }
+.pg-lista b { display: block; font-size: 17px; margin-bottom: 2px; }
+.pg-lista span { color: var(--tinta-2); font-size: 15.5px; line-height: 1.55; }
+.pg-mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pg-mosaico img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; display: block; }
+.pg-mosaico img:nth-child(2) { margin-top: 48px; }
+
+/* cómo funciona y el formulario */
+.pg-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 30px 0 0; padding: 0; list-style: none; counter-reset: paso; }
+.pg-pasos li { counter-increment: paso; background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 22px; }
+.pg-pasos li::before { content: counter(paso); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--rosa-suave); color: var(--rosa); font: 700 17px/1 var(--serif); margin-bottom: 12px; }
+.pg-pasos b { display: block; font-size: 17px; margin-bottom: 4px; }
+.pg-pasos span { color: var(--tinta-2); font-size: 15.5px; line-height: 1.55; }
+.pg-forma { background: var(--blanco); border: 1px solid var(--rosa-linea); border-radius: 28px; padding: clamp(24px, 4vw, 44px); max-width: 640px; margin: 40px auto 0; box-shadow: var(--sombra); text-align: left; }
+.pg-forma h2 { font-size: clamp(28px, 3.6vw, 38px); }
+.pg-forma .sub { color: var(--tinta-2); margin: 0 0 20px; line-height: 1.6; }
+.pg-forma .boton { width: 100%; justify-content: center; }
+.pg-centro { text-align: center; }
+.pg-centro .pg-sub { margin: 0 auto; }
+
+/* lo que cuida esta página */
+.pg-cuida { border-top: 1px solid var(--linea); padding: 40px 0 56px !important; }
+.pg-cuida p { color: var(--gris); font-size: 14.5px; line-height: 1.65; max-width: 78ch; margin: 0 auto; text-align: center; }
+
+@media (max-width: 900px) {
+  .pg section { padding: 52px 0; }
+  .pg-portada, .pg-carrera, .pg-espera { grid-template-columns: 1fr; gap: 32px; }
+  .pg-portada { padding-top: 28px !important; }
+  .pg-foto-portada { order: -1; }
+  .pg-tres, .pg-pasos { grid-template-columns: 1fr; }
+  .pg-carrera figure { position: static; max-width: 420px; }
+  .pg-cifras { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .pg-cifras div { padding: 12px; }
+  .pg-cifras b { font-size: 24px; }
+  .pg-cifras span { font-size: 12.5px; }
+}
+/* fin · RLR */

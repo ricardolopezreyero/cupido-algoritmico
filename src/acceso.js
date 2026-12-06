@@ -158,7 +158,7 @@ export async function pedirEnlace(env, req, url, correoCrudo) {
 }
 
 // Entrar con el código del correo, desde el mismo lugar donde se pidió. Solo vale el del último enlace, mientras ese enlace siga vivo.
-export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor = null) {
+export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor = null, pagina = null) {
   const correo = normalizar(correoCrudo), codigo = String(codigoCrudo || '').replace(/\D/g, '');
   const NO = { ok: false, error: 'Ese código no coincide. Revísalo: son los ocho números del último correo que te mandamos.' };
   if (!correoValido(correo) || codigo.length !== 8) return NO;
@@ -169,11 +169,15 @@ export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor =
   if (e.intentos >= INTENTOS_CODIGO) return { ok: false, error: 'Ese código ya no sirve: hubo demasiados intentos. Pide un enlace nuevo.' };
   let igual = e.codigo.length === codigo.length ? 0 : 1; for (let i = 0; i < 8; i++) igual |= e.codigo.charCodeAt(i) ^ codigo.charCodeAt(i); // se compara completo, sin atajos
   if (igual !== 0) { await env.DB.prepare(`UPDATE enlaces SET intentos = intentos + 1 WHERE token = ?`).bind(e.token).run(); await anotar(env, 'acceso', 'Un código de entrada no coincidió', await hash(correo)); return NO; }
-  const r = await canjearEnlace(env, e.token, invitadoPor);
+  const r = await canjearEnlace(env, e.token, invitadoPor, pagina);
   return r.ok ? r : { ok: false, error: 'Ese código ya venció. Pide un enlace nuevo.' };
 }
 
-export async function canjearEnlace(env, token, invitadoPor = null) {
+// Las páginas de una persona (/fernanda): quien entra desde ahí queda marcado, para saber que vino por ella
+export const PAGINAS = ['fernanda'];
+export const paginaDe = (req) => { const p = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cupido_pag=([a-z]{3,20})/)?.[1]; return PAGINAS.includes(p) ? p : null; };
+
+export async function canjearEnlace(env, token, invitadoPor = null, pagina = null) {
   if (!/^[a-z0-9]{20,40}$/.test(String(token))) return { ok: false, motivo: 'inválido' };
   const e = await env.DB.prepare(`SELECT * FROM enlaces WHERE token = ?`).bind(token).first();
   if (!e) return { ok: false, motivo: 'inválido' };
@@ -199,6 +203,10 @@ export async function canjearEnlace(env, token, invitadoPor = null) {
     await anotar(env, 'acceso', 'Se creó una cuenta nueva', await hash(e.correo));
     P = await env.DB.prepare(`SELECT * FROM personas WHERE id = ?`).bind(id).first();
   } else await anotar(env, 'acceso', 'Alguien entró con su enlace', P.nombre);
+  if (pagina) {
+    let aj = {}; try { aj = JSON.parse(P.ajustes || '{}'); } catch {}
+    if (!aj.pagina) { aj.pagina = pagina; aj.pagina_fecha = new Date().toISOString(); await env.DB.prepare(`UPDATE personas SET ajustes = ? WHERE id = ?`).bind(JSON.stringify(aj), P.id).run(); await anotar(env, 'programa', `Alguien llegó por la página de ${pagina[0].toUpperCase() + pagina.slice(1)}`, nueva ? 'cuenta nueva' : 'ya tenía cuenta'); }
+  }
   const sesion = await crearSesion(env, P.id, false);
   return { ok: true, sesion, nueva, completo: !!P.completo };
 }
