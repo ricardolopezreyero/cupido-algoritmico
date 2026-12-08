@@ -361,6 +361,141 @@ const SECCIONES = {
       <p class="gratis-linea" style="margin-top:16px">📣 Entre más somos, más fácil que cada quien encuentre a su persona. <a href="#compartir">Compartir Cupido</a></p>`;
   },
 
+  coincidencias() {
+    return cabeza('Mis coincidencias', `Solo de ${V.umbral} % hacia arriba, ordenadas. Nadie ve tu perfil y la identidad de la otra persona está protegida hasta que los dos digan que sí.`) +
+      (COIN().length ? COIN().map(tarjetaCoincidencia).join('') : silencio());
+  },
+
+  aceptaciones() {
+    const d = derivados();
+    const fila = (c, acciones) => `<div class="fila-acept"><span class="pct">${c.pct} %</span>
+      <div class="que"><b>${c.puerta.estado === 'abierta' ? esc(c.revelado.nombreCompleto) : 'Identidad protegida'}</b><span>${esc(c.fuertes.map((f) => f.dim).join(' · '))}</span></div>
+      <div class="acciones">${acciones}</div></div>`;
+    const grupo = (titulo, chip, lista, vacio, acc) => `<section class="tarjeta grupo-acept"><h3>${titulo} <span class="chip ${chip}">${lista.length}</span></h3>
+      ${lista.length ? lista.map((c) => fila(c, acc(c))).join('') : `<p class="vacio" style="margin:0">${vacio}</p>`}</section>`;
+    return cabeza('Aceptaciones', 'Aquí decides. Tu respuesta nunca se le muestra a la otra persona: la puerta solo se abre con dos síes, y un no jamás se entera.', `<span class="chip ok" title="Abrir una puerta no cuesta nada en 2026 y 2027">Abrir puertas: incluido</span>`) +
+      grupo('⏳ Esperan tu respuesta', 'ambar', d.esperanMi, 'No tienes coincidencias pendientes de responder.', (c) =>
+        `<button class="boton boton-chico" data-clave="${esc(c.clave)}" data-decision="si">Sí, quiero conocer</button><button class="boton boton-fantasma boton-chico" data-clave="${esc(c.clave)}" data-decision="no">Ahora no</button>`) +
+      grupo('🤍 Dijiste que sí · esperando', 'gris', d.miSi, 'Aún no has dicho que sí a nadie.', (c) =>
+        `<span class="chip gris">Tu sí está guardado</span><button class="enlace" data-clave="${esc(c.clave)}" data-decision="no">Cambiar de opinión</button>`) +
+      grupo('🔓 Puertas abiertas', 'ok', d.abiertas, 'Cuando haya dos síes, la puerta aparecerá aquí.', (c) =>
+        `<a class="boton boton-chico" href="#charlas/${esc(otraDe(c))}">💬 Abrir la charla</a><a class="boton boton-claro boton-chico" href="#coincidencias">Leer su carta</a>`) +
+      grupo('🌙 Preferiste no abrir', 'gris', d.miNo, 'Nada por aquí.', (c) =>
+        `<button class="boton boton-claro boton-chico" data-clave="${esc(c.clave)}" data-decision="si">Reconsiderar</button>`) +
+      (d.cerradas.length ? `<section class="tarjeta grupo-acept"><h3>🚪 Puertas que cerraste <span class="chip gris">${d.cerradas.length}</span></h3><p class="sub" style="margin:-4px 0 10px">Cerrar no castiga a nadie. Si cambias de opinión, puedes volver a abrirla: a la otra persona se le pregunta de nuevo.</p>
+        ${d.cerradas.map((c) => `<div class="fila-acept"><span class="pct">${c.pct} %</span><div class="que"><b>${esc(c.cerradaCon || 'Alguien')}</b><span>La cerraste tú</span></div><div class="acciones"><button class="boton boton-claro boton-chico" data-clave="${esc(c.clave)}" data-decision="si">Volver a abrir</button><button class="enlace" data-bloquear="${esc(otraDe(c))}" data-nombre="${esc(c.cerradaCon || 'esta persona')}">Bloquear</button></div></div>`).join('')}</section>` : '');
+  },
+
+  charlas() {
+    const lista = V.charlas || [];
+    if (parametro) return vistaCharla(parametro);
+    return cabeza('Charlas', 'Una charla por cada puerta abierta. Aquí nadie ve tu perfil hasta que tú lo compartes, elemento por elemento.') +
+      (lista.length ? `<section class="tarjeta" style="padding:6px 0"><div class="charlas-lista">${lista.map((c) => `<a class="charla-fila" href="#charlas/${esc(c.otra)}">${avatar(c.nombre, c.color)}<div><b>${esc(c.nombre)}</b><span>${c.ultimo ? `${c.ultimo.mio ? 'Tú: ' : ''}${esc(String(c.ultimo.texto || '').slice(0, 80))}` : 'Sin mensajes'}</span></div>${c.nuevos ? `<span class="cuenta-nav">${c.nuevos}</span>` : `<span class="cuando">${c.ultimo ? hace(c.ultimo.creado) : ''}</span>`}</a>`).join('')}</div></section>`
+        : `<section class="tarjeta"><div class="nivel"><div class="anillo" style="display:flex;align-items:center;justify-content:center;font-size:36px">💬</div><div><h3>Todavía no hay charlas</h3><p>Nacen solas cuando una puerta se abre: los dos dicen que sí y el sistema manda el primer hola de parte de cada uno.</p></div></div></section>`);
+  },
+
+  avisos() {
+    return cabeza('Avisos', 'Cada coincidencia nueva y cada puerta abierta. Te avisamos a ti y a la otra persona al mismo tiempo.') +
+      `<section class="tarjeta"><div class="avisos-lista" style="margin:0">${V.avisos.map(filaAviso).join('') || '<p class="vacio">Sin avisos todavía.</p>'}</div></section>`;
+  },
+
+  pesos() {
+    return cabeza('Lo que más pesa en tu cálculo', 'No te preguntamos qué te importa: lo deducimos de lo que haces y de lo que declaraste negociable. Lo morado subió por tus propias respuestas.') + `
+      <section class="tarjeta"><div class="barras">${V.pesos.map((w) => `
+        <div class="barra-fila"><span>${esc(w.dim)}</span><div class="pista"><div class="relleno ${w.por ? 'sube' : ''}" data-w="${Math.min(100, w.pct * 4)}"></div></div><b>${w.pct} %</b>
+        ${w.por ? `<span class="por">↑ ${esc(w.por)}</span>` : ''}</div>`).join('')}</div>
+        <p class="seccion-sub" style="margin:16px 0 0">Conflicto y reparación y valores nunca bajan de su peso base: son lo que más predice que una pareja dure, aunque no lo parezca.</p></section>`;
+  },
+
+  respuestas() {
+    const r = V.misRespuestas || {};
+    if (!V.persona.avance.estructuradas && !DEMO()) return cabeza('Mis respuestas', 'Todavía no has respondido nada.', `<a class="boton" href="/cuestionario">Empezar mi cuestionario</a>`) + `<section class="tarjeta"><p style="margin:0;color:var(--tinta-2)">Son 43 preguntas en 10 categorías. Se guardan solas y puedes parar cuando quieras.</p></section>`;
+    const lleno = (v) => v != null && v !== '' && !(Array.isArray(v) && !v.length);
+    const bloques = Object.entries(BLOQUES).map(([n, nombre]) => {
+      const preguntas = PREGUNTAS.filter((p) => p.b === Number(n));
+      const partes = preguntas.flatMap((p) => p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid]) => rid) : (pt.si && r[pt.si.id] !== pt.si.v ? [] : [pt.id])));
+      const hechas = partes.filter((k) => lleno(r[k])).length;
+      const pct = Math.round(100 * hechas / Math.max(1, partes.length));
+      return `<details class="tarjeta bloque-resp" style="padding:0 18px">
+        <summary><span class="n">${n}</span>${esc(nombre)}<div class="mini"><div class="pista"><div class="relleno" style="width:${pct}%;background:${pct === 100 ? 'var(--ok)' : 'var(--rosa)'}"></div></div><b>${pct}%</b></div></summary>
+        ${preguntas.map((p) => {
+          const vals = p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid, rl]) => ({ id: rid, l: rl })) : [pt]).filter((pt) => lleno(r[pt.id]));
+          return `<div class="preg"><b>${p.n}. ${esc(p.t)}</b>${vals.length ? vals.map((pt) => {
+            const v = r[pt.id], k = PARTE[pt.id]?.k;
+            const txt = k === 'range' ? `${v[0]} a ${v[1]} años` : k === 'text' ? esc(v) : esc(etiqueta(pt.id, v));
+            return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>`;
+          }).join('') : '<div class="vacio">Sin responder</div>'}
+          ${DEMO() ? '' : `<a class="enlace" style="font-size:13px" href="/cuestionario?p=${p.n}">Editar</a>`}</div>`;
+        }).join('')}
+      </details>`;
+    }).join('');
+    return cabeza('Mis respuestas', `Las 43 preguntas en sus 10 categorías, en el orden del cuestionario. Avance total: ${V.persona.avance.pct} %.`,
+      DEMO() ? `<button class="boton boton-claro" id="crear-cuenta">Responder el mío</button>` : `<a class="boton boton-claro" href="/cuestionario">Editar cuestionario</a>`) +
+      `<p class="seccion-sub">Solo tú las ves. Lo íntimo solo lo lee el motor.</p>${bloques}`;
+  },
+
+  vida() {
+    const v = vidaActual();
+    const L = leerVida(v);
+    return cabeza('Mi vida hoy', 'Del 0 al 100 %: qué tan lleno está cada elemento de tu vida hoy. No hay respuesta correcta. Es para que te veas.') + `
+      <div class="rejilla-2 vida-rejilla">
+        <section class="tarjeta"><h2>Los elementos</h2><p class="sub">Mueve cada uno hasta donde sientas que está. Se guarda solo.</p>
+          <div class="vida-lista">${AREAS_VIDA.map((a) => `<div class="vida-fila"><span class="ico">${a.i}</span><div><b>${a.n}</b><small>${a.d}</small>
+            <input type="range" min="0" max="100" step="5" value="${v[a.id] ?? 50}" data-vida="${a.id}" aria-label="${a.n}"></div><output id="v-${a.id}">${v[a.id] ?? 50} %</output></div>`).join('')}</div></section>
+        <section class="tarjeta" style="margin-top:0"><h2>Cómo te ves</h2><p class="sub">Tu figura de hoy. Cuando la vuelvas a mover, cambia contigo.</p>
+          <div id="rueda">${ruedaVida(v)}</div>
+          <div id="lectura-vida">${lecturaVida(L)}</div></section>
+      </div>
+      <p class="seccion-sub">${DEMO() && V.persona.origen === 'demo' ? 'En la cuenta demo esto se recuerda solo en este dispositivo.' : 'Solo tú lo ves. No entra al cálculo de coincidencias: es un espejo, no un filtro.'}</p>`;
+  },
+
+  medios() {
+    const P = V.persona, M = V.misMedios || {};
+    if (DEMO() && P.origen === 'demo') return cabeza('Foto, voz y video', 'Lo que la otra persona conoce de ti al final, cuando la puerta ya se abrió.') +
+      `<section class="tarjeta"><p style="margin:0 0 12px;color:var(--tinta-2)">En la cuenta demo no se suben archivos. Con tu propia cuenta, al terminar el cuestionario, aquí pones tu foto, grabas tu voz y subes un video.</p><button class="boton" id="crear-cuenta">Crear mi cuenta</button></section>`;
+    if (!P.completo) return cabeza('Foto, voz y video', 'Primero el cuestionario. Después, tu rostro y tu voz.') +
+      `<section class="tarjeta"><div class="nivel"><div class="anillo" style="display:flex;align-items:center;justify-content:center;font-size:36px">🔒</div><div><h3>Se abre al 100 % del cuestionario</h3>
+        <p>Vas en <b>${P.avance.pct} %</b>. Aquí no se elige a nadie por la foto: primero lo que eres, al final cómo te ves. Cuando termines, podrás subir tu foto, grabar tu voz y un video corto.</p>
+        <p style="margin-top:10px"><a class="boton" href="/cuestionario">Seguir con mi cuestionario</a></p></div></div></section>`;
+    const bloque = (tipo, icono, titulo, sub, vista, acepta) => `<section class="tarjeta medio" data-tipo="${tipo}"><h2>${icono} ${titulo}</h2><p class="sub">${sub}</p>
+      <div class="medio-vista" id="vista-${tipo}">${vista}</div>
+      <div class="acciones medio-acciones">
+        <label class="boton boton-claro boton-chico">${M[tipo] ? 'Cambiar' : 'Subir'} ${tipo === 'foto' ? 'foto' : 'archivo'}<input type="file" accept="${acepta}" data-subir="${tipo}" hidden></label>
+        ${tipo !== 'foto' ? `<button class="boton boton-chico" data-grabar="${tipo}">🔴 Grabar ${tipo === 'audio' ? 'mi voz' : 'video'}</button>` : ''}
+        ${M[tipo] ? `<button class="enlace" data-borrar="${tipo}">Quitar</button>` : ''}
+        <span class="medio-estado" id="estado-${tipo}">${M[tipo] ? `${legible(M[tipo].tamano)} · ${tipo === 'foto' ? 'resolución completa' : 'calidad original'}` : ''}</span>
+      </div></section>`;
+    return cabeza('Foto, voz y video', 'Solo lo ve la persona con quien se abrió una puerta. Nadie lo ve antes: primero quién eres, al final cómo te ves.') + `
+      <div class="cinta-demo" style="background:var(--rosa-suave);border-color:var(--rosa-linea);color:var(--tinta-2)"><span>🔐</span><span>Estos archivos <b>no aparecen en ninguna lista</b>. Se muestran una sola vez: cuando los dos dijeron que sí.</span></div>
+      ${bloque('foto', '📷', 'Tu foto', 'Una foto donde se te vea la cara, con luz natural. Se guarda a resolución completa y sin los datos de dónde se tomó.', M.foto ? `<img src="${esc(M.foto.url)}" alt="Tu foto">` : `<div class="medio-vacio">${avatar(P.nombre === 'Sin nombre' ? '♥' : P.nombre, P.color, 'xl')}<span>Hoy te representa tu inicial.</span></div>`, 'image/*')}
+      ${bloque('audio', '🎙️', 'Tu voz', 'Lee tu carta en voz alta, o cuenta tu martes. Grabas hasta 90 segundos en alta fidelidad, o subes un audio tuyo (MP3, M4A, WAV o FLAC): se escucha tal cual.', M.audio ? `<audio controls preload="metadata" src="${esc(M.audio.url)}"></audio>` : `<div class="medio-vacio"><span style="font-size:34px">🎙️</span><span>Todavía no hay voz.</span></div>`, 'audio/*,.flac,.wav,.m4a,.mp3,.aac,.ogg,.opus')}
+      ${bloque('video', '🎬', 'Tu video', 'Un video corto y sin producción: tú, hablando como hablas. Grabas hasta 45 segundos en 1080p, o subes uno tuyo: se guarda en su calidad original, sin volver a comprimirse.', M.video ? `<video controls playsinline preload="${M.video.mini ? 'none' : 'metadata'}" ${M.video.mini ? `poster="${esc(M.video.mini)}"` : ''} src="${esc(M.video.url)}"></video>` : `<div class="medio-vacio"><span style="font-size:34px">🎬</span><span>Todavía no hay video.</span></div>`, 'video/*')}
+      ${tarjetaEspacio()}`;
+  },
+
+  claridad() {
+    const rb = V.rubrica || {};
+    const EJES = [['autoconocimiento', 'Autoconocimiento', 'Qué tanto te miras con honestidad'], ['responsabilidad', 'Responsabilidad', 'Cómo asumes tu parte en los conflictos'], ['calidez', 'Calidez', 'Cómo cuidas, con ejemplos reales'], ['coherencia', 'Coherencia', 'Que tus respuestas no se contradigan']];
+    const preguntas = [...new Set(V.claridad.flojas.flatMap((f) => f.preguntas))].sort((a, b) => a - b);
+    return cabeza('Qué tan bien me conoce el algoritmo', 'Tus respuestas abiertas le dicen al motor qué tan clara es la imagen que tiene de ti. La calidad de una pareja la define el menos claro de los dos.') + `
+      <div class="rejilla-2">
+        <section class="tarjeta"><div class="nivel">${anillo(V.claridad.pct, 'claridad')}<div><h3>${V.claridad.pct >= 80 ? 'Te describiste con claridad' : V.claridad.pct >= 50 ? 'Te conoce a medias' : 'Te conoce poco'}</h3>
+          <p>${preguntas.length ? `Tus coincidencias serían más certeras si le cuentas más en las preguntas ${preguntas.map((n) => DEMO() ? n : `<a href="/cuestionario?p=${n}">${n}</a>`).join(', ')}. No se trata de escribir bonito: se trata de escribir verdad, con ejemplos.` : 'Escribiste con ejemplos reales. Eso hace que tus coincidencias sean de verdad tuyas.'}</p></div></div></section>
+        <section class="tarjeta" style="margin-top:0"><h2>Los cuatro ejes</h2>
+          <div class="barras">${EJES.map(([k, t, dsc]) => `<div class="barra-fila" style="grid-template-columns:150px 1fr 40px"><span>${t}</span><div class="pista"><div class="relleno" data-w="${(rb[k] ?? 0) * 10}"></div></div><b>${rb[k] ?? '—'}</b><span class="por" style="color:var(--gris)">${dsc}</span></div>`).join('')}</div></section>
+      </div>`;
+  },
+
+  filtros() {
+    const QUE = { edad: 'Tu rango de edad', distancia: 'Que ni tú ni la otra persona se moverían de ciudad', alcohol: 'Tu filtro de alcohol', tabaco: 'Tu filtro de tabaco', comida: 'Tu filtro de comida (solo alguien que se cuida)', mascotas: 'Tu filtro de mascotas' };
+    return cabeza('Lo que me deja fuera', 'Solo te mostramos filtros que tú podrías reconsiderar. Nunca te sugeriremos negociar hijos, fe, exclusividad ni tus límites íntimos.') + `
+      <section class="tarjeta">${V.dejanFuera.length ? `<ul class="razones" style="padding:0">${V.dejanFuera.map((x) => `<li><span class="i ojo">!</span><span>${QUE[x.id] || 'Uno de tus filtros'} deja fuera a <b>${x.personas}</b> ${x.personas === 1 ? 'persona' : 'personas'} con quien tendrías hasta <b>${x.mejor} %</b>${x.mejor >= V.umbral ? ' — arriba del umbral' : ''}.</span></li>`).join('')}</ul>`
+        : '<p style="margin:0;color:var(--tinta-2)">Tus filtros no están dejando fuera a nadie con quien tendrías una compatibilidad alta. 👌</p>'}
+        <div class="estado-pool" style="margin-top:18px"><div><b>${V.pool.delOtroLado}</b><span>personas del otro lado</span></div><div><b>${V.pool.compatibles}</b><span>pasan los filtros de los dos</span></div><div><b>${V.masCerca ?? '—'}</b><span>lo más cerca bajo el ${V.umbral} %</span></div></div>
+      </section>`;
+  },
+
+
   ella() { return seccionElla(); },
 
   compartir() {
