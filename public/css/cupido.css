@@ -1354,13 +1354,11 @@ html[data-priv~="nombres"] .priv-n { filter: blur(.42em); -webkit-user-select: n
 html[data-priv~="nombres"] .avatar:not(.foto):not(.misterio) { color: transparent; text-shadow: 0 0 9px rgba(255,255,255,.95); }
 html[data-priv~="nombres"] [data-priv="nombre"], html[data-priv~="nombres"] .priv-campo { color: transparent; text-shadow: 0 0 9px rgba(33,29,36,.7); caret-color: var(--tinta); }
 html[data-priv~="nombres"] [data-priv="nombre"]::placeholder, html[data-priv~="nombres"] .priv-ph::placeholder { color: transparent; text-shadow: 0 0 9px rgba(33,29,36,.5); }
-html[data-priv~="nombres"] [data-login-ct], html[data-priv~="fotos"] [data-login-ct] { filter: blur(5px); } /* el botón de la cuenta puede traer nombre, correo y foto */
 /* nivel 2 · fotos: toda imagen y todo video de la página (la marca y los iconos son texto, no imágenes) */
 html[data-priv~="fotos"] img:not([data-priv-no]), html[data-priv~="fotos"] video:not([data-priv-no]) { filter: blur(22px); clip-path: inset(0 round 12px); }
 html[data-priv~="fotos"] img.avatar { filter: blur(6px); clip-path: circle(50%); }
 html[data-priv~="fotos"] img.avatar.xl { filter: blur(10px); }
 html[data-priv~="fotos"] .visor img, html[data-priv~="fotos"] .visor video { filter: blur(44px); }
-html[data-priv~="fotos"] [data-login-ct] img { filter: none; clip-path: none; } /* ya va borroso entero */
 html[data-priv~="nombres"] .bv-av.a { color: transparent; text-shadow: 0 0 9px rgba(255,255,255,.95); } /* la inicial de quien recorre, en las pantallas del recorrido */
 
 /* ── la charla: subir sin pausas, volver abajo y buscar ───────────────────────────────── */

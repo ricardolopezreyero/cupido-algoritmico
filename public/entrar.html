@@ -134,9 +134,6 @@ $('#f-correo').onsubmit = async (e) => {
   } catch (err) { avisar(err.message || 'No se pudo mandar el correo'); b.disabled = false; b.textContent = 'Mandarme mi enlace →'; }
 };
 </script>
-<!-- RLR · Login de CapitalTorreon: todo funciona sin entrar; entrar solo agrega -->
-<div data-login-ct style="position:fixed;top:12px;right:12px;z-index:9999"></div>
-<script src="https://login.capitaltorreon.com/login.js" data-prefs="cupido.estilo,cupido.sonido.v2" defer></script>
 <script type="module" src="/js/app.js"></script>
 </body>
 </html>

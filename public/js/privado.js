@@ -181,5 +181,5 @@ export function interruptorPrivado(el, modo = 'menu') {
 // Al cargar: lo que estaba puesto sigue puesto
 aplicar();
 // La cuenta de CapitalTorreon (el botón de arriba a la derecha) puede traer su propio nombre
-try { const q = window.LoginCT?.quien?.(); if (q) { aprenderNombre(q.nombre || q.name); } } catch {}
+
 // RLR
