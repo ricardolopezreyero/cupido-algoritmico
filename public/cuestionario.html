@@ -173,7 +173,7 @@ async function inicio() {
   app.innerHTML = `<div class="intermedio">
     <div class="grande">💘</div>
     <h2>${empezado ? `Hola de nuevo${nombre ? ', ' + esc(nombre) : ''}` : `Ahora sí${nombre ? ', ' + esc(nombre) : ''}: tus 43 preguntas`}</h2>
-    ${empezado ? `<p>Llevas <b>${hechas} de 43</b>. Todo sigue exactamente donde lo dejaste.</p>
+    ${empezado && hechas >= PREGUNTAS.length ? `<p>Tus <b>43 de 43</b> están completas y ya estás en el matching. Aquí puedes revisar o cambiar cualquier respuesta; al guardar, el motor vuelve a calcular.</p>` : empezado ? `<p>Llevas <b>${hechas} de 43</b>. Todo sigue exactamente donde lo dejaste.</p>
       <p>${T('Cuando termines, tu filtro se enciende: solo llega a tu puerta quien cruce el 90 % contigo.', 'Cuando termines, el motor te cruza con todas. Mientras tanto, todavía no llegas a nadie.', 'Cuando termines, el motor te cruza con todas las personas que buscan lo mismo que tú.')}</p>` : `
       <p>${lleno(R.genero) ? 'Lo que nos dijiste en el recorrido ya está guardado: empiezas con ventaja.' : 'No hay respuestas correctas: hay respuestas tuyas.'}</p>
       <div class="cuest-tips">
@@ -187,7 +187,7 @@ async function inicio() {
       <small>${sesion.demo ? '⚠️ Persona de demo: lo que escribas se ve en el panel administrativo.' : 'Solo tu nombre de pila. Tu apellido y tu foto llegan al final, cuando una puerta se abre.'}</small></div>
     </div>
     <div class="navega" style="justify-content:center">
-      <button class="boton" id="empezar" style="margin-left:0">${empezado ? 'Seguir donde iba →' : 'Empezar →'}</button>
+      <button class="boton" id="empezar" style="margin-left:0">${hechas >= PREGUNTAS.length ? 'Revisar mis respuestas →' : empezado ? 'Seguir donde iba →' : 'Empezar →'}</button>
     </div>
     <p class="nota-entrar">Sin publicidad, nunca. Lo íntimo solo lo lee el motor.</p>
   </div>`;
