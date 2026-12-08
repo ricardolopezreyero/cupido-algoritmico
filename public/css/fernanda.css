@@ -1,0 +1,148 @@
+/* Cupido Algorítmico · La capa extra de la página de Fernanda · RLR · Ricardo López Reyero
+   Solo la carga /fernanda. Todo lo que se mueve va con transform (nunca con animation-fill «both»): si la pestaña
+   se va al fondo, nada se queda a medias ni tenue. Quien pide menos movimiento, no ve movimiento. */
+
+/* la barrita de arriba: cuánto llevas conociéndola */
+.fz-progreso { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; overflow: hidden; pointer-events: none; }
+.fz-progreso i { display: block; height: 100%; background: linear-gradient(90deg, #f6b3c1, var(--rosa), #b23349); transform-origin: 0 50%; transform: scaleX(0); }
+.barra { position: sticky; }
+.barra .boton-chico { transition: transform .3s var(--ease), opacity .3s; }
+
+/* portada: aura que respira detrás, insignias que flotan y foto que se inclina con el cursor */
+.pg-portada { position: relative; isolation: isolate; }
+.fz-aura { position: absolute; inset: -10% -20% auto auto; width: 70%; aspect-ratio: 1; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(246, 179, 193, .55), rgba(246, 179, 193, 0)); filter: blur(10px); animation: fz-respira 9s ease-in-out infinite alternate; }
+.fz-aura.dos { inset: auto auto -20% -25%; width: 55%; background: radial-gradient(closest-side, rgba(255, 214, 170, .45), rgba(255, 214, 170, 0)); animation-duration: 12s; }
+@keyframes fz-respira { from { transform: translate(0, 0) scale(1); } to { transform: translate(-4%, 6%) scale(1.12); } }
+.pg-foto-portada { transform-style: preserve-3d; transition: transform .5s var(--ease); will-change: transform; }
+.fz-flota { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px; padding: 8px 14px; font: 600 13.5px/1 var(--sans); color: var(--tinta); box-shadow: 0 10px 30px -12px rgba(33, 29, 36, .35); animation: fz-flota 6s ease-in-out infinite alternate; }
+.fz-flota-1 { top: 22px; right: -14px; }
+.fz-flota-2 { top: 44%; left: -22px; animation-delay: -2s; }
+.fz-flota-3 { bottom: 70px; right: -10px; animation-delay: -4s; }
+.fz-flota .pulso { width: 8px; height: 8px; border-radius: 50%; background: #2fae6b; box-shadow: 0 0 0 0 rgba(47, 174, 107, .5); animation: fz-pulso 2s infinite; }
+@keyframes fz-flota { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@keyframes fz-pulso { 0% { box-shadow: 0 0 0 0 rgba(47, 174, 107, .45); } 100% { box-shadow: 0 0 0 10px rgba(47, 174, 107, 0); } }
+.fz-confianza { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--gris); font-weight: 500; }
+.fz-ver { cursor: zoom-in; }
+
+/* llamados a la acción entre secciones */
+.fz-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 28px; }
+.fz-cta .enlace { font-size: 15px; }
+.pg-oscura .fz-cta .enlace { color: #f6b3c1; }
+.fz-cta-centro { justify-content: center; }
+
+/* su vida en fotos: tira que se desliza y se abre en grande */
+.fz-galeria { padding: 72px 0 64px; overflow: hidden; }
+.fz-tira { --orilla: max(22px, calc((100vw - 1120px) / 2 + 22px)); display: grid; grid-auto-flow: column; grid-auto-columns: min(300px, 72vw); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 26px var(--orilla) 18px; scroll-padding-inline: var(--orilla); scrollbar-width: none; }
+.fz-tira::-webkit-scrollbar { display: none; }
+.fz-foto { position: relative; scroll-snap-align: start; border: 0; padding: 0; margin: 0; border-radius: 22px; overflow: hidden; cursor: zoom-in; background: var(--noche); text-align: left; box-shadow: 0 18px 40px -22px rgba(33, 29, 36, .45); transition: transform .35s var(--ease); }
+.fz-foto:hover { transform: translateY(-6px) rotate(-.6deg); }
+.fz-foto:nth-child(even):hover { transform: translateY(-6px) rotate(.6deg); }
+.fz-foto img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .6s var(--ease); }
+.fz-foto:hover img { transform: scale(1.05); }
+.fz-foto figcaption { position: absolute; inset: auto 0 0 0; padding: 40px 16px 16px; color: #fff; background: linear-gradient(0deg, rgba(28, 22, 34, .85), rgba(28, 22, 34, 0)); }
+.fz-foto figcaption b { display: block; font: 600 19px/1.2 var(--serif); }
+.fz-foto figcaption span { font-size: 13.5px; opacity: .85; }
+.fz-foto .lupa { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .9); font-size: 15px; }
+.fz-tira-pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fz-flechas { display: flex; gap: 8px; }
+.fz-flechas button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--linea-2); background: var(--blanco); font-size: 18px; cursor: pointer; color: var(--tinta); }
+.fz-flechas button:hover { border-color: var(--rosa-linea); color: var(--rosa-osc); }
+
+/* la foto en grande */
+.fz-caja { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(20, 15, 24, .92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.fz-caja[hidden] { display: none; }
+.fz-caja-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; align-items: center; max-width: 1040px; width: 100%; color: #fff; }
+.fz-caja img { width: 100%; max-height: 84vh; object-fit: contain; border-radius: 18px; }
+.fz-caja h3 { color: #fff; font-size: 28px; margin: 6px 0 10px; }
+.fz-caja p { color: rgba(255, 255, 255, .8); line-height: 1.6; margin: 0 0 22px; }
+.fz-caja .eyebrow { color: #f3a9b8; }
+.fz-caja-cerrar, .fz-caja-ant, .fz-caja-sig { border: 0; cursor: pointer; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 20px; }
+.fz-caja-ant:hover, .fz-caja-sig:hover, .fz-caja-cerrar:hover { background: rgba(255, 255, 255, .26); }
+.fz-caja-cerrar { position: absolute; top: -6px; right: -6px; }
+.fz-caja-nav { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.fz-caja-cuenta { font-size: 13px; color: rgba(255, 255, 255, .6); margin-left: 4px; }
+.fz-caja-twin { font-size: 12.5px; color: rgba(255, 255, 255, .6); margin-top: 8px; }
+
+/* «¿Cuánto de lo que busca tienes tú?»: cinco preguntas rápidas, un anillo y la invitación a las 43 */
+.fz-juego { background: var(--blanco); border: 1px solid var(--linea); border-radius: 28px; padding: clamp(22px, 4vw, 40px); max-width: 720px; margin: 34px auto 0; box-shadow: var(--sombra); text-align: left; position: relative; overflow: hidden; }
+.fz-juego-barra { display: flex; gap: 6px; margin-bottom: 22px; }
+.fz-juego-barra i { flex: 1; height: 5px; border-radius: 99px; background: var(--linea); overflow: hidden; position: relative; }
+.fz-juego-barra i::after { content: ''; position: absolute; inset: 0; background: var(--rosa); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--ease); }
+.fz-juego-barra i.hecho::after { transform: scaleX(1); }
+.fz-preg .pg-eje { margin-bottom: 8px; }
+.fz-preg h3 { font: 600 clamp(22px, 3vw, 28px)/1.25 var(--serif); margin: 0 0 20px; }
+.fz-opciones { display: grid; gap: 10px; }
+.fz-opciones button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1.5px solid var(--linea-2); background: var(--crema); border-radius: 16px; padding: 15px 18px; font: 500 16px/1.35 var(--sans); color: var(--tinta); cursor: pointer; transition: border-color .2s, transform .2s var(--ease), background .2s; }
+.fz-opciones button:hover { border-color: var(--rosa); transform: translateX(4px); background: var(--rosa-suave); }
+.fz-opciones button span { font-size: 20px; }
+.fz-res { display: grid; grid-template-columns: 150px 1fr; gap: 26px; align-items: center; }
+.fz-anillo { position: relative; width: 150px; height: 150px; }
+.fz-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.fz-anillo circle { fill: none; stroke-width: 11; }
+.fz-anillo .fondo { stroke: var(--rosa-suave); }
+.fz-anillo .valor { stroke: var(--rosa); stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease); }
+.fz-anillo b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 34px/1 var(--serif); color: var(--tinta); }
+.fz-res h3 { font: 600 26px/1.2 var(--serif); margin: 0 0 8px; }
+.fz-res p { color: var(--tinta-2); line-height: 1.6; margin: 0 0 18px; }
+.fz-letrita { font-size: 13px !important; color: var(--gris) !important; margin: 14px 0 0 !important; }
+.fz-otra { background: none; border: 0; color: var(--gris); text-decoration: underline; cursor: pointer; font: 500 14px var(--sans); padding: 0; }
+
+/* lluvia de corazones (solo cuando el juego sale alto) */
+.fz-corazon { position: fixed; z-index: 95; pointer-events: none; font-size: 22px; top: 0; left: 0; }
+
+/* preguntas de quien duda */
+.fz-dudas { max-width: 760px; margin: 30px auto 0; text-align: left; display: grid; gap: 10px; }
+.fz-dudas details { background: var(--blanco); border: 1px solid var(--linea); border-radius: 18px; padding: 0 20px; }
+.fz-dudas details[open] { border-color: var(--rosa-linea); }
+.fz-dudas summary { list-style: none; cursor: pointer; padding: 18px 0; font: 600 17px/1.35 var(--sans); display: flex; justify-content: space-between; gap: 14px; }
+.fz-dudas summary::-webkit-details-marker { display: none; }
+.fz-dudas summary::after { content: '+'; font: 400 24px/1 var(--sans); color: var(--rosa); transition: transform .25s var(--ease); }
+.fz-dudas details[open] summary::after { transform: rotate(45deg); }
+.fz-dudas details p { margin: 0 0 18px; color: var(--tinta-2); line-height: 1.65; }
+
+/* el formulario: sellos de confianza y un brillo que invita */
+.fz-sellos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.fz-sellos li { background: var(--rosa-suave); color: var(--rosa-osc); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.pg-forma { position: relative; }
+.pg-forma.fz-llama { animation: fz-llama 1.6s var(--ease) 1; }
+@keyframes fz-llama { 0% { box-shadow: 0 0 0 0 rgba(214, 69, 95, .45); } 100% { box-shadow: 0 0 0 22px rgba(214, 69, 95, 0); } }
+.pg-forma .boton { position: relative; overflow: hidden; }
+.pg-forma .boton::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: 0; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent); transform: translateX(-120%); animation: fz-brillo 3.6s ease-in-out infinite; }
+@keyframes fz-brillo { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+
+/* la barra pegada abajo: siempre a un toque */
+.fz-pegado { position: fixed; z-index: 60; left: 50%; bottom: 14px; width: min(560px, calc(100% - 20px)); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px; border-radius: 999px;
+  background: rgba(28, 22, 34, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; box-shadow: 0 18px 40px -14px rgba(28, 22, 34, .6);
+  transform: translate(-50%, 140%); transition: transform .45s var(--ease); }
+.fz-pegado.visible { transform: translate(-50%, 0); }
+.fz-pegado img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; flex: none; }
+.fz-pegado div { flex: 1; min-width: 0; line-height: 1.2; }
+.fz-pegado div b { display: block; font: 600 16px var(--serif); }
+.fz-pegado div span { font-size: 12.5px; color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.fz-pegado-comp { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: #fff; cursor: pointer; font-size: 17px; }
+.fz-pegado .boton { flex: none; box-shadow: none; }
+
+/* lo que entra al hacer scroll: solo se desliza (nunca se queda transparente) */
+.fz-js .fz-sube { transform: translateY(28px); transition: transform .9s var(--ease); }
+.fz-js .fz-sube.visto { transform: none; }
+
+@media (max-width: 900px) {
+  .fz-flota-1 { right: 10px; top: 14px; }
+  .fz-flota-2 { left: 10px; top: auto; bottom: 64px; }
+  .fz-flota-3 { display: none; }
+  .fz-caja-in { grid-template-columns: 1fr; gap: 14px; }
+  .fz-caja img { max-height: 58vh; }
+  .fz-caja-cerrar { position: fixed; top: 12px; right: 12px; z-index: 2; background: rgba(28, 22, 34, .7); }
+  .fz-caja { align-items: start; padding-top: 64px; overflow-y: auto; }
+  .fz-res { grid-template-columns: 1fr; justify-items: start; }
+  .fz-flechas { display: none; }
+}
+@media (max-width: 420px) { .fz-pegado div span { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fz-aura, .fz-flota, .fz-flota .pulso, .pg-forma .boton::after { animation: none; }
+  .fz-js .fz-sube { transform: none; transition: none; }
+  .fz-pegado, .pg-foto-portada { transition: none; }
+}
+/* fin · RLR */

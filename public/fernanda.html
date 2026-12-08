@@ -24,6 +24,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cupido.css">
 <link rel="stylesheet" href="/css/pagina.css">
+<link rel="stylesheet" href="/css/fernanda.css">
+<script>document.documentElement.classList.add('fz-js')</script>
 </head>
 <body data-author="RLR" class="pg">
 <!-- Cupido Algorítmico · La página de Fernanda · RLR · Ricardo López Reyero
@@ -32,12 +34,13 @@
      lleve a ella: ni correo, ni teléfono, ni dónde vive o trabaja, ni nombres de empresas. -->
 <header class="barra"><div class="envoltura barra-in">
   <a class="marca" href="/"><span class="corazon">💘</span><b>Cupido Algorítmico</b></a>
-  <a class="boton boton-chico" href="#eres-tu">¿Eres tú?</a>
-</div></header>
+  <a class="boton boton-chico" href="#eres-tu">¿Eres tú? →</a>
+</div><div class="fz-progreso" aria-hidden="true"><i id="fz-progreso"></i></div></header>
 
 <main>
   <div class="pg-env">
     <section class="pg-portada">
+      <span class="fz-aura" aria-hidden="true"></span><span class="fz-aura dos" aria-hidden="true"></span>
       <div>
         <p class="eyebrow">📍 Ciudad de México · 38 años</p>
         <h1 class="pg-nombre">Fernanda</h1>
@@ -55,10 +58,14 @@
           <a class="enlace" href="#comparte">¿Pensaste en un amigo? Mándaselo</a>
           <a class="enlace" href="#como-es">Conócela primero ↓</a>
         </div>
+        <ul class="fz-confianza"><li>🔒 Sin contraseña</li><li>💸 Gratis</li><li>🚫 Sin anuncios</li><li>👑 Aquí manda ella</li></ul>
       </div>
       <figure class="pg-foto-portada">
-        <img src="/img/fernanda/cafe.jpg" width="960" height="1200" alt="Fernanda (su twin digital) sonriendo en la mesa de un café, con camisa de lino">
+        <img class="fz-ver" data-foto="cafe" src="/img/fernanda/cafe.jpg" width="960" height="1200" alt="Fernanda (su twin digital) sonriendo en la mesa de un café, con camisa de lino">
         <figcaption class="pg-twin">✨ Su twin digital</figcaption>
+        <span class="fz-flota fz-flota-1"><i class="pulso"></i>Busca algo serio</span>
+        <span class="fz-flota fz-flota-2">📍 CDMX · 38</span>
+        <span class="fz-flota fz-flota-3">💘 Arriba del 90 % o nada</span>
       </figure>
     </section>
   </div>
@@ -69,19 +76,20 @@
       <h2>No busca a alguien que solo se vea bien. <em>Busca las tres.</em></h2>
       <p class="pg-sub">La química se siente en el cuerpo, la admiración nace en la mente y lo que dura toda la vida se juega en el alma. Fernanda las cuida las tres, y espera a alguien que también.</p>
       <div class="pg-tres" style="text-align:left">
-        <article class="pg-carta">
-          <img src="/img/fernanda/entrena.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) en el gimnasio, con ropa deportiva negra">
+        <article class="pg-carta fz-sube">
+          <img class="fz-ver" data-foto="entrena" src="/img/fernanda/entrena.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) en el gimnasio, con ropa deportiva negra">
           <div><span class="pg-eje">Cuerpo</span><h3>Se cuida porque se quiere</h3><p>Su alarma suena temprano y no la pospone. Entrena todos los días y es rutinaria hasta en lo pequeño. No es una moda ni una etapa: es su forma de vivir. Si tú también vives así, ya tienen media rutina en común.</p></div>
         </article>
-        <article class="pg-carta">
-          <img src="/img/fernanda/mente.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) escribiendo en una libreta junto a la ventana de un café">
+        <article class="pg-carta fz-sube">
+          <img class="fz-ver" data-foto="mente" src="/img/fernanda/mente.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) escribiendo en una libreta junto a la ventana de un café">
           <div><span class="pg-eje">Mente</span><h3>Piensa en grande</h3><p>Lleva catorce años convirtiendo ideas en resultados para marcas que todos conocen. Le gusta la gente con planes, no con pretextos, y las pláticas que te dejan pensando días después.</p></div>
         </article>
-        <article class="pg-carta">
-          <img src="/img/fernanda/alma.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) sonriendo con los ojos cerrados en la playa al atardecer">
+        <article class="pg-carta fz-sube">
+          <img class="fz-ver" data-foto="alma" src="/img/fernanda/alma.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) sonriendo con los ojos cerrados en la playa al atardecer">
           <div><span class="pg-eje">Alma</span><h3>Siente en grande</h3><p>Se ríe sin pose, colecciona lugares y momentos, y sueña con una casa llena de niños y de risa. Para ella el amor no se queda en lo que se ve: se siente, se elige y se construye.</p></div>
         </article>
       </div>
+      <div class="fz-cta fz-cta-centro"><a class="boton" href="#juego">¿Cuánto de esto tienes tú? Juega en 30 segundos →</a><a class="enlace" href="#fotos">Ver todas sus fotos</a></div>
     </section>
   </div>
 
@@ -93,9 +101,20 @@
     </div>
   </section>
 
+  <section class="fz-galeria" id="fotos">
+    <div class="pg-env fz-tira-pie">
+      <div><p class="eyebrow">Su vida en fotos</p>
+      <h2>Así se ve una semana <em>en su vida.</em></h2>
+      <p class="pg-sub">Toca cualquier foto para verla en grande. Todas son de su twin digital: se parece a ella, pero no es ella.</p></div>
+      <div class="fz-flechas"><button type="button" id="fz-izq" aria-label="Fotos anteriores">←</button><button type="button" id="fz-der" aria-label="Más fotos">→</button></div>
+    </div>
+    <div class="fz-tira" id="fz-tira" tabindex="0" aria-label="Fotos de Fernanda"></div>
+    <div class="pg-env fz-cta"><a class="boton" href="#eres-tu">¿Te imaginas en estas fotos? Descúbrelo →</a></div>
+  </section>
+
   <section class="pg-oscura">
     <div class="pg-env pg-carrera">
-      <figure><img src="/img/fernanda/trabajo.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) en una sala de juntas, con saco azul marino"></figure>
+      <figure><img class="fz-ver" data-foto="trabajo" src="/img/fernanda/trabajo.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) en una sala de juntas, con saco azul marino"></figure>
       <div>
         <p class="eyebrow">Mente · Su carrera</p>
         <h2>Una mujer que convierte ideas en resultados.</h2>
@@ -112,6 +131,7 @@
           <li><span class="cuando">2012 — 2016</span><h3>Fundadora y directora comercial</h3><p>A los veintitantos lanzó desde cero una revista de negocios y la dirigió completa: contenido, ventas y clientes. Después encabezó un equipo de ventas en bienes raíces que cumplía metas mes con mes.</p></li>
         </ol>
         <div class="pg-extra"><span>🎓 Licenciada en Comunicación</span><span>🗣️ Español e inglés</span><span>🤖 Trabaja con IA todos los días</span></div>
+        <div class="fz-cta"><a class="boton" href="#eres-tu">Admiro eso. Quiero saber si soy yo →</a><a class="enlace" href="#comparte">Conozco a alguien así ↗</a></div>
       </div>
     </div>
   </section>
@@ -123,17 +143,27 @@
         <h2>Alguien que la conquiste en <em>cuerpo, mente y alma.</em></h2>
         <p class="pg-sub">No busca perfección. Busca a alguien que vaya en serio y le ponga a la vida la misma energía que ella.</p>
         <ul class="pg-lista">
-          <li><span class="ico">🏃</span><div><span class="pg-eje">Cuerpo</span><b>Que se cuide</b><span>Que entrene y le guste sentirse fuerte. No por vanidad, por disciplina. La química también cuenta.</span></div></li>
-          <li><span class="ico">💪</span><div><span class="pg-eje">Mente</span><b>Trabajador y con ambición</b><span>Con hambre de crecer y un plan para su vida. Que sepa a dónde va y quiera llegar acompañado.</span></div></li>
-          <li><span class="ico">🏡</span><div><span class="pg-eje">Mente</span><b>Listo para una vida muy bonita</b><span>Con la estabilidad y la generosidad para construir juntos una vida que dé gusto vivir: casa, viajes y proyectos.</span></div></li>
-          <li><span class="ico">👨‍👩‍👧‍👦</span><div><span class="pg-eje">Alma</span><b>Que sueñe con una familia grande</b><span>Hijos, una mesa llena los domingos y un equipo para toda la vida.</span></div></li>
-          <li><span class="ico">🌍</span><div><span class="pg-eje">Alma</span><b>Con quien reírse y recorrer el mundo</b><span>Porque una vida bonita se disfruta mejor de a dos.</span></div></li>
+          <li class="fz-sube"><span class="ico">🏃</span><div><span class="pg-eje">Cuerpo</span><b>Que se cuide</b><span>Que entrene y le guste sentirse fuerte. No por vanidad, por disciplina. La química también cuenta.</span></div></li>
+          <li class="fz-sube"><span class="ico">💪</span><div><span class="pg-eje">Mente</span><b>Trabajador y con ambición</b><span>Con hambre de crecer y un plan para su vida. Que sepa a dónde va y quiera llegar acompañado.</span></div></li>
+          <li class="fz-sube"><span class="ico">🏡</span><div><span class="pg-eje">Mente</span><b>Listo para una vida muy bonita</b><span>Con la estabilidad y la generosidad para construir juntos una vida que dé gusto vivir: casa, viajes y proyectos.</span></div></li>
+          <li class="fz-sube"><span class="ico">👨‍👩‍👧‍👦</span><div><span class="pg-eje">Alma</span><b>Que sueñe con una familia grande</b><span>Hijos, una mesa llena los domingos y un equipo para toda la vida.</span></div></li>
+          <li class="fz-sube"><span class="ico">🌍</span><div><span class="pg-eje">Alma</span><b>Con quien reírse y recorrer el mundo</b><span>Porque una vida bonita se disfruta mejor de a dos.</span></div></li>
         </ul>
+        <div class="fz-cta"><a class="boton" href="#juego">Me reconozco en la lista →</a><a class="enlace" href="#eres-tu">Ir directo a las 43 preguntas</a></div>
       </div>
       <div class="pg-mosaico">
-        <img src="/img/fernanda/montana.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) en un mirador de montaña">
-        <img src="/img/fernanda/viaje.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) frente al mar">
+        <img class="fz-ver" data-foto="montana" src="/img/fernanda/montana.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) en un mirador de montaña">
+        <img class="fz-ver" data-foto="viaje" src="/img/fernanda/viaje.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital) frente al mar">
       </div>
+    </section>
+  </div>
+
+  <div class="pg-env pg-centro" id="juego">
+    <section>
+      <p class="eyebrow">Un juego de 30 segundos</p>
+      <h2>¿Cuánto de lo que busca <em>tienes tú?</em></h2>
+      <p class="pg-sub">Cinco preguntas rápidas, solo para ti. No se guardan ni se mandan a nadie.</p>
+      <div class="fz-juego" id="fz-juego" aria-live="polite"></div>
     </section>
   </div>
 
@@ -151,12 +181,29 @@
       <div class="pg-forma" id="tarjeta-correo">
         <h2>¿Y si eres tú?</h2>
         <p class="sub">Solo hay una forma de saberlo. Entra con tu correo, sin contraseña, y contesta las 43 preguntas. Es gratis y sin anuncios.</p>
+        <ul class="fz-sellos"><li>🔒 Sin contraseña</li><li>🤫 Tus respuestas solo las lee el motor</li><li>👑 Aquí manda ella</li></ul>
         <form id="f-correo" novalidate>
           <div class="campo"><label for="correo">Tu correo</label><input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required maxlength="254"></div>
           <button class="boton" type="submit" id="btn-correo">Quiero saber si soy yo →</button>
           <p class="nota-entrar">Te cuesta un rato de honestidad. Lo que está en juego vale mucho más.</p>
         </form>
       </div>
+    </section>
+  </div>
+
+  <div class="pg-env pg-centro" id="dudas">
+    <section>
+      <p class="eyebrow">Antes de que lo pienses dos veces</p>
+      <h2>Lo que todos preguntan <em>antes de empezar.</em></h2>
+      <div class="fz-dudas">
+        <details><summary>¿Fernanda es real?</summary><p>Sí. Es una mujer real de 38 años que vive en la Ciudad de México. Lo único que cambia son sus apellidos y las fotos, para cuidarla hasta que ella diga que sí.</p></details>
+        <details><summary>¿Por qué las fotos son de un twin digital?</summary><p>Porque aquí nadie se elige por una foto en dos segundos. El twin se parece a ella y protege su identidad. Si coinciden arriba del 90 % y los dos dicen que sí, se conocen de verdad.</p></details>
+        <details><summary>¿Cuánto cuesta?</summary><p>Nada. Cupido es gratis en 2026 y 2027, sin anuncios. Nadie te pide tarjeta.</p></details>
+        <details><summary>¿Quién ve mis respuestas?</summary><p>Tus respuestas íntimas solo las lee el motor. Nadie navega perfiles: a ella solo le llega un aviso si los dos pasan del 90 %.</p></details>
+        <details><summary>¿Y si al final no soy yo?</summary><p>Tus 43 respuestas no se desperdician: el motor te compara también con las demás personas de Cupido y te avisa si aparece alguien arriba del 90 % para ti.</p></details>
+        <details><summary>¿Qué tengo que hacer?</summary><p>Dejar tu correo, ver un recorrido corto de cómo funciona Cupido y contestar las 43 preguntas con calma y con la verdad. Lo demás lo hace el motor.</p></details>
+      </div>
+      <div class="fz-cta fz-cta-centro"><a class="boton" href="#eres-tu">Listo, quiero empezar →</a></div>
     </section>
   </div>
 
@@ -181,6 +228,28 @@
 </main>
 
 <footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca</span><span><a href="/">Qué es Cupido</a> · <a href="/bienvenida">Cómo funciona</a></span></div></footer>
+
+<div class="fz-caja" id="fz-caja" hidden role="dialog" aria-modal="true" aria-label="Foto en grande">
+  <div class="fz-caja-in">
+    <img id="fz-caja-img" alt="">
+    <div>
+      <p class="eyebrow" id="fz-caja-eje"></p>
+      <h3 id="fz-caja-tit"></h3>
+      <p id="fz-caja-txt"></p>
+      <a class="boton" href="#eres-tu" id="fz-caja-cta">¿Te ves aquí con ella? Descúbrelo →</a>
+      <div class="fz-caja-nav"><button class="fz-caja-ant" type="button" id="fz-caja-ant" aria-label="Foto anterior">←</button><button class="fz-caja-sig" type="button" id="fz-caja-sig" aria-label="Foto siguiente">→</button><span class="fz-caja-cuenta" id="fz-caja-cuenta"></span></div>
+      <p class="fz-caja-twin">✨ Foto de su twin digital</p>
+    </div>
+    <button class="fz-caja-cerrar" type="button" id="fz-caja-cerrar" aria-label="Cerrar">✕</button>
+  </div>
+</div>
+
+<div class="fz-pegado" id="fz-pegado">
+  <img src="/img/fernanda/cafe.jpg" alt="">
+  <div><b>Fernanda, 38</b><span>CDMX · busca algo serio</span></div>
+  <button class="fz-pegado-comp" type="button" id="fz-pegado-comp" aria-label="Mandárselo a un amigo">↗</button>
+  <a class="boton boton-chico" href="#eres-tu">¿Eres tú? →</a>
+</div>
 
 <script type="module">
 // RLR · la página de Fernanda: el mismo formulario de entrada de Cupido (enlace + código, sin contraseña),
@@ -234,6 +303,136 @@ $('#f-correo').onsubmit = async (e) => {
     };
   } catch (err) { avisar(err.message || 'No se pudo mandar el correo'); b.disabled = false; b.textContent = 'Quiero saber si soy yo →'; }
 };
+
+// ——— La capa extra (RLR): fotos en grande, el juego de 5 preguntas, la barra pegada y lo que se mueve ———
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOTOS = [
+  { f: 'cafe', eje: 'Domingo', tit: 'Café sin prisa', txt: 'Las mejores pláticas de su semana empiezan con un café y terminan horas después.' },
+  { f: 'entrena', eje: 'Cuerpo', tit: 'Antes de que el día empiece', txt: 'Su alarma suena temprano y no la pospone. Entrena todos los días: es su forma de quererse.' },
+  { f: 'trabajo', eje: 'Mente', tit: 'En la mesa donde se decide', txt: 'Catorce años convirtiendo ideas en resultados para marcas que todos conocen.' },
+  { f: 'mente', eje: 'Mente', tit: 'Su libreta de ideas', txt: 'Le gusta la gente con planes, no con pretextos, y las pláticas que te dejan pensando días.' },
+  { f: 'cena', eje: 'Alma', tit: 'La risa de la noche', txt: 'Se ríe sin pose y con todo el cuerpo. Quien está con ella, se contagia.' },
+  { f: 'viaje', eje: 'Alma', tit: 'Otro país a la colección', txt: 'Colecciona lugares y momentos. Le falta su compañero de viaje.' },
+  { f: 'montana', eje: 'Cuerpo', tit: 'Arriba, donde se respira', txt: 'Le gustan los planes que cansan bonito y las vistas que se ganan.' },
+  { f: 'alma', eje: 'Alma', tit: 'Atardeceres que se agradecen', txt: 'Para ella el amor se siente, se elige y se construye. Sueña con una casa llena de risa.' },
+];
+// la tira de fotos
+$('#fz-tira').innerHTML = FOTOS.map((x, i) => `<figure class="fz-foto" role="button" tabindex="0" data-i="${i}" aria-label="Ver en grande: ${x.tit}">
+  <img src="/img/fernanda/${x.f}.jpg" width="960" height="1200" loading="lazy" alt="Fernanda (su twin digital): ${x.tit}">
+  <span class="lupa" aria-hidden="true">⤢</span><figcaption><b>${x.tit}</b><span>${x.eje}</span></figcaption></figure>`).join('');
+const tira = $('#fz-tira');
+$('#fz-izq').onclick = () => tira.scrollBy({ left: -320, behavior: 'smooth' });
+$('#fz-der').onclick = () => tira.scrollBy({ left: 320, behavior: 'smooth' });
+// la foto en grande
+const caja = $('#fz-caja'); let actual = 0, antesDeAbrir = null;
+const CTA_CAJA = ['¿Te ves aquí con ella? Descúbrelo →', '¿Y si el que sale en la foto contigo eres tú? →', 'Quiero saber si soy yo →'];
+const pinta = (i) => {
+  actual = (i + FOTOS.length) % FOTOS.length; const x = FOTOS[actual];
+  $('#fz-caja-img').src = `/img/fernanda/${x.f}.jpg`; $('#fz-caja-img').alt = `Fernanda (su twin digital): ${x.tit}`;
+  $('#fz-caja-eje').textContent = x.eje; $('#fz-caja-tit').textContent = x.tit; $('#fz-caja-txt').textContent = x.txt;
+  $('#fz-caja-cta').textContent = CTA_CAJA[actual % CTA_CAJA.length];
+  $('#fz-caja-cuenta').textContent = `${actual + 1} de ${FOTOS.length}`;
+};
+const abre = (i) => { antesDeAbrir = document.activeElement; pinta(i); caja.hidden = false; document.body.style.overflow = 'hidden'; $('#fz-caja-cerrar').focus(); };
+const cierra = () => { caja.hidden = true; document.body.style.overflow = ''; antesDeAbrir?.focus?.(); };
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('.fz-foto, .fz-ver'); if (!t) return;
+  abre(t.dataset.i != null ? +t.dataset.i : FOTOS.findIndex(x => x.f === t.dataset.foto));
+});
+tira.addEventListener('keydown', (e) => { const t = e.target.closest('.fz-foto'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abre(+t.dataset.i); } });
+$('#fz-caja-cerrar').onclick = cierra; $('#fz-caja-ant').onclick = () => pinta(actual - 1); $('#fz-caja-sig').onclick = () => pinta(actual + 1);
+caja.addEventListener('click', (e) => { if (e.target === caja) cierra(); });
+$('#fz-caja-cta').addEventListener('click', cierra);
+document.addEventListener('keydown', (e) => { if (caja.hidden) return; if (e.key === 'Escape') cierra(); if (e.key === 'ArrowRight') pinta(actual + 1); if (e.key === 'ArrowLeft') pinta(actual - 1); });
+let x0 = null; caja.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+caja.addEventListener('touchend', (e) => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) pinta(actual + (d < 0 ? 1 : -1)); x0 = null; });
+
+// todos los «¿Eres tú?» llevan al formulario y dejan el cursor listo en el correo
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href="#eres-tu"]'); if (!a) return;
+  const forma = $('#tarjeta-correo'); if (!forma) return;
+  e.preventDefault();
+  forma.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+  forma.classList.remove('fz-llama'); void forma.offsetWidth; forma.classList.add('fz-llama');
+  setTimeout(() => $('#correo')?.focus({ preventScroll: true }), quieto ? 0 : 650);
+  history.replaceState(null, '', '#eres-tu');
+});
+
+// el juego: cinco preguntas, un anillo y una invitación (no es la afinidad: esa la calcula el motor con las 43)
+const JUEGO = [
+  { eje: 'Cuerpo', p: '¿Te cuidas y entrenas en serio?', o: [['💪', 'Sí, es parte de mi vida', 2], ['🙂', 'Voy y vengo, pero me importa', 1], ['😅', 'La verdad, no mucho', 0]] },
+  { eje: 'Mente', p: '¿Tienes un plan claro para tu vida y trabajas por él?', o: [['🎯', 'Sí, sé a dónde voy', 2], ['🧭', 'Lo estoy armando', 1], ['🤷', 'Voy viendo', 0]] },
+  { eje: 'Alma', p: '¿Sueñas con una familia grande?', o: [['👨‍👩‍👧‍👦', 'Sí, con hijos y mesa llena', 2], ['🙂', 'Abierto a lo que venga', 1], ['🚫', 'No es para mí', 0]] },
+  { eje: 'Alma', p: '¿Te gusta viajar y reírte de la vida?', o: [['✈️', 'Me encanta', 2], ['🙂', 'De vez en cuando', 1], ['🏠', 'Prefiero quedarme', 0]] },
+  { eje: 'Cuerpo, mente y alma', p: '¿Buscas algo serio, para toda la vida?', o: [['💍', 'Sí, totalmente', 2], ['🤔', 'Si llega la persona, sí', 1], ['🎈', 'Por ahora algo casual', 0]] },
+];
+const juego = $('#fz-juego'); let paso = 0, puntos = 0;
+const barra = () => `<div class="fz-juego-barra">${JUEGO.map((_, i) => `<i class="${i < paso ? 'hecho' : ''}"></i>`).join('')}</div>`;
+const pregunta = () => {
+  const q = JUEGO[paso];
+  juego.innerHTML = `${barra()}<div class="fz-preg"><span class="pg-eje">${q.eje} · ${paso + 1} de ${JUEGO.length}</span><h3>${q.p}</h3>
+    <div class="fz-opciones">${q.o.map(([ico, t, v]) => `<button type="button" data-v="${v}"><span>${ico}</span>${t}</button>`).join('')}</div></div>`;
+  juego.querySelectorAll('.fz-opciones button').forEach(b => b.onclick = () => { puntos += +b.dataset.v; paso++; paso < JUEGO.length ? pregunta() : resultado(); });
+};
+const corazones = () => {
+  if (quieto) return;
+  const r = juego.getBoundingClientRect();
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElement('span'); c.className = 'fz-corazon'; c.textContent = ['💘', '💗', '❤️', '✨'][i % 4];
+    document.body.appendChild(c);
+    const x = r.left + r.width * (0.2 + Math.random() * 0.6), y = r.top + 60, dx = (Math.random() - .5) * 260, dy = -(160 + Math.random() * 220);
+    c.animate([{ transform: `translate(${x}px, ${y}px) scale(.6)` }, { transform: `translate(${x + dx}px, ${y + dy}px) scale(1.2) rotate(${dx / 4}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 700, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => c.remove();
+  }
+};
+const resultado = () => {
+  const pct = Math.round(puntos / (JUEGO.length * 2) * 100), C = 2 * Math.PI * 64;
+  const [tit, txt, cta] = pct >= 80
+    ? ['Tienes mucho de lo que ella busca.', 'Ahora que lo diga el motor: las 43 preguntas miden lo que este juego no puede, y en las dos direcciones.', 'Contestar las 43 preguntas →']
+    : pct >= 50
+      ? ['Hay señales. Vale la pena averiguarlo.', 'Cinco preguntas no alcanzan para saberlo. Las 43 sí: valores, planes de vida y forma de amar.', 'Averiguarlo en serio →']
+      : ['Quizá no seas tú… o quizá sí.', 'Y aunque no lo seas, tus 43 respuestas sirven: el motor te avisa si aparece otra persona arriba del 90 % para ti.', 'Encontrar a mi persona →'];
+  juego.innerHTML = `${barra()}<div class="fz-res"><div class="fz-anillo"><svg viewBox="0 0 150 150"><circle class="fondo" cx="75" cy="75" r="64"/><circle class="valor" cx="75" cy="75" r="64" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><b>${pct}%</b></div>
+    <div><h3>${tit}</h3><p>${txt}</p><div class="fz-cta" style="margin-top:0"><a class="boton" href="#eres-tu">${cta}</a><button class="fz-otra" type="button">Jugar otra vez</button></div>
+    <p class="fz-letrita">Es un juego de 5 preguntas, no tu afinidad con ella. La real la calcula el motor con las 43 y solo avisa arriba del 90 %.</p></div></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { juego.querySelector('.valor').style.strokeDashoffset = C * (1 - pct / 100); }));
+  juego.querySelector('.fz-otra').onclick = () => { paso = 0; puntos = 0; pregunta(); };
+  if (pct >= 80) corazones();
+};
+pregunta();
+
+// la barra pegada: aparece al pasar la portada y se esconde cuando el formulario o el bloque de compartir están a la vista
+const pegado = $('#fz-pegado'), portada = $('.pg-portada'), progreso = $('#fz-progreso');
+const metas = [$('#tarjeta-correo'), $('#comparte'), $('#fz-juego')].filter(Boolean);
+const aLaVista = new Set();
+const ioMetas = new IntersectionObserver((es) => { es.forEach(e => e.isIntersecting ? aLaVista.add(e.target) : aLaVista.delete(e.target)); mueve(); }, { threshold: 0.25 });
+metas.forEach(m => ioMetas.observe(m));
+let pendiente = false;
+function mueve() {
+  const pasada = portada.getBoundingClientRect().bottom < 80;
+  pegado.classList.toggle('visible', pasada && aLaVista.size === 0 && caja.hidden);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progreso.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  pendiente = false;
+}
+addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(mueve); } }, { passive: true });
+addEventListener('resize', mueve); mueve();
+$('#fz-pegado-comp').onclick = async () => {
+  if (navigator.share) { try { await navigator.share({ title: 'Fernanda, 38 · ¿Eres tú?', text: textoAmigo, url: ligaAmigo }); } catch {} return; }
+  window.open($('#comp-wa').href, '_blank', 'noopener');
+};
+
+// lo que entra deslizándose (solo transform: nunca se queda transparente si la pestaña se va al fondo)
+if (!quieto && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.fz-sube').forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 90}ms`; io.observe(el); });
+} else document.querySelectorAll('.fz-sube').forEach(el => el.classList.add('visto'));
+
+// la foto de la portada se inclina un poquito con el cursor (solo con mouse)
+const foto = $('.pg-foto-portada');
+if (!quieto && matchMedia('(pointer: fine)').matches && foto) {
+  foto.addEventListener('pointermove', (e) => { const r = foto.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; foto.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`; });
+  foto.addEventListener('pointerleave', () => { foto.style.transform = ''; });
+}
 </script>
 </body>
 </html>
