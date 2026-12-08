@@ -177,6 +177,10 @@ async function guardarPares(env, lista) {
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
 }
 
+// Las cuentas de revisión (origen 'revision': las que se le dan a Meta para que vea cómo funciona Cupido) son de nuestro
+// equipo y nunca se cruzan con una persona real: solo entre ellas y con el demo. Así nadie de fuera ve a alguien de verdad.
+const deRevision = (P) => P.origen === 'revision';
+const aparte = (A, B) => (deRevision(A) && B.pool === 'real' && !deRevision(B)) || (deRevision(B) && A.pool === 'real' && !deRevision(A));
 // Cruza todo lo que corresponda. Si `soloId`, solo los pares de esa persona.
 export async function recalcularTodo(env, { soloId = null, avisar = true, motivo = 'cambio' } = {}) {
   const todas = await personas(env, { soloActivas: true });
@@ -188,6 +192,7 @@ export async function recalcularTodo(env, { soloId = null, avisar = true, motivo
       if (soloId && A.id !== soloId && B.id !== soloId) continue;
       if (!esCandidato(A, B)) continue;
       if (fuera(A, B)) continue;
+      if (aparte(A, B)) continue;
       lista.push(cruzar(A, B));
     }
   if (soloId) await env.DB.prepare(`DELETE FROM pares WHERE a = ? OR b = ?`).bind(soloId, soloId).run();
@@ -364,7 +369,7 @@ export async function vistaPersona(env, P) {
   const q = calidad(P);
   const rb = P.l?.rubrica || {};
   const flojas = Object.entries(rb).filter(([, v]) => v <= 7).sort((x, y) => x[1] - y[1]).map(([k]) => k);
-  const delOtroLado = todas.filter((x) => x.id !== P.id && x.estado === 'activa' && x.completo && esCandidato(P, x));
+  const delOtroLado = todas.filter((x) => x.id !== P.id && x.estado === 'activa' && x.completo && esCandidato(P, x) && !aparte(P, x));
   const avisos = (await env.DB.prepare(`SELECT id, tipo, texto, pct, leido, creado FROM avisos WHERE persona = ? ORDER BY id DESC LIMIT 20`).bind(P.id).all()).results;
 
   return {

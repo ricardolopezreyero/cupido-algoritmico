@@ -224,3 +224,15 @@ export async function canjearEnlace(env, token, invitadoPor = null, pagina = nul
 
 /* el correo vive en src/correos.js */
 // fin · RLR
+
+/* ── cuentas de revisión: la liga directa que se le da a quien revisa Cupido (Meta) ── RLR */
+// Cada cuenta de revisión tiene su propio `token` en D1 (nunca en el repo). La liga /revision/<token> abre su sesión
+// sin correo de por medio; solo sirve para cuentas con origen 'revision', nunca para una cuenta de una persona real.
+export async function entrarRevision(env, token) {
+  if (!/^[a-z0-9]{20,40}$/.test(String(token))) return null;
+  const P = await env.DB.prepare(`SELECT id, nombre FROM personas WHERE token = ? AND origen = 'revision' AND estado != 'vetada'`).bind(token).first();
+  if (!P) return null;
+  const id = await crearSesion(env, P.id, false);
+  await anotar(env, 'acceso', 'Entraron a una cuenta de revisión', P.nombre);
+  return { sesion: id, persona: P.id };
+}

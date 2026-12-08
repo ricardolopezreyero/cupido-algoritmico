@@ -7,7 +7,7 @@
    ───────────────────────────────────────────────────────────────────────────── */
 // RLR
 import { asegurar, vistaPersona, vistaAdmin, verBitacora, detallePar, detallePersona, persona, decidir, correrFase, reiniciarDemo, guardarCuestionario, anotar, recalcularTodo } from './datos.js';
-import { quien, entrarDemo, pedirEnlace, canjearEnlace, canjearCodigo, cerrarSesion, cookieSesion, DEMO_ID, paginaDe } from './acceso.js';
+import { quien, entrarDemo, pedirEnlace, canjearEnlace, canjearCodigo, cerrarSesion, cookieSesion, DEMO_ID, paginaDe, entrarRevision } from './acceso.js';
 import { publicar, moderar, paginaLista, paginaArticulo, CATEGORIAS } from './articulos.js';
 import { guardarMedio, borrarMedio, servirMedio } from './medios.js';
 import { limpiarVida } from '../public/js/vida.js';
@@ -105,6 +105,13 @@ export default {
       if ((x = ruta.match(/^\/i\/([a-z0-9]{5,12})$/))) {
         // invitación: se recuerda quién invitó y se va a la entrada
         return new Response(null, { status: 302, headers: { location: new URL('/bienvenida', url).href, 'set-cookie': `cupido_inv=${x[1]}; Path=/; Max-Age=2592000; SameSite=Lax${url.protocol === 'https:' ? '; Secure' : ''}` } });
+      }
+      if ((x = ruta.match(/^\/revision\/([a-z0-9]{20,40})$/))) {
+        // Cuenta de revisión (para Meta): entra directo y sus coincidencias se recalculan al momento
+        const r = await entrarRevision(env, x[1]);
+        if (!r) return irA('/entrar?error=inválido', url);
+        await recalcularTodo(env, { soloId: r.persona, avisar: true, motivo: 'revisión' });
+        return irA('/persona', url, cookieSesion(r.sesion, url));
       }
       if ((x = ruta.match(/^\/entrar\/([a-z0-9]{20,40})$/))) {
         const inv = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cupido_inv=([a-z0-9]{5,12})/)?.[1] || null;
