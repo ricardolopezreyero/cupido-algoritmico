@@ -123,7 +123,13 @@ export default {
         // Sin sesión no hay tablero ni cuestionario: a la puerta de entrada. Y sin el recorrido completo, tampoco (no se puede saltar).
         const q = await quien(env, req);
         if (!q) return irA(`/entrar${ruta === '/cuestionario' ? '?luego=cuestionario' : ''}`, url);
-        if (!q.sesion.demo) { let aj = {}; try { aj = JSON.parse(q.P.ajustes || '{}'); } catch {} if (!aj.bienvenida) return irA(`/bienvenida${ruta === '/cuestionario' ? '?luego=cuestionario' : ''}`, url); }
+        if (!q.sesion.demo) { let aj = {}; try { aj = JSON.parse(q.P.ajustes || '{}'); } catch {}
+          if (!aj.bienvenida) {
+            // El recorrido pasa una sola vez por computadora: si aquí ya lo terminó otra cuenta (galleta cupido_rec), esta entra directo
+            if (!/(?:^|;\s*)cupido_rec=1/.test(req.headers.get('cookie') || '')) return irA(`/bienvenida${ruta === '/cuestionario' ? '?luego=cuestionario' : ''}`, url);
+            aj.bienvenida = true; aj.bienvenida_fecha = new Date().toISOString();
+            await env.DB.prepare(`UPDATE personas SET ajustes = ? WHERE id = ?`).bind(JSON.stringify(aj), q.P.id).run();
+          } }
       }
 
       if (ruta === '/correo/baja') return await paginaBaja(env, req, url); // dejar de recibir una categoría, con un clic y sin entrar

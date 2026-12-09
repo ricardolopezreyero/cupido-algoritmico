@@ -165,7 +165,7 @@ async function inicio() {
   const previo = await cargarSesion();
   if (!previo) return;
   $('#pildora').hidden = !sesion.demo;
-  if (sesion.demo) { let b = {}; try { b = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); } catch {} if (!b.hecho) { location.replace('/bienvenida?luego=cuestionario'); return; } }
+  if (sesion.demo) { let b = {}; try { b = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); } catch {} if (!b.hecho && !/(?:^|;\s*)cupido_rec=1/.test(document.cookie)) { location.replace('/bienvenida?luego=cuestionario'); return; } }
   if (ficticia) return pantallaDemo(previo);
   const hechas = PREGUNTAS.filter(contestada).length;
   // lo que respondió en el recorrido (quién es y a quién busca) ya cuenta, pero todavía no «empezó» el cuestionario

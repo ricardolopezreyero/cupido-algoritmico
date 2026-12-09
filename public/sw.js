@@ -11,7 +11,7 @@
    Para tirar todo lo guardado en la siguiente visita: subir el número de VERSION.
    ───────────────────────────────────────────────────────────────────────────── */
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
-const VERSION = 'cupido-v2';
+const VERSION = 'cupido-v3';
 const FIJO = VERSION + '-fijo', CODIGO = VERSION + '-codigo', LETRAS = VERSION + '-letras';
 const SIN_CONEXION = '/sin-conexion'; // sin «.html»: así la sirve Cloudflare; con la extensión redirige, y una respuesta redirigida no se puede devolver a una navegación
 const DE_ENTRADA = [SIN_CONEXION, '/css/cupido.css', '/favicon.svg', '/app/icono-192.png'];

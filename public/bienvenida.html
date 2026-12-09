@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>El recorrido · Cupido Algorítmico</title>
-<meta name="description" content="Ocho pantallas, a tu ritmo: Cupido te pregunta quién llega y te cuenta lo que te toca a ti. Sin publicidad, nunca.">
+<meta name="description" content="Siete pantallas, a tu ritmo: Cupido te pregunta quién llega y te cuenta lo que te toca a ti. Sin publicidad, nunca.">
 <meta name="author" content="Ricardo López Reyero">
 <meta name="rev" content="181218">
 <meta property="og:title" content="Cupido Algorítmico — No es una app de citas">
@@ -75,7 +75,8 @@
 </main>
 
 <script type="module">
-// RLR · el recorrido: ocho pantallas; primero pregunta quién llega y de ahí le habla a esa persona.
+// RLR · el recorrido: siete pantallas. Antes de la primera pregunta quién llega (si todavía no lo sabe) y de ahí le habla a esa persona.
+// Pasa una sola vez por computadora: al terminarlo con una cuenta queda la galleta cupido_rec y las demás cuentas que entren aquí ya no lo repiten.
 // · A ella: nadie te ve hasta que dices que sí, y aquí mandas tú (y deja listos sus candados).
 // · A él: el motor te cruza con todas, y solo presenta a quien conoce completo (y acepta la regla tocándola).
 // · A los dos, sin regañar: completo y con ejemplos. Se enseña con los números del motor, no con un «debes».
@@ -95,11 +96,20 @@ let sesion = null; // { demo, completo, nombre, ajustes } o null sin cuenta
 let V = null;
 try { V = await api('/api/yo'); sesion = { demo: !!V.sesion?.demo, completo: !!V.persona?.completo, nombre: V.persona?.nombreCorto || '', ajustes: V.ajustes || {} }; } catch {}
 const real = !!sesion && !sesion.demo;
+// El recorrido pasa una vez por computadora: si aquí ya lo terminó una cuenta, las que entren después pasan directo
+const YA_AQUI = /(?:^|;\s*)cupido_rec=1/.test(document.cookie);
+const recordarAqui = () => { try { document.cookie = `cupido_rec=1; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; } catch {} };
 const LLAVE = 'cupido.bienvenida.demo';
 const leerL = () => { try { return JSON.parse(localStorage.getItem(LLAVE) || '{}'); } catch { return {}; } };
 const guardarL = (o) => { try { localStorage.setItem(LLAVE, JSON.stringify({ ...leerL(), ...o })); } catch {} };
 const L0 = leerL();
 const yaHecho = real ? !!sesion.ajustes.bienvenida : !!L0.hecho;
+// Otra cuenta que entra en una computadora donde el recorrido ya se hizo: pasa directo (las reglas de la casa se le muestran en su tablero)
+if (!repaso && !yaHecho && YA_AQUI && sesion) {
+  if (real) { try { await api('/api/yo/ajustes', { bienvenida: true }); } catch {} location.replace(luego === 'cuestionario' || !sesion.completo ? '/cuestionario' : '/persona'); }
+  else { guardarL({ hecho: true, fecha: new Date().toISOString() }); location.replace('/persona'); }
+  await new Promise(() => {});
+}
 const soloLeer = real && sesion.completo; // quien ya está en el matching repasa: aquí no se le cambia nada de su cuestionario
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (repaso || yaHecho) { $('#pildora-repaso').hidden = false; $('#volver-tablero').hidden = !sesion; }
@@ -116,16 +126,17 @@ const yaAcepto = real && !!V.ella?.reglas; // él ya aceptó la regla antes: en 
 let acepto = [yaAcepto, yaAcepto, yaAcepto]; // los tres compromisos de él
 // 'ella': quien no es hombre y busca hombres (manda) · 'el': hombre que busca mujeres · 'par': todos los demás
 const via = () => (!yo.genero ? 'par' : yo.genero === 'hombre' ? (yo.busca.includes('mujer') ? 'el' : 'par') : (yo.busca.includes('hombre') ? 'ella' : 'par'));
-const N = 8;
+const sabeQuien = soloLeer && !!yo.genero && yo.busca.length > 0; // ya nos dijo quién es y a quién busca: no se le vuelve a preguntar
+let N = 7;
 
-/* ── las ocho pantallas ────────────────────────────────────────────────── */
+/* ── las siete pantallas (y, antes, la pregunta de quién llega) ────────────────────────────────────────────────── */
 const tachados = (no, si) => `<div class="bv-que"><div class="bv-no">${no.map((x) => `<span>${x}</span>`).join('')}</div><div class="bv-flecha-abajo">↓</div><div class="bv-si"><b>${si}</b></div></div>`;
 const puertaDemo = (otro) => `<div class="bv-puerta"><div class="puerta" id="bv-p"><div class="marco"></div><div class="luz"></div><div class="hoja"></div><span class="candado">🔒</span></div><div class="bv-sies"><button class="boton" id="bv-si-a">Tú: sí, quiero conocer</button><button class="boton boton-claro" id="bv-si-b" disabled data-otro="${otro}">${otro}: …</button></div><p class="bv-puerta-txt" id="bv-puerta-txt">Tu sí queda guardado. Nadie lo ve hasta que haya dos.</p></div>`;
 function pasos() {
   aprenderNombre(yo.nombre); // su nombre aparece en los títulos: si pidió ocultar nombres, también se oculta aquí
   const v = via(), n = esc(yo.nombre || '');
   const T = (ella, el, par) => (v === 'ella' ? ella : v === 'el' ? el : par);
-  return [
+  const todas = [
     { id: 'quien', eyebrow: 'Para hablarte a ti', t: 'Antes de contarte nada: <em>¿quién llega?</em>',
       p: 'Cupido no le habla igual a todo el mundo. Dinos quién eres y a quién buscas, y te contamos lo que te toca a ti. Son las dos primeras respuestas de tu cuestionario: ya no te las volvemos a preguntar.',
       demo: `<div class="bv-form"><label class="bv-campo"><span>¿Cómo te llamamos?</span><input id="q-nombre" maxlength="40" placeholder="Solo tu nombre de pila" autocomplete="given-name" value="${n}" data-priv="nombre" ${soloLeer ? 'disabled' : ''}></label>
@@ -185,7 +196,10 @@ function pasos() {
 
     { id: 'nitidez', eyebrow: 'Tu parte',
       t: T('Tu verdad completa <em>es tu filtro</em>.', 'El motor solo presenta <em>a quien conoce completo</em>.', 'Tu parte es una sola: <em>la verdad, completa</em>.'),
-      p: T('Son 43 preguntas, una sola vez. Hasta que no estén las de opción y tu carta, el motor no te cruza con nadie. Y las abiertas son las que afinan: contadas con ejemplos, el motor sabe a quién dejar llegar a tu puerta y a quién no. Lo que dejas en una línea, no lo adivina.',
+      p: soloLeer ? T('Tus 43 preguntas ya están y el motor ya te cruza con cada persona que llega. Lo que afina son las abiertas: contadas con ejemplos, el motor sabe a quién dejar llegar a tu puerta y a quién no. Las puedes mejorar cuando quieras, en «Mis respuestas».',
+        'Tus 43 preguntas ya están y el motor ya te cruza con cada mujer que llega. Lo que decide qué tan lejos llegas son las abiertas: contadas con ejemplos, el motor te presenta completo. Las puedes mejorar cuando quieras, en «Mis respuestas».',
+        'Tus 43 preguntas ya están y el motor ya te cruza con cada persona que llega. Las abiertas, contadas con ejemplos y no con adjetivos, son las que hacen que te conozca de verdad. Las puedes mejorar cuando quieras, en «Mis respuestas».')
+      : T('Son 43 preguntas, una sola vez. Hasta que no estén las de opción y tu carta, el motor no te cruza con nadie. Y las abiertas son las que afinan: contadas con ejemplos, el motor sabe a quién dejar llegar a tu puerta y a quién no. Lo que dejas en una línea, no lo adivina.',
         'Son 43 preguntas, una sola vez. Mientras falte una de opción o tu carta, no entras: no llegas a nadie. Y las abiertas deciden qué tan lejos llegas: contadas con ejemplos, el motor te presenta completo ante cada mujer que busca lo que tú eres.',
         'Son 43 preguntas, una sola vez. Hasta que no estén las de opción y tu carta, el motor no te cruza con nadie. Y las abiertas, contadas con ejemplos y no con adjetivos, son las que hacen que te conozca de verdad.'),
       extra: cta(),
@@ -194,14 +208,16 @@ function pasos() {
         <div class="bv-nit-barra"><div class="relleno" id="nit-r"></div><i></i><em>90 %</em></div><p class="bv-nit-res" id="nit-res"></p></div>`,
       nota: 'La misma persona y el mismo cruce. Lo único que cambia es cuánto contaste. Así lo calcula el motor.' },
   ];
+  return sabeQuien ? todas.slice(1) : todas;
 }
 
 /* ── estado: dónde vas, y se guarda ─────────────────────────────────────── */
 let i = 0, PASO = null, tiempo = false, textoSig = 'Siguiente →';
+N = pasos().length;
 if (!repaso && !yaHecho) {
   i = Math.max(0, Math.min(N - 1, real ? Number(sesion.ajustes.bienvenida_paso || 0) : Number(L0.paso || 0)));
   // quien ya lo recorrió como visita y acaba de crear su cuenta no lo repite: entra directo a la regla de la casa, que sí se acepta con cuenta
-  if (real && i === 0 && L0.hecho && yo.genero && yo.busca.length) { i = 5; guardarQuien(); guardarElla(); }
+  if (real && i === 0 && L0.hecho && yo.genero && yo.busca.length) { i = Math.max(0, pasos().findIndex((x) => x.id === 'regla')); guardarQuien(); guardarElla(); }
 }
 let timers = [], reloj = null, auto = false, autoT = null;
 const lienzo = $('#bv-lienzo');
@@ -220,14 +236,15 @@ async function guardarElla() {
 
 function pintar(dir = 1) {
   limpiar(); clearInterval(reloj); clearTimeout(autoT);
-  const P = pasos(); PASO = P[i];
+  const P = pasos(); N = P.length; i = Math.min(i, N - 1); PASO = P[i];
   const p = PASO, final = i === N - 1;
+  const num = P.filter((x) => x.id !== 'quien').indexOf(p) + 1; // la pregunta de quién llega va antes: las pantallas numeradas son siete
   lienzo.innerHTML = `<section class="bv-paso ${dir > 0 ? 'entra' : 'entra-atras'}">
-    <div class="bv-texto"><p class="eyebrow">Paso ${i + 1} de ${N} · ${p.eyebrow}</p><h1>${p.t}</h1><p class="lead">${p.p}</p>${p.extra || ''}</div>
+    <div class="bv-texto"><p class="eyebrow">${num ? `Paso ${num} de 7` : 'Antes de empezar'} · ${p.eyebrow}</p><h1>${p.t}</h1><p class="lead">${p.p}</p>${p.extra || ''}</div>
     <div class="bv-demo"><div class="bv-demo-in">${p.demo}</div><p class="bv-nota">${p.nota}</p></div>
   </section>`;
   $('#bv-relleno').style.width = ((i + 1) / N * 100) + '%';
-  $('#bv-puntos').innerHTML = P.map((x, k) => `<span class="${k === i ? 'on' : k < i ? 'hecho' : ''}" aria-label="Paso ${k + 1}"></span>`).join('');
+  $('#bv-puntos').innerHTML = P.map((x, k) => `<span class="${k === i ? 'on' : k < i ? 'hecho' : ''}" aria-label="${x.id === 'quien' ? 'Antes de empezar' : 'Pantalla'}"></span>`).join('');
   $('#bv-atras').disabled = i === 0;
   textoSig = final ? (real ? (sesion.completo ? 'Ir a mi tablero →' : 'Empezar mis 43 preguntas →') : sesion ? 'Ir al tablero demo →' : 'Crear mi cuenta →') : 'Siguiente →';
   document.title = `${p.eyebrow} · El recorrido · Cupido Algorítmico`;
@@ -272,7 +289,7 @@ function cta() {
   return `<div class="bv-cta"><a class="boton boton-claro" href="/demo">Ver el demo primero</a></div>`;
 }
 async function irseAlFinal() {
-  if (real) { try { await api('/api/yo/ajustes', { bienvenida: true, reglas: true }); } catch {} location.href = luego === 'cuestionario' || !sesion.completo ? '/cuestionario' : '/persona'; }
+  if (real) { recordarAqui(); try { await api('/api/yo/ajustes', { bienvenida: true, reglas: true }); } catch {} location.href = luego === 'cuestionario' || !sesion.completo ? '/cuestionario' : '/persona'; }
   else if (sesion) { guardarL({ hecho: true, fecha: new Date().toISOString() }); location.href = '/persona'; }
   else { guardarL({ hecho: true, fecha: new Date().toISOString() }); location.href = '/entrar'; }
 }

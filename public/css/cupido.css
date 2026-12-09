@@ -1716,3 +1716,81 @@ html[data-app] .bv-pie { padding-bottom: calc(10px + env(safe-area-inset-bottom)
   .cmp-perfil { gap: 14px; } .cmp-perfil canvas { width: 64px; height: 64px; }
   .cmp-rejilla.de-cuenta { gap: 2px; }
 }
+
+/* ── RLR · El tablero empieza simple y se va abriendo con el uso ─────────────────────── */
+/* el siguiente paso: una sola cosa clara, arriba del Inicio */
+.tarjeta.sigue { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; padding: 22px 24px; border-color: var(--rosa-linea); background: linear-gradient(135deg, var(--rosa-suave), var(--blanco) 62%); }
+.sigue-ico { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--blanco); border: 1px solid var(--rosa-linea); box-shadow: var(--sombra); }
+.sigue-txt { flex: 1; min-width: 0; }
+.sigue-txt .eyebrow { margin: 0 0 4px; }
+.sigue-txt h2 { font-size: 24px; margin: 0 0 4px; }
+.sigue-txt p:last-child { margin: 0; color: var(--tinta-2); font-size: 15px; line-height: 1.5; max-width: 62ch; }
+.tarjeta.sigue .boton { flex: none; white-space: nowrap; }
+@media (max-width: 760px) { .tarjeta.sigue { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; } .sigue-ico { width: 48px; height: 48px; font-size: 22px; } .sigue-txt h2 { font-size: 21px; } .tarjeta.sigue .boton { width: 100%; justify-content: center; text-align: center; } }
+/* lo nuevo se presenta solo, de una en una */
+.tarjeta.descubre { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 16px 20px; border-style: dashed; border-color: var(--rosa-linea); box-shadow: none; animation: descubre-entra .6s var(--ease) both; }
+.descubre-ico { flex: none; font-size: 24px; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--rosa-suave); }
+.descubre-txt { flex: 1; min-width: 0; }
+.descubre-txt .eyebrow { margin: 0 0 2px; font-size: 11px; }
+.descubre-txt h3 { margin: 0; font-size: 17px; }
+.descubre-txt p:last-child { margin: 2px 0 0; color: var(--tinta-2); font-size: 14px; line-height: 1.45; }
+.descubre-acc { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.descubre-acc .enlace { font-size: 13px; background: none; border: 0; cursor: pointer; color: var(--gris); text-decoration: underline; padding: 2px; }
+@keyframes descubre-entra { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 760px) { .tarjeta.descubre { flex-wrap: wrap; } .descubre-acc { flex-direction: row; width: 100%; justify-content: flex-start; gap: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tarjeta.descubre { animation: none; } }
+/* los números, del tamaño de lo que hay que contar */
+.banda.banda-3 { grid-template-columns: repeat(3, 1fr); }
+.banda.banda-5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1200px) { .banda.banda-5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .banda.banda-3 { grid-template-columns: repeat(3, 1fr); } .banda.banda-3 div { padding: 14px 10px 12px; } .banda.banda-3 span { font-size: 11.5px; } .banda.banda-4, .banda.banda-5 { grid-template-columns: repeat(2, 1fr); } }
+/* lo que no urge, plegado: está todo, pero no estorba */
+.tarjeta.plegable { margin-top: 16px; padding: 0; }
+.tarjeta.plegable > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 18px 22px; cursor: pointer; border-radius: var(--radio); }
+.tarjeta.plegable > summary::-webkit-details-marker { display: none; }
+.tarjeta.plegable > summary h2 { margin: 0; flex: 1; }
+.tarjeta.plegable > summary i { font-style: normal; color: var(--gris); transition: transform .3s var(--ease); }
+.tarjeta.plegable[open] > summary i { transform: rotate(180deg); }
+.tarjeta.plegable > summary:focus-visible { outline: 3px solid var(--rosa-linea); outline-offset: 2px; }
+.plegable-n { font: 600 13px var(--sans); color: var(--rosa-osc); background: var(--rosa-suave); border-radius: 999px; padding: 3px 10px; }
+.tarjeta.plegable > :not(summary) { margin-left: 22px; margin-right: 22px; }
+.tarjeta.plegable > .tarjeta, .tarjeta.plegable > .rejilla-2 { margin-bottom: 18px; }
+.tarjeta.plegable > .tarjeta { box-shadow: none; }
+/* el menú: lo que ya se usa arriba; lo demás, a un toque */
+.lateral nav .mas-nav { display: flex; gap: 10px; align-items: center; width: 100%; margin-top: 14px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--noche-3); background: transparent; color: #b9aec2; font: 500 14px var(--sans); cursor: pointer; text-align: left; }
+.lateral nav .mas-nav:hover { background: var(--noche-2); color: #fff; border-style: solid; }
+.lateral nav .mas-nav .ico { width: 20px; text-align: center; }
+.lateral nav .mas-nav .cuenta-nav { margin-left: auto; background: var(--noche-3); color: #d9cfe0; font-size: 11.5px; font-weight: 700; border-radius: 999px; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+.lateral nav .mas-nav i { font-style: normal; font-size: 11px; color: #8e7f98; }
+.lateral nav .mas-lista { display: grid; gap: 2px; margin-top: 4px; padding-left: 6px; border-left: 1px solid var(--noche-3); margin-left: 10px; }
+.lateral nav .mas-lista a { font-size: 14px; padding: 8px 10px; color: #b9aec2; }
+.lateral nav .mas-nota { margin: 6px 10px 0; font-size: 12px; line-height: 1.4; color: #8e7f98; }
+.lateral nav a .nuevo-nav { margin-left: auto; font: 700 10.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--rosa); border-radius: 999px; padding: 2px 8px; animation: nuevo-late 2.4s ease-in-out infinite; }
+@keyframes nuevo-late { 50% { box-shadow: 0 0 0 5px rgba(214,69,95,.22); } }
+@media (prefers-reduced-motion: reduce) { .lateral nav a .nuevo-nav { animation: none; } }
+/* pantalla y sonido: plegado de inicio, en un renglón */
+.dock-tit { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 0; background: transparent; color: #b9aec2; font: 500 13.5px var(--sans); cursor: pointer; text-align: left; }
+.dock-tit:hover, .dock-tit.on { color: #fff; background: var(--noche-2); }
+.dock-tit .ico { width: 20px; text-align: center; }
+.dock-tit i { margin-left: auto; font-style: normal; font-size: 11px; color: #8e7f98; transition: transform .3s var(--ease); }
+.dock-tit.on i { transform: rotate(90deg); }
+.dock-cuerpo { display: grid; gap: 7px; }
+.lateral .dock-lat { padding-top: 8px; }
+/* la charla, las primeras veces: escribir, la chispa y la voz; lo demás, detrás de un «más» */
+.ch-mas { display: none; }
+.ch-simple .sec { display: none !important; }
+.ch-simple .ch-mas { display: inline-flex; }
+.lateral nav .mas-nav .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lateral nav .mas-nav .cuenta-nav { margin-left: 0; }
+.lateral nav .mas-nav i, .dock-tit i { font-size: 16px; line-height: 1; transition: transform .3s var(--ease); }
+.lateral nav .mas-nav i.ab { transform: rotate(90deg); }
+.tarjeta.plegable > summary i { font-size: 20px; line-height: 1; transform: rotate(90deg); }
+.tarjeta.plegable[open] > summary i { transform: rotate(-90deg); }
+/* el pie del recorrido en el teléfono: nada se parte en tres renglones */
+@media (max-width: 560px) {
+  .bv-pie { gap: 8px; }
+  .bv-pie .boton { white-space: nowrap; }
+  .bv-pie #bv-atras { padding-left: 12px; padding-right: 12px; }
+  .bv-puntos { gap: 5px; } .bv-puntos span { width: 7px; height: 7px; }
+}
+@media (max-width: 400px) { .bv-puntos { display: none; } }

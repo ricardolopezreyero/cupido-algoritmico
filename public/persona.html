@@ -61,7 +61,7 @@
       <div id="app-instalar"></div>
       <button class="salir" id="salir"><span>⏻</span>Cerrar sesión</button>
       <div class="pie-lat" id="pie-lat"></div>
-      <div class="dock-lat"><span class="priv-tit">Pantalla</span><div class="dock-tres"><div id="priv-menu"></div><div id="app-completa"></div></div><div id="son-menu"></div></div>
+      <div class="dock-lat" id="dock"><button class="dock-tit" id="dock-tit" type="button" aria-expanded="false" aria-controls="dock-cuerpo"><span class="ico">⚙️</span>Pantalla y sonido<i aria-hidden="true">›</i></button><div class="dock-cuerpo" id="dock-cuerpo" hidden><div class="dock-tres"><div id="priv-menu"></div><div id="app-completa"></div></div><div id="son-menu"></div></div></div>
     </aside>
     <main class="contenido" id="contenido"><p class="vacio">Cargando tu tablero…</p></main>
   </div>
@@ -115,10 +115,11 @@ async function tablero() {
   try { V = await api('/api/yo'); }
   catch (e) { if (e.status === 401) salirA('/entrar'); else cont.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; return; }
   // la cuenta demo también pasa por el recorrido la primera vez en este dispositivo (no se puede saltar)
-  if (V.sesion.demo) { let b = {}; try { b = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); } catch {} if (!b.hecho) { salirA('/bienvenida'); return; } }
+  if (V.sesion.demo) { let b = {}; try { b = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); } catch {} if (!b.hecho && !/(?:^|;\s*)cupido_rec=1/.test(document.cookie)) { salirA('/bienvenida'); return; } }
   document.title = `${V.persona.nombreCorto || 'Mi tablero'} · Cupido Algorítmico`;
   V.ajustes = { ...(V.ajustes || {}), ...aplicarEstilo(V.ajustes || (() => { try { return JSON.parse(localStorage.getItem('cupido.estilo') || '{}'); } catch { return {}; } })()) };
   const ds = $('#demo-switch'); ds.hidden = !V.sesion.demo; ds.onclick = abrirModalCuenta;
+  contarVisita();
   ir(location.hash.slice(1) || 'inicio');
   escucharCharlas();
   // la llamada de voz vive encima de todo el tablero: suena y sigue aunque cambies de sección
@@ -243,43 +244,100 @@ const miAvatar = (P, clase = '') => V.misMedios?.foto ? `<img class="avatar foto
 const avatarDe = (r, clase = '') => r.medios?.foto ? `<img class="avatar foto ${clase}" src="${esc(r.medios.foto.mini || r.medios.foto.url)}" alt="${esc(r.nombre)}">` : avatar(r.nombre, r.color, clase);
 
 /* ── menú lateral en el orden del camino ─────────────────────────────────── */
+// RLR · El tablero empieza simple y se va abriendo con el uso. Lo que lleva `abre` espera en «Más herramientas»
+// (siempre a un toque) hasta que hace falta; cuando se suma al menú, el Inicio lo presenta con una tarjeta.
 const MENU = [
   { sep: 'Mi búsqueda' },
   { s: 'inicio', i: '🏠', t: 'Inicio' },
-  { s: 'coincidencias', i: '💘', t: 'Mis coincidencias', n: () => COIN().length },
-  { s: 'aceptaciones', i: '🤝', t: 'Aceptaciones', n: (d) => d.esperanMi.length, alerta: true },
-  { s: 'charlas', i: '💬', t: 'Charlas', n: () => (V.charlas || []).reduce((s, c) => s + c.nuevos, 0), alerta: true },
+  { s: 'coincidencias', i: '💘', t: 'Mis coincidencias', n: (d) => (USO.abiertas.aceptaciones == null && d.esperanMi.length) || COIN().length, alerta: (d) => USO.abiertas.aceptaciones == null && d.esperanMi.length > 0 }, // mientras no exista «Aceptaciones», aquí se avisa lo que espera respuesta
+  { s: 'aceptaciones', i: '🤝', t: 'Aceptaciones', n: (d) => d.esperanMi.length, alerta: true, ya: true, abre: (d) => d.miSi.length + d.abiertas.length + d.miNo.length + d.cerradas.length > 0,
+    tip: ['Tus respuestas, en un solo lugar', 'Aquí ves a quién le dijiste que sí, qué puertas se abrieron y lo que dejaste para después. Puedes cambiar de opinión cuando quieras.'] },
+  { s: 'charlas', i: '💬', t: 'Charlas', n: () => (V.charlas || []).reduce((s, c) => s + c.nuevos, 0), alerta: true, ya: true, abre: () => (V.charlas || []).length > 0,
+    tip: ['Se abrió tu primera puerta', 'Aquí vive la charla. Cupido ya saludó por los dos: nadie tiene que romper el hielo.'] },
   { s: 'avisos', i: '🔔', t: 'Avisos', n: (d) => d.nuevos, alerta: true },
   { sep: 'Mi perfil' },
-  { s: 'pesos', i: '🧭', t: 'Lo que más pesa' },
   { s: 'respuestas', i: '📋', t: 'Mis respuestas' },
-  { s: 'vida', i: '🧭', t: 'Mi vida hoy' },
   { s: 'medios', i: '📷', t: 'Foto, voz y video', n: () => (V.persona.completo && !(DEMO() && V.persona.origen === 'demo') ? 3 - Object.keys(V.misMedios || {}).length : 0), alerta: false },
-  { s: 'claridad', i: '🔎', t: 'Qué tan bien me conoce' },
-  { s: 'filtros', i: '🚧', t: 'Lo que me deja fuera', n: () => V.dejanFuera.length },
+  { s: 'pesos', i: '🧭', t: 'Lo que más pesa', abre: () => !!USO.previas.coincidencias,
+    tip: ['Por qué ese porcentaje', 'Mira qué pesa más en tu cálculo: es lo que hace que alguien llegue, o no, al 90 % contigo.'] },
+  { s: 'claridad', i: '🔎', t: 'Qué tan bien me conoce', abre: () => !!USO.previas.coincidencias,
+    tip: ['Qué tan bien te conoce el motor', 'Entre más cuentas con ejemplos de tu vida, más fino te cruza. Aquí ves qué respuestas le ayudarían más.'] },
+  { s: 'filtros', i: '🚧', t: 'Lo que me deja fuera', n: () => V.dejanFuera.length, abre: () => !!USO.previas.coincidencias && USO.visitas >= 2,
+    tip: ['Tus innegociables, a la vista', 'Qué respuestas tuyas descartan a más personas. No es para que las cambies: es para que sepas lo que estás eligiendo.'] },
+  { s: 'vida', i: '🌿', t: 'Mi vida hoy', abre: (d) => d.abiertas.length > 0 || USO.visitas >= 2,
+    tip: ['Una foto honesta de tu vida hoy', 'Diez áreas, de 0 a 100. Te sirve a ti y, cuando tú quieras, a quien ya abrió una puerta contigo.'] },
   { sep: 'Cuenta' },
-  { s: 'compartir', i: '📣', t: 'Compartir' },
   { s: 'ella', i: () => (MANDO() ? '👑' : '🛡️'), t: () => (MANDO() ? 'Aquí mando yo' : 'Las reglas de la casa') },
-  { s: 'estilo', i: '🎨', t: 'Mi estilo' },
-  { s: 'apoyar', i: '🤍', t: 'Apoyar a Cupido' },
-  { s: 'correos', i: '✉️', t: 'Mis correos' },
   { s: 'privacidad', i: '🔒', t: 'Privacidad y pausa' },
+  { s: 'correos', i: '✉️', t: 'Mis correos', abre: () => USO.visitas >= 2,
+    tip: ['Tú decides qué te avisamos', 'De inicio te llega todo lo importante. Aquí apagas lo que no quieras recibir.'] },
+  { s: 'estilo', i: '🎨', t: 'Mi estilo', abre: () => USO.visitas >= 2,
+    tip: ['Hazlo tuyo', 'Cuatro colores y cuatro tipografías para tu tablero.'] },
+  { s: 'compartir', i: '📣', t: 'Compartir', abre: (d) => d.abiertas.length > 0 || USO.visitas >= 3,
+    tip: ['¿Conoces a alguien que valga la pena?', 'Entre más somos, más fácil que cada quien encuentre a su persona. Aquí están tu liga y piezas listas para mandar.'] },
+  { s: 'apoyar', i: '🤍', t: 'Apoyar a Cupido', abre: (d) => d.abiertas.length > 0 || USO.visitas >= 3,
+    tip: ['Gratis y sin anuncios', 'Cupido se sostiene con apoyos voluntarios. Nada de lo que se paga compra una ventaja.'] },
 ];
+const DE_MENU = (s) => MENU.find((m) => m.s === s);
+/* Lo que la persona ha usado en esta computadora: días de uso, secciones vistas y lo que ya se sumó a su menú */
+let USO = { visitas: 1, vistas: {}, previas: {}, abiertas: {} };
+const usoK = () => `cupido.uso.${V.persona.id}`;
+const guardarUso = () => { try { localStorage.setItem(usoK(), JSON.stringify(USO)); } catch {} };
+function contarVisita() {
+  let previo = null; try { previo = JSON.parse(localStorage.getItem(usoK()) || 'null'); } catch {}
+  USO = { visitas: 0, vistas: {}, abiertas: {}, ...(previo || {}) }; USO.previas = { ...USO.vistas };
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (USO.dia !== hoy) { USO.dia = hoy; USO.visitas++; }
+  // quien ya llevaba tiempo aquí conserva su menú completo: lo simple es para quien llega
+  const desde = Date.parse(V.ajustes?.bienvenida_fecha || '');
+  if (!previo && !DEMO() && V.ajustes?.bienvenida && (!desde || Date.now() - desde > 14 * 86400000)) USO.todo = true;
+  if (USO.visitas >= 6) USO.todo = true;
+  guardarUso();
+}
+// Revisa qué se abre. Lo que ya estaba al llegar entra callado. Después: lo que hay que atender (una charla, una respuesta)
+// entra de inmediato, y lo demás de una en una, para que nadie se encuentre con cinco cosas nuevas a la vez.
+const TRES_DIAS = 3 * 86400000;
+const esNueva = (m) => !!m.abre && USO.abiertas[m.s] > 0 && !USO.vistas[m.s] && Date.now() - USO.abiertas[m.s] < TRES_DIAS;
+function abrirLoQueToca(d) {
+  const primera = !USO.sembrado; let cambio = false;
+  let libre = !MENU.some((m) => m.s && !m.ya && esNueva(m)); // ¿ya hay una novedad esperando a que la vean?
+  for (const m of MENU) {
+    if (!m.abre || USO.abiertas[m.s] != null) continue;
+    let toca = false; try { toca = USO.todo || !!m.abre(d); } catch {}
+    if (!toca) continue;
+    if (primera || USO.todo) { USO.abiertas[m.s] = 0; cambio = true; continue; }
+    if (!m.ya) { if (!libre) continue; libre = false; }
+    USO.abiertas[m.s] = Date.now(); cambio = true;
+  }
+  if (primera) USO.sembrado = 1;
+  if (primera || cambio) guardarUso();
+}
+const enMenu = (m) => !m.abre || USO.abiertas[m.s] != null;
+const val = (x, d) => (typeof x === 'function' ? x(d) : x);
 function pintarLateral() {
   const d = derivados(), P = V.persona;
   $('#quien-lat').innerHTML = `<a href="#medios" class="avatar-enlace" title="Cambiar mi foto">${miAvatar(P)}<span class="lapiz">✎</span></a><div><b>${esc(P.nombre === 'Sin nombre' ? 'Tu cuenta' : P.nombre)}</b><span>${P.edad ? esc(P.edad) + ' · ' : ''}${esc(P.ciudad || '')}</span></div>`;
   // "Volver al recorrido" vive en el menú durante una semana después de terminarlo
   const fechaRec = (() => { if (!DEMO()) return V.ajustes?.bienvenida_fecha; try { return JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}').fecha; } catch { return null; } })();
   const recorrido = fechaRec && (Date.now() - Date.parse(fechaRec)) < 7 * 86400000 ? `<a href="/bienvenida?repaso=1" class="recorrido" title="Volver al recorrido: está aquí durante 7 días"><span class="ico">🧭</span><span class="txt">El recorrido</span><span class="cuenta-nav gris">7 días</span></a>` : '';
-  $('#nav').innerHTML = recorrido + MENU.map((m) => {
-    if (m.sep) return `<div class="sep">${m.sep}</div>`;
-    const n = m.n ? m.n(d) : 0;
-    const val = (x) => (typeof x === 'function' ? x() : x);
-    return `<a href="#${m.s}" data-s="${m.s}" class="${m.s === seccion ? 'on' : ''}"><span class="ico">${val(m.i)}</span>${val(m.t)}${n ? `<span class="cuenta-nav ${m.alerta ? '' : 'gris'}">${n}</span>` : ''}</a>`;
-  }).join('');
+  abrirLoQueToca(d);
+  const fila = (m) => { const n = m.n ? m.n(d) : 0, al = val(m.alerta, d);
+    return `<a href="#${m.s}" data-s="${m.s}" class="${m.s === seccion ? 'on' : ''}"><span class="ico">${val(m.i)}</span>${val(m.t)}${esNueva(m) ? '<span class="nuevo-nav">nuevo</span>' : n ? `<span class="cuenta-nav ${al ? '' : 'gris'}">${n}</span>` : ''}</a>`; };
+  // los grupos solo llevan lo que ya se usa; lo demás espera en «Más herramientas»
+  let html = '', sep = null;
+  for (const m of MENU) { if (m.sep) { sep = m.sep; continue; } if (!enMenu(m)) continue; if (sep) { html += `<div class="sep">${sep}</div>`; sep = null; } html += fila(m); }
+  const mas = MENU.filter((m) => m.s && !enMenu(m));
+  const abierto = USO.mas === 1;
+  $('#nav').innerHTML = recorrido + html + (mas.length ? `<button type="button" class="mas-nav" id="mas-nav" aria-expanded="${abierto}"><span class="ico">＋</span><span class="txt">Más herramientas</span><span class="cuenta-nav gris">${mas.length}</span><i aria-hidden="true" class="${abierto ? 'ab' : ''}">›</i></button>
+    <div class="mas-lista" id="mas-lista" ${abierto ? '' : 'hidden'}>${mas.map(fila).join('')}<p class="mas-nota">Se van sumando a tu menú conforme las vas necesitando.</p></div>` : '');
+  const bm = $('#mas-nav'); if (bm) bm.onclick = () => { USO.mas = USO.mas === 1 ? 0 : 1; guardarUso(); pintarLateral(); };
   insignia(d.esperanMi.length + (V.charlas || []).reduce((s, c) => s + c.nuevos, 0) + d.nuevos); // con la app instalada, su icono trae la cuenta de lo que te espera
   $('#pie-lat').innerHTML = DEMO() ? '<a href="/admin">Ver el panel admin →</a>' : `Sin contraseña: entras con tu correo.${V.sesion.correo ? `<br><span style="word-break:break-all">${esc(V.sesion.correo)}</span>` : ''}`;
 }
+// Pantalla y sonido: plegado de inicio (son herramientas de quien ya se instaló); se queda como lo deje cada quien
+{ const t = $('#dock-tit'), c = $('#dock-cuerpo'); const poner = (ab) => { c.hidden = !ab; t.setAttribute('aria-expanded', ab); t.classList.toggle('on', ab); };
+  let ab = false; try { ab = localStorage.getItem('cupido.dock') === '1'; } catch {} ab = ab || oculto('nombres') || oculto('fotos'); poner(ab); // si hay algo oculto en pantalla, se ve que está encendido
+  t.onclick = () => { ab = !ab; poner(ab); try { localStorage.setItem('cupido.dock', ab ? '1' : '0'); } catch {} }; }
 $('#abrir-menu').onclick = () => { $('#lateral').classList.add('on'); $('#velo').classList.add('on'); };
 const cerrarMenu = () => { $('#lateral').classList.remove('on'); $('#velo').classList.remove('on'); };
 $('#velo').onclick = cerrarMenu;
@@ -298,6 +356,9 @@ function ir(s) {
   seccion = SECCIONES[s] ? s : 'inicio';
   if (s !== 'charlas') detenerCharla();
   cerrarMenu();
+  { const m = DE_MENU(seccion); if (m?.abre && USO.abiertas[seccion] == null) USO.abiertas[seccion] = 0; // lo que alguien busca por su cuenta ya es suyo: sube al menú
+    USO.previas = { ...USO.vistas }; // lo que explica una sección se ofrece después de haberla visto, no mientras se lee
+    if (!USO.vistas[seccion]) { USO.vistas[seccion] = 1; guardarUso(); } }
   pintarLateral();
   cont.innerHTML = `<div class="seccion-admin">${SECCIONES[seccion]()}</div>`;
   window.scrollTo(0, 0);
@@ -318,15 +379,22 @@ const SECCIONES = {
     const estado = !P.completo ? ['ambar', 'Tu perfil aún no entra al matching'] : P.estado === 'pausada' ? ['ambar', 'Tu perfil está en pausa'] : ['ok', 'En el matching'];
     // En la cuenta demo la persona apenas está viendo si entra: el Inicio va en breve (sin párrafos de apoyo) y con lo que más dice arriba
     const demo = DEMO();
-    const accion = d.esperanMi.length ? `<a class="boton" href="#aceptaciones">Responder ${d.esperanMi.length} ${d.esperanMi.length === 1 ? 'coincidencia' : 'coincidencias'}</a>` : !P.completo ? `<a class="boton" href="/cuestionario">Responder mi cuestionario</a>` : `<a class="boton boton-claro" href="#coincidencias">Ver coincidencias</a>`;
-    const banda = `<div class="banda">
-        <div class="rosa"><b>${c.length}</b><span>coincidencias<br>arriba del ${V.umbral} %</span></div>
-        <div><b>${d.esperanMi.length}</b><span>esperan<br>tu respuesta</span></div>
-        <div><b>${d.miSi.length}</b><span>con tu sí,<br>esperando</span></div>
-        <div><b>${d.abiertas.length}</b><span>puertas<br>abiertas</span></div>
-        <div><b>${V.pool.compatibles}</b><span>pasan los filtros<br>de los dos</span></div>
-        <div><b>${V.claridad.pct}<small style="font-size:18px"> %</small></b><span>qué tan bien<br>te conoce</span></div>
-      </div>`;
+    const sencillo = !USO.todo; // quien llega ve lo esencial; lo demás se va sumando
+    const paso = siguientePaso(d);
+    const heroe = `<section class="tarjeta sigue"><span class="sigue-ico">${paso.i}</span><div class="sigue-txt"><p class="eyebrow">Tu siguiente paso</p><h2>${paso.t}</h2><p>${paso.p}</p></div>${paso.b ? `<a class="boton" href="${paso.b[1]}">${paso.b[0]}</a>` : ''}</section>`;
+    const nuevas = MENU.filter((m) => m.s && esNueva(m) && m.tip).sort((x, y) => (y.s === 'charlas') - (x.s === 'charlas') || !!y.ya - !!x.ya);
+    const descubre = nuevas.length ? `<section class="tarjeta descubre"><span class="descubre-ico">${val(nuevas[0].i)}</span><div class="descubre-txt"><p class="eyebrow">Nuevo en tu menú · ${esc(val(nuevas[0].t))}</p><h3>${nuevas[0].tip[0]}</h3><p>${nuevas[0].tip[1]}</p></div>
+        <div class="descubre-acc"><a class="boton boton-claro boton-chico" href="#${nuevas[0].s}">Verlo →</a><button type="button" class="enlace" id="descubre-ok" data-s="${nuevas[0].s}">${nuevas.length > 1 ? `Entendido · ver la siguiente (${nuevas.length - 1})` : 'Entendido'}</button></div></section>` : '';
+    // los números también empiezan en lo esencial: los que explican el cálculo llegan cuando ya se abrió esa parte del menú
+    const celdas = [
+      `<div class="rosa"><b>${c.length}</b><span>coincidencias<br>arriba del ${V.umbral} %</span></div>`,
+      `<div><b>${d.esperanMi.length}</b><span>esperan<br>tu respuesta</span></div>`,
+      !sencillo || d.miSi.length ? `<div><b>${d.miSi.length}</b><span>con tu sí,<br>esperando</span></div>` : '',
+      `<div><b>${d.abiertas.length}</b><span>puertas<br>abiertas</span></div>`,
+      !sencillo || USO.abiertas.filtros != null ? `<div><b>${V.pool.compatibles}</b><span>pasan los filtros<br>de los dos</span></div>` : '',
+      !sencillo || USO.abiertas.claridad != null ? `<div><b>${V.claridad.pct}<small style="font-size:18px"> %</small></b><span>qué tan bien<br>te conoce</span></div>` : '',
+    ].filter(Boolean);
+    const banda = `<div class="banda banda-${celdas.length}">${celdas.join('')}</div>`;
     const camino = `<section class="tarjeta"><h2>Tu camino</h2><p class="sub">Cinco pasos. Los primeros dependen de ti; el último, de los dos.</p>
         <div class="camino">${d.pasos.map((p, i) => `<div class="paso-c ${p.ok ? 'hecho' : i === actual ? 'actual' : ''}"><div class="bola">${p.ok ? '✓' : p.i}</div><div><b>${p.t}</b><span>${p.d}</span></div></div>`).join('')}</div>
       </section>`;
@@ -348,9 +416,15 @@ const SECCIONES = {
         ${V.avisos.length > 3 ? '<p style="margin:10px 0 0"><a class="enlace" href="#avisos">Ver todos →</a></p>' : ''}
       </section>`;
     const enRevision = P.estado === 'revision' ? `<div class="cinta-demo"><span>🛡️</span><span><b>Tu cuenta está en revisión.</b> Recibimos reportes sobre ti. Mientras una persona del equipo los revisa, sales del matching: no aparecen coincidencias nuevas. Tus charlas abiertas siguen.</span><a class="boton boton-claro boton-chico" href="#ella">Las reglas de la casa</a></div>` : '';
-    if (demo) return cabeza(`Hola${P.nombreCorto ? ', ' + esc(P.nombreCorto) : ''}.`, '', `<button class="boton boton-claro" id="crear-cuenta">Quiero mi propia cuenta</button>${accion}`) +
-      `<div class="breve">${enRevision}${banda}${mejorYAvance.replace('style="margin-top:16px"', 'style="margin:0 0 16px"')}${perfilCompleto(true)}${camino}${logros}${avisos}</div>`;
-    return cabeza(`Hola${P.nombreCorto ? ', ' + esc(P.nombreCorto) : ''}.`, `<span class="chip ${estado[0]}">${estado[1]}</span>`, accion) + enRevision + `
+    const hola = `Hola${P.nombreCorto ? ', ' + esc(P.nombreCorto) : ''}.`;
+    const chip = `<span class="chip ${estado[0]}">${estado[1]}</span>`;
+    const invita = USO.abiertas.compartir != null ? `<p class="gratis-linea" style="margin-top:16px">📣 Entre más somos, más fácil que cada quien encuentre a su persona. <a href="#compartir">Compartir Cupido</a></p>` : '';
+    // Quien llega: un solo siguiente paso arriba, lo esencial a la vista y los logros plegados
+    const masAbajo = `<details class="tarjeta plegable"><summary><h2>Tu avance y tus logros</h2><span class="plegable-n">${ganados} de ${d.logros.length}</span><i aria-hidden="true">›</i></summary>${mejorYAvance.replace('style="margin-top:16px"', 'style="margin-top:14px"')}${logros}</details>`;
+    if (demo) return cabeza(hola, '', `<button class="boton boton-claro" id="crear-cuenta">Quiero mi propia cuenta</button>`) +
+      `<div class="breve">${enRevision}${heroe}${descubre}${banda}${perfilCompleto(true)}${camino}${sencillo ? masAbajo : mejorYAvance + logros}${avisos}</div>`;
+    if (sencillo) return cabeza(hola, chip) + enRevision + heroe + descubre + banda + perfilCompleto() + camino + masAbajo + avisos + invita;
+    return cabeza(hola, chip) + enRevision + heroe + descubre + `
       ${P.completo ? '' : perfilCompleto()}
       ${banda}
       ${P.completo ? perfilCompleto() : ''}
@@ -358,7 +432,7 @@ const SECCIONES = {
       ${mejorYAvance}
       ${logros}
       ${avisos}
-      <p class="gratis-linea" style="margin-top:16px">📣 Entre más somos, más fácil que cada quien encuentre a su persona. <a href="#compartir">Compartir Cupido</a></p>`;
+      ${invita}`;
   },
 
   coincidencias() {
@@ -571,7 +645,8 @@ const DESPUES = {
     $$('[data-color]').forEach((b) => b.onclick = async () => { tocar('estilo'); await guardarEstilo({ color: b.dataset.color }); ir('estilo'); });
     $$('[data-tipo]').forEach((b) => b.onclick = async () => { tocar('estilo'); await guardarEstilo({ tipo: b.dataset.tipo }); ir('estilo'); });
   },
-  inicio() { const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta; },
+  inicio() { const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta;
+    const ok = $('#descubre-ok'); if (ok) ok.onclick = () => { USO.vistas[ok.dataset.s] = 1; guardarUso(); tocar('toque'); ir('inicio'); }; },
   avisos: marcarLeidos,
   respuestas() { const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta; },
   medios() {
@@ -622,17 +697,19 @@ const borradorK = (otra) => `cupido.borrador.${V.persona.id}.${otra}`;
 function vistaCharla(otra) {
   const c = (V.charlas || []).find((x) => x.otra === otra);
   if (!c) return cabeza('Charla', 'No hay una puerta abierta con esa persona.') + `<p><a class="enlace" href="#charlas">← Volver a las charlas</a></p>`;
-  return `<div class="ch-cabeza">
+  const simple = !(USO.todo || USO.chatTodo || USO.visitas >= 3); // las primeras veces: escribir, la chispa y la voz; lo demás espera detrás de un «más»
+  return `<div class="ch-cabeza ${simple ? 'ch-simple' : ''}">
       <a class="ch-volver" href="#charlas" aria-label="Volver">←</a>
       ${avatar(c.nombre, c.color)}
       <div class="ch-quien"><b>${esc(c.nombre)}</b><span id="ch-presencia"><i class="pres"></i>conectando…</span><span id="ch-resumen" class="ch-resumen"></span></div>
       <div class="ch-cab-acc">
         <button class="ch-h" id="ch-llamar" title="Llamada de voz, dentro de Cupido">📞</button>
         <button class="ch-h" id="ch-carta" title="Su carta">✉️</button>
-        <button class="ch-h" id="ch-buscar" title="Buscar en la charla">🔍</button>
-        <button class="ch-h" id="ch-guardados" title="Mensajes guardados">🔖</button>
-        <button class="ch-h" id="ch-aviso" title="Avisarme cuando escriba">🔔</button>
-        <button class="ch-h" id="ch-album" title="Nuestro álbum: fotos, videos, audios, cartas y planes">🖼️</button>
+        <button class="ch-h sec" id="ch-buscar" title="Buscar en la charla">🔍</button>
+        <button class="ch-h sec" id="ch-guardados" title="Mensajes guardados">🔖</button>
+        <button class="ch-h sec" id="ch-aviso" title="Avisarme cuando escriba">🔔</button>
+        <button class="ch-h sec" id="ch-album" title="Nuestro álbum: fotos, videos, audios, cartas y planes">🖼️</button>
+        <button class="ch-h ch-mas" data-mas title="Más: buscar, guardados, avisos y álbum" aria-label="Más herramientas de la charla">⋯</button>
         <button class="ch-h" id="ch-lado-btn" title="Perfil compartido">🔓</button>
         <button class="ch-h corona" id="ch-mando" title="${MANDO() ? 'Aquí mando yo: permisos, cerrar, bloquear, reportar' : 'Cerrar la puerta, bloquear o reportar'}">${MANDO() ? '👑' : '🛡️'}</button>
         <button class="boton boton-claro boton-chico" id="ch-compartir">Compartir mi perfil</button>
@@ -649,17 +726,18 @@ function vistaCharla(otra) {
         <div class="ch-panel" id="ch-panel" hidden></div>
         <div class="ch-cita-en-curso" id="ch-citando" hidden></div>
         <div class="ch-turno" id="ch-turno" hidden></div>
-        <form class="ch-compositor" id="ch-form">
+        <form class="ch-compositor ${simple ? 'ch-simple' : ''}" id="ch-form">
           <div class="ch-herr">
             <button type="button" class="ch-h" data-panel="emoji" title="Emojis y stickers">😊</button>
             <button type="button" class="ch-h chispa-btn" data-panel="chispa" title="La chispa: cartas para conocerse, detalles e invitación">✨</button>
             <!-- GIF: listo en el servidor (Tenor), apagado por decisión de Ricardo hasta nuevo aviso -->
-            <label class="ch-h" title="Fotos en alta calidad">📷<input type="file" accept="image/*" data-adj="foto" multiple hidden></label>
-            <label class="ch-h" title="Video en su calidad original">🎬<input type="file" accept="video/*" data-adj="video" multiple hidden></label>
-            <label class="ch-h" title="Audio en su calidad original (MP3, M4A, WAV, FLAC…)">🎵<input type="file" accept="audio/*,.flac,.wav,.m4a,.mp3,.aac,.ogg,.opus" data-adj="audio" multiple hidden></label>
+            <label class="ch-h sec" title="Fotos en alta calidad">📷<input type="file" accept="image/*" data-adj="foto" multiple hidden></label>
+            <label class="ch-h sec" title="Video en su calidad original">🎬<input type="file" accept="video/*" data-adj="video" multiple hidden></label>
+            <label class="ch-h sec" title="Audio en su calidad original (MP3, M4A, WAV, FLAC…)">🎵<input type="file" accept="audio/*,.flac,.wav,.m4a,.mp3,.aac,.ogg,.opus" data-adj="audio" multiple hidden></label>
             <button type="button" class="ch-h" id="ch-voz" title="Nota de voz">🎤</button>
-            <button type="button" class="ch-h" id="ch-dictar" title="Dictar (se escribe lo que digas)">🗣️</button>
-            <label class="ch-h" title="Archivo">📎<input type="file" data-adj="archivo" hidden></label>
+            <button type="button" class="ch-h sec" id="ch-dictar" title="Dictar (se escribe lo que digas)">🗣️</button>
+            <label class="ch-h sec" title="Archivo">📎<input type="file" data-adj="archivo" hidden></label>
+            <button type="button" class="ch-h ch-mas" data-mas title="Más: fotos, video, audio, dictado y archivos" aria-label="Más formas de mandar algo">＋</button>
           </div>
           <textarea id="ch-texto" rows="1" maxlength="2000" placeholder="Escribe…" autocomplete="off" enterkeyhint="send"></textarea>
           <button class="boton boton-chico ch-enviar" type="submit" aria-label="Enviar">➤</button>
@@ -1051,6 +1129,7 @@ async function engancharCharla(otra) {
   };
   $('#ch-compartir').onclick = abrirCompartir;
   $('#ch-mando').onclick = abrirMando;
+  $$('[data-mas]').forEach((b) => b.onclick = () => { $$('.ch-simple').forEach((x) => x.classList.remove('ch-simple')); USO.chatTodo = 1; guardarUso(); tocar('toque'); });
   $('#ch-album').onclick = abrirAlbum;
   $('#ch-llamar').onclick = () => {
     const e = CH.datos?.ella; if (!e) return;
@@ -1823,8 +1902,8 @@ function reglasUnaVez() {
   const L = V.ella?.limites || { veto: 10, insistencia: 5 }, hombre = V.persona.genero === 'hombre', mando = MANDO();
   const velo = document.createElement('div'); velo.className = 'modal-velo on';
   velo.innerHTML = `<div class="modal claro" role="dialog"><p class="eyebrow" style="margin:0 0 6px">Las reglas de la casa</p>
-    <h2>${mando ? 'Algo nuevo: aquí mandas tú.' : 'Aquí manda ella.'}</h2>
-    <p class="sub">${mando ? 'Cupido está hecho para que tú encuentres a la persona correcta: segura, cómoda y en control. Desde hoy, así funciona por dentro.' : 'Cupido está hecho para que ella encuentre a la persona correcta, segura y en control. Un lugar así es el único donde una mujer seria contesta en serio.'}</p>
+    <h2>${mando ? 'Aquí mandas tú.' : 'Aquí manda ella.'}</h2>
+    <p class="sub">${mando ? 'Cupido está hecho para que tú encuentres a la persona correcta: segura, cómoda y en control. Así funciona por dentro:' : 'Cupido está hecho para que ella encuentre a la persona correcta, segura y en control. Un lugar así es el único donde una mujer seria contesta en serio.'}</p>
     <ol class="regla"><li><b>Si ${mando ? 'tú bloqueas' : 'ella bloquea'}, queda bloqueado.</b></li><li><b>Si ${L.veto} mujeres distintas bloquean al mismo hombre, queda fuera para siempre.</b></li><li><b>${mando ? 'Puedes' : 'Ella puede'} decir que sí y después dejar de decirlo.</b></li></ol>
     ${hombre ? `<p class="sub" style="margin-top:10px">También: no mandas fotos ni archivos hasta que ella lo permite, y después de ${L.insistencia} mensajes sin respuesta te toca esperar. Que una charla no funcione no es un bloqueo: cualquiera de los dos puede cerrar la puerta sin castigo.</p>` : ''}
     <div class="acciones" style="margin-top:14px"><button class="boton" id="rg-ok">${hombre ? 'Acepto las reglas' : mando ? 'Ver todo lo que yo decido' : 'Entendido'}</button>${hombre ? '<button class="boton boton-fantasma" id="rg-salir">Cerrar sesión</button>' : '<button class="boton boton-fantasma" id="rg-luego">Entendido</button>'}</div></div>`;
@@ -1833,6 +1912,25 @@ function reglasUnaVez() {
   $('#rg-ok', velo).onclick = () => aceptar(!hombre && mando);
   const l = $('#rg-luego', velo); if (l) l.onclick = () => aceptar(false);
   const sx = $('#rg-salir', velo); if (sx) sx.onclick = () => $('#salir').click();
+}
+
+/* ── el siguiente paso: una sola cosa clara arriba del Inicio ───────────── */
+function siguientePaso(d) {
+  const P = V.persona, u = V.umbral;
+  const nuevos = (V.charlas || []).reduce((s, c) => s + c.nuevos, 0), conNuevos = (V.charlas || []).filter((c) => c.nuevos);
+  const faltanMedios = 3 - Object.keys(V.misMedios || {}).length;
+  if (!P.completo) return { i: '📝', t: 'Terminar tus 43 preguntas', p: 'Mientras falte una de opción o tu carta, el motor todavía no te cruza con nadie. Se guarda solo: puedes parar y volver cuando quieras.', b: ['Seguir con mi cuestionario →', '/cuestionario'] };
+  if (P.estado === 'pausada') return { i: '⏸️', t: 'Tu perfil está en pausa', p: 'Mientras esté en pausa no aparecen coincidencias nuevas. Tus charlas abiertas siguen. Lo reanudas cuando quieras.', b: ['Ir a Privacidad y pausa →', '#privacidad'] };
+  if (nuevos) return { i: '💬', t: nuevos === 1 ? `${esc(conNuevos[0].nombre)} te escribió` : `Tienes ${nuevos} mensajes nuevos`, p: 'Solo ustedes dos leen la charla. Contesta a tu ritmo.', b: conNuevos.length === 1 ? ['Abrir la charla →', `#charlas/${esc(conNuevos[0].otra)}`] : ['Abrir mis charlas →', '#charlas'] };
+  if (d.esperanMi.length) { const n = d.esperanMi.length;
+    return { i: '💘', t: n === 1 ? `Alguien cruzó el ${u} % contigo` : `${n} personas cruzaron el ${u} % contigo`,
+      p: TV(`Lee por qué embonan y decide con calma: sí, o ahora no. ${V.ella?.primero ? 'Nadie sabe que hay coincidencia hasta que tú digas que sí.' : 'Tu respuesta no se le muestra a nadie.'} Y nadie se entera nunca de un no.`,
+        'Lee por qué embonan y decide con calma: sí, o ahora no. Tu respuesta no se le muestra a nadie, y nadie se entera nunca de un no: ni del tuyo ni del suyo.',
+        'Lee por qué embonan y decide con calma: sí, o ahora no. Tu respuesta no se le muestra a nadie, y nadie se entera nunca de un no.'),
+      b: [n === 1 ? 'Ver quién llegó →' : 'Ver quiénes llegaron →', '#coincidencias'] }; }
+  if (d.abiertas.length) { const a = d.abiertas[0]; return { i: '🔓', t: `Tu puerta con ${esc(a.revelado?.nombre || 'esa persona')} está abierta`, p: 'La charla ya empezó: Cupido saludó por los dos. Lo demás se abre por partes, al ritmo de cada quien.', b: ['Ir a la charla →', `#charlas/${esc(otraDe(a))}`] }; }
+  if (d.miSi.length) return { i: '🤍', t: 'Tu sí está guardado', p: `Si del otro lado también dicen que sí, la puerta se abre para los dos en el mismo momento y te avisamos. ${faltanMedios > 0 ? 'Mientras, deja listo lo que van a conocer de ti cuando se abra.' : 'No tienes que hacer nada más.'}`, b: faltanMedios > 0 ? ['Dejar lista mi foto, voz o video →', '#medios'] : null };
+  return { i: '🌙', t: 'Por ahora, silencio', p: `Nadie ha cruzado el ${u} % contigo todavía. No tienes que hacer nada: el motor te cruza con cada persona que llega y te avisamos en cuanto pase.${V.masCerca ? ` Lo más cerca que alguien ha estado: ${V.masCerca} %.` : ''}`, b: V.claridad.pct < 80 ? ['Afinar mis respuestas →', '#respuestas'] : null };
 }
 
 /* ── piezas ──────────────────────────────────────────────────────────────── */

@@ -16,7 +16,7 @@ export const ELEMENTOS = [
   { id: 'valores',      i: '⚖️', n: 'Valores, dinero y política',   q: [10, 11, 12, 13],        suave: false },
   { id: 'conflicto',    i: '🔥', n: 'Conflicto y reparación',       q: [19, 20, 21, 22],        suave: false },
   { id: 'fe',           i: '🕯️', n: 'Fe, hijos y vida interior',    q: [3, 4, 41, 42, 43],      suave: false },
-  { id: 'intimidad',    i: '🔐', n: 'Intimidad sexual',             q: [25, 34, 35, 36, 37, 38, 39, 40], suave: false },
+  { id: 'intimidad',    i: '🔐', n: 'Intimidad',                    q: [25, 34, 35, 36, 37, 38, 39, 40], suave: false },
 ];
 export const ELEMENTO = Object.fromEntries(ELEMENTOS.map((e) => [e.id, e]));
 export const SUAVES = ELEMENTOS.filter((e) => e.suave).map((e) => e.id);

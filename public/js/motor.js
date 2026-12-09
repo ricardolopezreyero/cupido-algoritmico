@@ -28,7 +28,7 @@ export const DIMENSIONES = [
   { id: 'valores', nombre: 'Valores en acción', base: 11 },
   { id: 'conflicto', nombre: 'Conflicto y reparación', base: 14 },
   { id: 'afecto', nombre: 'Afecto y cuidado', base: 11 },
-  { id: 'intimidad', nombre: 'Intimidad sexual', base: 11 },
+  { id: 'intimidad', nombre: 'Intimidad', base: 11 },
   { id: 'espiritual', nombre: 'Fe y vida interior', base: 8 },
   { id: 'cotidiano', nombre: 'Vida cotidiana', base: 10 },
   { id: 'personalidad', nombre: 'Personalidad y humor', base: 8 },
