@@ -9,6 +9,8 @@
    · Cada correo dice por qué llegó y cómo dejar de recibirlo.
    · El texto cambia según quién lo lee: a ella se le recuerda que manda;
      a él, que ella decide el ritmo.
+   · La bienvenida son tres correos y dicen que son tres: al pedir entrar, al
+     terminar las 43 preguntas y dos mañanas después. Luego, solo lo que pase.
    · Hay cosas que no se mandan nunca: que alguien dijo que no, que alguien
      bajó el tono, que alguien guardó de nuevo algo que había compartido.
    · «Correos discretos»: llegan sin nombres ni contenido, para quien comparte
@@ -53,6 +55,10 @@ const hola = (P) => (nom(P) ? `Hola, ${esc(nom(P))}.` : 'Hola.');
 const ajustesDe = (P) => { try { return JSON.parse(P?.ajustes || '{}'); } catch { return {}; } };
 // El mismo correo, dicho distinto según quién lo lee
 const segun = (P, ella, el, neutro = el) => (P?.genero === 'mujer' ? ella : P?.genero === 'hombre' ? el : neutro);
+// La voz de la serie de bienvenida: «ella» (mujer que busca hombres), «el» (hombre que busca mujeres) o «par» (todo lo demás, y cuando todavía no sabemos quién llega)
+const arreglo = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+const vozDe = (P) => { const g = P?.genero || P?.r?.genero, b = arreglo(P?.busca || P?.r?.busca); return g === 'mujer' ? (!b.length || b.includes('hombre') ? 'ella' : 'par') : g === 'hombre' ? (!b.length || b.includes('mujer') ? 'el' : 'par') : 'par'; };
+const porVoz = (v, ella, el, par) => (v === 'ella' ? ella : v === 'el' ? el : par);
 const mayus = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 // Un pedazo de un texto largo, cortado en una palabra y no a media sílaba
@@ -65,7 +71,7 @@ const ICO_DIM = { 'Visión de vida': '🧭', 'Proyecto de familia': '🏡', 'Val
 /* ── las categorías: lo que cada quien enciende o apaga ──────────────────── */
 export const CATEGORIAS = [
   { id: 'acceso', i: '🔑', n: 'Tu acceso y tu cuenta', d: 'El enlace para entrar y los avisos sobre el estado de tu cuenta. Siempre llegan: sin ellos no hay cómo entrar.', fijo: true },
-  { id: 'busqueda', i: '💘', n: 'Tu búsqueda', d: 'Cuando entras al matching, cuando aparece alguien arriba del 90 % y cuando una coincidencia sigue esperando tu respuesta.' },
+  { id: 'busqueda', i: '💘', n: 'Tu búsqueda', d: 'Tu bienvenida al matching, cuando aparece alguien arriba del 90 % y cuando una coincidencia sigue esperando tu respuesta.' },
   { id: 'puertas', i: '🚪', n: 'Puertas', d: 'Cuando se abre una puerta, cuando se cierra y cuando alguien quiere volver a abrirla.' },
   { id: 'charla', i: '💬', n: 'Mensajes', d: 'Lo que te escriben y te mandan mientras no estás: mensajes, fotos, audios y video.' },
   { id: 'chispa', i: '✨', n: 'La chispa', d: 'Cartas por responder o que ya se abrieron, detalles, invitaciones y cuando los dos eligen coqueteo.' },
@@ -164,37 +170,91 @@ export const CORREOS = {
           despues: [...bloqueCodigo(codigo, minutos), ...(filas.length ? [sec('Lo que te espera adentro'), lista(filas)] : []), candado(minutos)],
           nota: `Si el botón no abre, copia esta liga en tu navegador:<br><span style="word-break:break-all">${esc(enlace)}</span>` } };
     } },
-  bienvenida: { cat: 'acceso', cuando: 'La primera vez que alguien entra con un correo nuevo.', muestra: () => ({ enlace: 'https://cupido.capitaltorreon.com/entrar/muestra', minutos: 20, codigo: '48391275' }),
-    arma: (env, { enlace, minutos, codigo }) => ({ asunto: 'Qué gusto: tu cuenta de Cupido está lista',
-      contenido: { tono: 'amor', figura: { tipo: 'emoji', v: '💘' }, eyebrow: 'Qué gusto que llegaste', titulo: 'No es una app de citas.', sub: 'Es un sistema de detección de parejas. Y tu cuenta ya está lista.', vista: 'Respondes 43 preguntas una sola vez y el motor hace el resto. Aquí está tu enlace.',
-        cuerpo: [
-          p('Aquí no hay perfiles que deslizar ni fotos como moneda de cambio. Hay 43 preguntas, un motor que cruza respuestas y una promesa: <b>solo te escribimos si alguien cruza el 90 % contigo</b>, en las dos direcciones.'),
-          sec('Así funciona'),
-          pasos([{ txt: '<b>Respondes 43 preguntas, una sola vez.</b>', sub: 'Con la verdad. Puedes cerrar y seguir otro día: todo se guarda.' }, { txt: '<b>El motor te cruza con quien busca lo mismo.</b>', sub: 'Mientras tanto, silencio. Eso también es el sistema trabajando.' }, { txt: '<b>Si alguien cruza el 90 %, les avisamos a los dos.</b>', sub: 'La puerta se abre solo con dos síes. De un no, nadie se entera.' }]),
-          cita('Tú pon la verdad. Nosotros ponemos la lógica. El amor lo ponen ustedes dos.'),
-        ],
-        boton: { txt: 'Empezar mi cuestionario', url: enlace, sub: 'No hay contraseña que recordar: tu correo es tu cuenta' },
-        despues: [...bloqueCodigo(codigo, minutos), candado(minutos)],
-        nota: 'Te vamos a avisar por correo de todo lo que pase. Lo que no quieras saber, lo apagas en tu tablero, en «Mis correos».' } }) },
-  matching: { cat: 'busqueda', reenvio: true, cuando: 'Al terminar el cuestionario: el motor ya cruzó a la persona. Le dice qué le falta subir.', muestra: () => ({ pares: 21, nuevas: 0, tengo: { foto: true, voz: false, video: false } }),
+  /* ── la serie de bienvenida: tres correos, y cada uno le habla a quien lo lee ──
+     1 · bienvenida: al pedir entrar por primera vez (lleva la llave)
+     2 · matching:   al terminar las 43 preguntas
+     3 · llegada:    dos mañanas después, una sola vez
+     A ella se le dice lo que controla; a él, por qué aquí no compite y cómo llegar completo. */
+  bienvenida: { cat: 'acceso', cuando: 'Bienvenida 1 de 3. La primera vez que alguien pide entrar con un correo nuevo; lleva la llave. Si en el recorrido ya dijo quién es, le habla a ella o a él; si no, a cualquiera.', muestra: () => ({ enlace: 'https://cupido.capitaltorreon.com/entrar/muestra', minutos: 20, codigo: '48391275' }),
+    arma: (env, { P, pista, enlace, minutos, codigo }) => {
+      const v = vozDe(pista || P);
+      return { asunto: porVoz(v, 'Aquí mandas tú: tu cuenta de Cupido está lista', 'Aquí no compites por atención: tu cuenta de Cupido está lista', 'Qué gusto: tu cuenta de Cupido está lista'),
+        contenido: { tono: 'amor', figura: { tipo: 'emoji', v: porVoz(v, '👑', '🏹', '💘') }, eyebrow: 'Bienvenida · 1 de 3',
+          titulo: porVoz(v, 'Aquí mandas tú.', 'Aquí no compites por atención.', 'No es una app de citas.'),
+          sub: porVoz(v, 'Qué gusto que llegaste. Tu cuenta ya está lista.', 'Aquí te encuentran. Tu cuenta ya está lista.', 'Es un sistema de detección de parejas. Y tu cuenta ya está lista.'),
+          vista: porVoz(v, 'Nadie ve tu perfil y nadie llega a ti sin tu sí. Aquí está tu enlace para entrar.', 'Sin deslizar, sin pagar por aparecer y sin ganar con la mejor foto. Aquí está tu enlace.', 'Respondes 43 preguntas una sola vez y el motor hace el resto. Aquí está tu enlace.'),
+          cuerpo: [
+            p(porVoz(v,
+              'Cupido no es una app de citas: es un sistema de detección de parejas. Aquí nadie desliza tu foto ni te escribe de la nada. Respondes 43 preguntas una sola vez, el motor las cruza con las de cada hombre que busca en serio y <b>solo te avisamos si alguien cruza el 90&nbsp;% contigo</b>, en las dos direcciones.',
+              'Cupido no es una app de citas: es un sistema de detección de parejas. Aquí nadie desliza tu foto ni te descarta en un segundo. Respondes 43 preguntas una sola vez, el motor te cruza con cada mujer que busca en serio y <b>solo te avisamos si alguien cruza el 90&nbsp;% contigo</b>, en las dos direcciones.',
+              'Aquí no hay perfiles que deslizar ni fotos como moneda de cambio. Respondes 43 preguntas una sola vez, el motor cruza tus respuestas con las de quien busca lo mismo que tú y <b>solo te avisamos si alguien cruza el 90&nbsp;% contigo</b>, en las dos direcciones.')),
+            sec('Lo que cambia para ti'),
+            lista(porVoz(v,
+              [{ ico: '🙈', txt: '<b>Nadie ve tu perfil.</b>', sub: 'No hay vitrina ni buscador. Tu foto, tu nombre y tus respuestas no están a la vista de nadie.' }, { ico: '🚪', txt: '<b>Nadie llega a ti sin tu sí.</b>', sub: 'La puerta se abre solo con dos síes. De un «ahora no», nadie se entera jamás.' }, { ico: '👑', txt: '<b>El ritmo lo marcas tú.</b>', sub: 'Fotos, archivos y llamadas nacen apagados: los enciendes tú. Y si bloqueas, queda bloqueado.' }],
+              [{ ico: '🏹', txt: '<b>No persigues a nadie.</b>', sub: 'El motor busca por ti cada vez que llega alguien nuevo. Tú no deslizas ni escribes en frío.' }, { ico: '✉️', txt: '<b>No gana la mejor foto: gana el que embona.</b>', sub: 'Lo primero que ella conoce de ti es tu carta y cómo piensas. La foto llega al final.' }, { ico: '👑', txt: '<b>Aquí manda ella, y eso te conviene.</b>', sub: 'Un lugar donde ellas se sienten seguras es el único donde una mujer seria contesta en serio y se queda.' }],
+              [{ ico: '🙈', txt: '<b>Nadie navega perfiles.</b>', sub: 'No hay vitrina ni buscador: tu perfil no está a la vista de nadie.' }, { ico: '🤫', txt: '<b>Silencio hasta el 90&nbsp;%.</b>', sub: 'Mientras nadie cruce el 90 % contigo, no te escribimos. Eso también es el sistema trabajando.' }, { ico: '🚪', txt: '<b>La puerta se abre solo con dos síes.</b>', sub: 'De un «ahora no», nadie se entera jamás.' }])),
+            p('Tu parte es una sola: <b>decir la verdad, completa.</b> Son 43 preguntas y van a tu ritmo: puedes cerrar y seguir otro día, todo se guarda.'),
+            cita('Tú pon la verdad. Nosotros ponemos la lógica. El amor lo ponen ustedes dos.'),
+          ],
+          boton: { txt: 'Entrar y empezar', url: enlace, sub: 'Sin contraseña: tu correo es tu llave' },
+          despues: [...bloqueCodigo(codigo, minutos), candado(minutos)],
+          nota: 'Este es el primero de tres correos de bienvenida. El segundo llega cuando termines tus 43 preguntas; el tercero, dos días después. De ahí en adelante solo te escribimos cuando pase algo tuyo, y lo que no quieras recibir lo apagas en tu tablero, en «Mis correos».' } };
+    } },
+  matching: { cat: 'busqueda', reenvio: true, cuando: 'Bienvenida 2 de 3. Al terminar el cuestionario: el motor ya cruzó a la persona. A ella le dice que su filtro quedó encendido; a él, que el motor ya busca por él. A los dos, qué les falta subir.', muestra: () => ({ pares: 21, nuevas: 0, tengo: { foto: true, voz: false, video: false } }),
     prepara: async (env, P) => { const m = await mediosDe(env, P.id); return { tengo: { foto: !!m.foto, voz: !!m.audio, video: !!m.video } }; },
     arma: (env, { P, pares, nuevas, tengo }) => {
-      const faltan = tengo ? [['foto', 'mi foto'], ['voz', 'mi voz'], ['video', 'mi video']].filter(([k]) => !tengo[k]).map(([, n]) => n) : [], falta = faltan.length > 0;
+      const v = vozDe(P), n = nom(P);
+      const faltan = tengo ? [['foto', 'mi foto'], ['voz', 'mi voz'], ['video', 'mi video']].filter(([k]) => !tengo[k]).map(([, x]) => x) : [], falta = faltan.length > 0;
       const juntar = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0]);
-      const medio = (k, ico, n, listo, pend) => ({ ico, txt: `<b>${n}</b>${tengo[k] ? ' &nbsp;<span style="color:#2e8b57;font-weight:700">✓ Listo</span>' : ''}`, sub: tengo[k] ? listo : pend });
-      return { asunto: nom(P) ? `${nom(P)}, ya estás en el matching` : 'Ya estás en el matching',
-        contenido: { tono: nuevas ? 'amor' : 'claro', figura: { tipo: 'emoji', v: '🏹' }, eyebrow: 'Tu cuestionario', titulo: 'Ya estás en el matching.', sub: 'Terminaste las 43 preguntas, y el motor ya dio su primera vuelta.', vista: nuevas ? 'El motor ya te cruzó, y hay alguien arriba del 90 % contigo.' : 'El motor ya te cruzó. Y ahora, silencio hasta que alguien cruce el 90 %.',
+      const medio = (k, ico, nombre, d) => ({ ico, txt: `<b>${nombre}</b>${tengo[k] ? ' &nbsp;<span style="color:#2e8b57;font-weight:700">✓ Listo</span>' : ''}`, sub: d });
+      return { asunto: porVoz(v, `${n ? n + ', y' : 'Y'}a estás en el matching: tu filtro quedó encendido`, `${n ? n + ', y' : 'Y'}a estás en el matching: el motor ya busca por ti`, `${n ? n + ', y' : 'Y'}a estás en el matching`),
+        contenido: { tono: nuevas ? 'amor' : 'claro', figura: { tipo: 'emoji', v: '🏹' }, eyebrow: 'Bienvenida · 2 de 3',
+          titulo: porVoz(v, 'Tu filtro ya está encendido.', 'El motor ya busca por ti.', 'Ya estás en el matching.'),
+          sub: 'Terminaste tus 43 preguntas, y el motor ya dio su primera vuelta.',
+          vista: nuevas ? 'El motor ya te cruzó, y hay alguien arriba del 90 % contigo.' : porVoz(v, 'Desde hoy nadie llega a tu puerta sin cruzar el 90 % contigo. Y ahora, silencio.', 'Ya no tienes que perseguir a nadie. Y ahora, silencio hasta que alguien cruce el 90 %.', 'El motor ya te cruzó. Y ahora, silencio hasta que alguien cruce el 90 %.'),
           cuerpo: [
-            p(`${hola(P)} Hiciste la parte difícil: contestar con la verdad. Esto encontró el motor al cruzarte con todas las personas que buscan lo mismo que tú:`),
+            p(`${hola(P)} Hiciste la parte difícil: contestar con la verdad. ${porVoz(v, 'Desde hoy <b>nadie llega a tu puerta sin haber cruzado el 90&nbsp;% contigo</b>, en las dos direcciones. Esto encontró el motor en su primera vuelta:', 'Desde hoy <b>ya no tienes que perseguir a nadie</b>: el motor te cruzó con cada mujer que busca lo que tú eres. Esto encontró en su primera vuelta:', 'Esto encontró el motor al cruzarte con todas las personas que buscan lo mismo que tú:')}`),
             cifras([{ n: pares, e: pares === 1 ? 'par evaluado' : 'pares evaluados' }, nuevas ? { n: nuevas, e: nuevas === 1 ? 'coincidencia arriba del 90 %' : 'coincidencias arriba del 90 %' } : { n: '90&nbsp;%', e: 'lo mínimo para escribirte' }]),
-            p(nuevas ? 'Entra a tu tablero: ahí está, con la puerta cerrada hasta que los dos digan que sí.' : '<b>Y ahora, silencio.</b> No es que algo falle: te estamos ahorrando años con las personas incorrectas. Cada vez que alguien nuevo termine su cuestionario, el motor te vuelve a cruzar. Cuando alguien pase del 90 %, te escribimos a este correo.'),
+            p(nuevas
+              ? porVoz(v, 'Entra a tu tablero: ahí está, con la puerta cerrada hasta que los dos digan que sí. Antes de decidir vas a leer por qué coinciden y lo que sabemos de él: cuánto lleva aquí, con cuántas personas conversa y si alguna mujer lo ha bloqueado.', 'Entra a tu tablero: ahí está, con la puerta cerrada hasta que los dos digan que sí. Lee por qué coinciden y decide con calma; ella decide a su ritmo.', 'Entra a tu tablero: ahí está, con la puerta cerrada hasta que los dos digan que sí.')
+              : porVoz(v, '<b>Y ahora, silencio.</b> No es que algo falle: es tu filtro trabajando. Cada vez que alguien nuevo termina su cuestionario, el motor te vuelve a cruzar. Cuando alguien pase del 90&nbsp;%, te escribimos a este correo.', '<b>Y ahora, silencio.</b> No es rechazo ni que algo falle: aquí no hay «visto» ni «me gusta» que contar. Cada vez que una mujer termina su cuestionario, el motor te vuelve a cruzar. Cuando alguien pase del 90&nbsp;% contigo, te escribimos a este correo.', '<b>Y ahora, silencio.</b> No es que algo falle: te estamos ahorrando años con las personas incorrectas. Cada vez que alguien nuevo termina su cuestionario, el motor te vuelve a cruzar. Cuando alguien pase del 90&nbsp;%, te escribimos a este correo.')),
             ...(tengo ? [sec(falta ? 'Mientras tanto, deja lista tu parte' : 'Tu parte ya está lista'), lista([
-              medio('foto', '📷', 'Tu foto', 'Solo la verá quien abra una puerta contigo, y cuando tú decidas.', 'Solo la verá quien abra una puerta contigo, y cuando tú decidas.'),
-              medio('voz', '🎙️', 'Tu voz', 'Un saludo tuyo, para que te conozcan antes de verte.', 'Un saludo de medio minuto dice más que diez mensajes.'),
-              medio('video', '🎬', 'Tu video', 'Para quien ya llegó hasta ahí contigo.', 'Opcional. Para quien ya llegó hasta ahí contigo.')])] : []),
+              medio('foto', '📷', 'Tu foto', porVoz(v, 'Abrir una puerta no la entrega: la enseñas tú, cuando quieras.', 'Llega al final, cuando ella quiere verla. Tenerla lista es llegar completo.', 'Solo la ve quien abre una puerta contigo, y cuando tú decidas.')),
+              medio('voz', '🎙️', 'Tu voz', tengo.voz ? 'Un saludo tuyo, para que te conozcan antes de verte.' : 'Un saludo de medio minuto dice más que diez mensajes.'),
+              medio('video', '🎬', 'Tu video', 'Opcional. Para quien ya llegó hasta ahí contigo.')])] : []),
           ],
-          boton: nuevas ? { txt: 'Ver mi coincidencia', url: tablero(env, 'coincidencias') } : falta ? { txt: `Subir ${juntar(faltan)}`, url: tablero(env, 'medios'), sub: 'Nada se enseña sin que tú lo decidas' } : { txt: 'Ver mi tablero', url: tablero(env) } } };
+          boton: nuevas ? { txt: 'Ver mi coincidencia', url: tablero(env, 'coincidencias') } : falta ? { txt: `Subir ${juntar(faltan)}`, url: tablero(env, 'medios'), sub: 'Nada se enseña sin que tú lo decidas' } : { txt: 'Ver mi tablero', url: tablero(env) },
+          nota: porVoz(v, 'Este es el segundo de tres correos de bienvenida. En dos días llega el último: lo que decides tú el día que alguien cruce el 90&nbsp;%.', 'Este es el segundo de tres correos de bienvenida. En dos días llega el último: cómo llegar bien el día que se abra una puerta.', 'Este es el segundo de tres correos de bienvenida. En dos días llega el último: cómo se ve el día en que alguien cruza el 90&nbsp;%.') } };
     } },
+  llegada: { cat: 'busqueda', cuando: 'Bienvenida 3 de 3. Dos mañanas después de entrar al matching, una sola vez, y solo a quien todavía no tiene una puerta abierta. A ella: lo que decide el día que alguien llegue. A él: cómo llegar completo.', muestra: () => ({ tengo: { foto: true, voz: false, video: false }, primero: false }),
+    prepara: async (env, P) => { const m = await mediosDe(env, P.id); return { tengo: { foto: !!m.foto, voz: !!m.audio, video: !!m.video }, primero: !!ajustesDe(P).primero }; },
+    arma: (env, { P, tengo, primero }) => {
+      const v = vozDe(P), n = nom(P);
+      const enMano = [
+        { ico: '✉️', txt: '<b>Relee tu carta.</b>', sub: porVoz(v, '', 'Es tu primera impresión. Que suene a ti hablando, no a un currículum.', 'Es lo primero que se conoce de ti. Que suene a ti hablando, no a un currículum.') },
+        { ico: '🔎', txt: '<b>Cuenta tus respuestas abiertas con ejemplos.</b>', sub: 'Entre más te conoce el motor, mejor te presenta.' },
+        tengo && !tengo.voz ? { ico: '🎙️', txt: '<b>Graba tu saludo de medio minuto.</b>', sub: 'Una voz dice más que diez mensajes.' } : null,
+      ];
+      return { asunto: porVoz(v, `${n ? n + ', e' : 'E'}l día que alguien llegue, decides tú`, `${n ? n + ', a' : 'A'}sí se llega bien el día que se abra una puerta`, `${n ? n + ', a' : 'A'}sí se ve el día que alguien cruce el 90 % contigo`),
+        contenido: { tono: 'claro', figura: { tipo: 'emoji', v: porVoz(v, '👑', '🚪', '🚪') }, eyebrow: 'Bienvenida · 3 de 3',
+          titulo: porVoz(v, 'El día que alguien llegue, decides tú.', 'El día que se abra una puerta, llega completo.', 'Así se ve el día que alguien llegue.'),
+          sub: porVoz(v, 'Te contamos cómo se ve, para que ese día sepas todo lo que tienes en la mano.', 'Lo primero que ella conoce de ti no es tu foto: es lo que escribiste.', 'Te lo contamos hoy, para que ese día no te tome por sorpresa.'),
+          vista: porVoz(v, 'Lees por qué coinciden, ves lo que sabemos de él y dices sí, o ahora no. Nadie se entera de un no.', 'Primero tu carta, después quién eres, al final cómo te ves. Y lo que hoy sí está en tus manos.', 'Les avisamos a los dos, cada quien decide y la puerta se abre solo con dos síes.'),
+          cuerpo: [
+            p(`${hola(P)} Cruzar el 90&nbsp;% casi nunca pasa. Por eso, cuando pase, ${porVoz(v, 'queremos que sepas exactamente qué decides tú. Así se ve ese día:', 'conviene que te encuentre listo. Así se ve ese día:', 'conviene saber cómo se ve. Así es ese día:')}`),
+            pasos(porVoz(v,
+              [{ txt: '<b>Te avisamos y lees por qué coinciden.</b>', sub: 'En qué embonan, tema por tema. Sin foto y sin nombre: primero lo que importa.' }, { txt: '<b>Ves lo que sabemos de él.</b>', sub: 'Cuánto lleva aquí, con cuántas personas conversa y si alguna mujer lo ha bloqueado.' }, { txt: '<b>Dices sí, o ahora no.</b>', sub: 'Tu respuesta no se le enseña a nadie. La puerta se abre solo si los dos dicen que sí.' }, { txt: '<b>Si se abre, el ritmo es tuyo.</b>', sub: 'Él no puede mandarte fotos ni archivos, ni llamarte, hasta que tú lo enciendas. Y puedes cerrar la puerta cuando quieras, sin dar motivo.' }],
+              [{ txt: '<b>Les avisamos a los dos, y cada quien decide.</b>', sub: 'Sí, o ahora no. De un no nadie se entera: ni del suyo, ni del tuyo.' }, { txt: '<b>Con dos síes se abre la puerta.</b>', sub: 'Nace una charla y Cupido saluda por los dos: nadie tiene que romper el hielo.' }, { txt: '<b>Lo primero que ella lee es tu carta.</b>', sub: 'Después, quién eres. Al final, cómo te ves. En ese orden, siempre.' }, { txt: '<b>Ella marca el ritmo.</b>', sub: 'Después de cinco mensajes sin respuesta, te toca esperar. Fotos, archivos y llamadas llegan cuando ella los enciende.' }],
+              [{ txt: '<b>Les avisamos a los dos, y cada quien lee por qué coinciden.</b>', sub: 'En qué embonan, tema por tema. Sin foto y sin nombre: primero lo que importa.' }, { txt: '<b>Cada quien dice sí, o ahora no.</b>', sub: 'De un no nadie se entera: ni del suyo, ni del tuyo.' }, { txt: '<b>Con dos síes se abre la puerta.</b>', sub: 'Nace una charla y Cupido saluda por los dos: nadie tiene que romper el hielo.' }, { txt: '<b>Lo demás se abre por partes.</b>', sub: 'Primero la carta, después quién es cada quien, al final cómo se ve. Y cualquiera puede cerrar la puerta cuando quiera.' }])),
+            ...porVoz(v,
+              [aviso('👑', primero ? '<b>Ya tienes encendido «decidir primero».</b> Él no se entera de que existes hasta que tú digas que sí. Lo cambias cuando quieras en «Aquí mando yo».' : '<b>¿Prefieres decidir tú primero?</b> Lo enciendes en «Aquí mando yo»: él no se entera de que existes hasta que tú digas que sí.')],
+              [sec('Lo que sí está en tus manos hoy'), lista(enMano)],
+              [sec('Lo que sí está en tus manos hoy'), lista(enMano)]),
+          ],
+          boton: porVoz(v, { txt: 'Ver todo lo que yo decido', url: tablero(env, 'ella'), sub: 'Tus candados, en un solo lugar' }, { txt: 'Afinar mis respuestas', url: tablero(env, 'respuestas'), sub: 'Las puedes mejorar cuando quieras, y el motor vuelve a calcular' }, { txt: 'Afinar mis respuestas', url: tablero(env, 'respuestas'), sub: 'Las puedes mejorar cuando quieras, y el motor vuelve a calcular' }),
+          nota: 'Este fue el último correo de bienvenida. De aquí en adelante solo te escribimos cuando pase algo tuyo, y los domingos con tu semana. Lo que no quieras recibir lo apagas en tu tablero, en «Mis correos».' } };
+    },
+    discreta: (env) => ({ asunto: 'Tu tercer correo de bienvenida a Cupido', contenido: { tono: 'sereno', figura: { tipo: 'emoji', v: '💌' }, eyebrow: 'Bienvenida · 3 de 3', titulo: 'Así se ve el día que alguien llegue.', sub: 'Lo repasas en tu tablero, en «El recorrido», cuando tengas un momento a solas.', vista: 'Lo repasas en tu tablero cuando tengas un momento.', cuerpo: [p('Este correo no dice más porque tienes encendidos los <b>correos discretos</b>. Fue el último de bienvenida: de aquí en adelante solo te escribimos cuando pase algo tuyo.')], boton: { txt: 'Abrir el recorrido', url: `${BASE(env)}/bienvenida?repaso=1` } } }) },
   recordatorio: { cat: 'busqueda', cuando: 'Una sola vez, a los dos días de dejar el cuestionario a medias.', muestra: () => ({ faltan: 11, pct: 74 }),
     arma: (env, { P, faltan, pct }) => ({ asunto: !pct ? 'Tus 43 preguntas te esperan en Cupido' : `Te ${faltan === 1 ? 'falta 1 pregunta' : `faltan ${faltan} preguntas`} para entrar al matching`,
       contenido: { tono: 'sol', figura: { tipo: 'barra', pct, pie: 'de tu cuestionario' }, eyebrow: 'Tu cuestionario', titulo: !pct ? 'Tus 43 preguntas te esperan.' : faltan === 1 ? 'Te falta una pregunta.' : `Te faltan ${faltan} preguntas.`, sub: pct ? 'Todo sigue exactamente donde lo dejaste.' : 'Se contestan una sola vez, y a tu ritmo.', vista: pct ? 'Todo sigue donde lo dejaste. Sin ellas, el motor todavía no te ve.' : 'Se contestan una sola vez. Sin ellas, el motor todavía no te ve.',
@@ -542,7 +602,7 @@ export async function despacharNovedades(env) {
 
 /* ── lo de cada día: recordatorios y el resumen de los domingos ──────────── */
 export async function correosDelDia(env, { domingo = new Date().getUTCDay() === 0 } = {}) {
-  const hechos = { pendientes: 0, citas: 0, semanas: 0 };
+  const hechos = { pendientes: 0, citas: 0, semanas: 0, llegadas: 0 };
   // 1 · coincidencias que llevan tres días o más sin respuesta: juntas en un correo por persona, como mucho cada dos semanas
   //     (nunca cuentan las de una mujer que pidió decidir primero y aún no dice que sí: él no sabe que existen)
   const puertas = (await env.DB.prepare(`SELECT * FROM puertas WHERE estado = 'cerrada' AND avisada < datetime('now', '-3 days') AND avisada > datetime('now', '-60 days')`).all()).results;
@@ -567,7 +627,21 @@ export async function correosDelDia(env, { domingo = new Date().getUTCDay() === 
       if (P?.correo && O && salio(await correoA(env, P, 'cita_manana', { O: { id: O.id, nombre: O.nombre, genero: O.genero, color: O.color }, que: A.que, donde: A.donde || '', hora, fecha: manana }, { clave: `cita${m.id}`, cadaMinutos: 60 * 24 * 30 }))) hechos.citas++;
     }
   }
-  // 3 · tu semana en Cupido: los domingos, a quien ya está en el matching (o en pausa)
+  // 3 · el tercer correo de bienvenida: dos mañanas después de entrar al matching, una sola vez.
+  //     Sale solo detrás del segundo (así nunca llegan en desorden) y no se le manda a quien ya tiene una puerta abierta: eso ya lo vivió.
+  const terceros = (await env.DB.prepare(`SELECT c.persona FROM correos c WHERE c.tipo = 'matching' AND c.estado IN ('enviado', 'simulado') AND c.persona IS NOT NULL
+      AND c.creado < datetime('now', '-36 hours') AND c.creado > datetime('now', '-15 days')
+      AND NOT EXISTS (SELECT 1 FROM correos d WHERE d.persona = c.persona AND d.tipo = 'llegada') GROUP BY c.persona LIMIT 80`).all()).results;
+  for (const f of terceros) {
+    try {
+      const P = await persona(env, f.persona);
+      if (!P?.correo || P.pool !== 'real' || P.estado !== 'activa' || !P.completo) continue;
+      const abierta = await env.DB.prepare(`SELECT 1 AS v FROM puertas WHERE (a = ? OR b = ?) AND estado = 'abierta' LIMIT 1`).bind(P.id, P.id).first();
+      if (abierta) continue;
+      if (salio(await correoA(env, P, 'llegada', {}, { cadaMinutos: 60 * 24 * 3650 }))) hechos.llegadas++;
+    } catch (e) { console.error('llegada', f.persona, e.message); }
+  }
+  // 4 · tu semana en Cupido: los domingos, a quien ya está en el matching (o en pausa)
   if (domingo) {
     const reales = (await env.DB.prepare(`SELECT id FROM personas WHERE pool = 'real' AND correo IS NOT NULL AND completo = 1 AND estado IN ('activa', 'pausada')`).all()).results;
     for (const f of reales) {
@@ -622,6 +696,8 @@ export async function revisarCorreos(env) {
   casos.push({ tipo: 'enlace', genero: 'otro', discreto: false, datos: { espera: null }, nota: 'sin nada adentro' });
   casos.push({ tipo: 'recordatorio', genero: 'mujer', discreto: false, datos: { faltan: 43, pct: 0 }, nota: 'sin empezar' });
   casos.push({ tipo: 'matching', genero: 'mujer', discreto: false, datos: { nuevas: 2, tengo: { foto: true, voz: true, video: true } }, nota: 'con coincidencias' });
+  casos.push({ tipo: 'matching', genero: 'hombre', discreto: false, datos: { nuevas: 1, tengo: { foto: false, voz: false, video: false } }, nota: 'él, con una coincidencia' });
+  casos.push({ tipo: 'llegada', genero: 'mujer', discreto: false, datos: { primero: true, tengo: { foto: true, voz: true, video: true } }, nota: 'ella, con «decidir primero»' });
   casos.push({ tipo: 'pendiente', genero: 'hombre', discreto: false, datos: { n: 1, pct: 93, dias: 3, lista: [{ pct: 93, dias: 3 }] }, nota: 'una sola' });
   casos.push({ tipo: 'gracias', genero: 'mujer', discreto: false, datos: { tipo: 'socio', monto: 99 }, nota: 'socio fundador' });
   casos.push({ tipo: 'reporte_atendido', genero: 'mujer', discreto: false, datos: { retirada: false }, nota: 'sin retiro' });

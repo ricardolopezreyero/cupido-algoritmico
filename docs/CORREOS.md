@@ -35,7 +35,7 @@ El color de la portada dice de qué se trata antes de leer una palabra.
 |---|---|---|
 | `amor` (rosa) | Lo que casi nunca pasa | bienvenida, coincidencia, puerta, invitado |
 | `noche` (oscuro) | Tu cuenta y tu llave | enlace, prueba, retirada, semana en silencio |
-| `claro` (rosa pálido) | Lo de todos los días | matching, novedades, reabrir, semana |
+| `claro` (rosa pálido) | Lo de todos los días | matching, llegada, novedades, reabrir, semana |
 | `sol` (ámbar) | Recordatorios y fechas | recordatorio, pendiente, cita_manana, revision, espacio |
 | `calma` (verde) | Cuidado y gracias | reporte_recibido, reporte_atendido, regreso, gracias |
 | `sereno` (arena) | Lo serio, dicho con calma | cierre, en_revision, baja_socio, los discretos |
@@ -47,8 +47,9 @@ Los colores y las letras son los del sitio (`TK` en `correo-diseno.js`): rosa `#
 | Correo | Categoría | Tono | Invita a | Lo que lleva de la persona |
 |---|---|---|---|---|
 | `enlace` | Acceso | noche | Entrar a mi tablero | Su nombre y lo que le espera adentro (mensajes sin leer, coincidencias por responder) |
-| `bienvenida` | Acceso | amor | Empezar mi cuestionario | Los tres pasos de cómo funciona |
-| `matching` | Tu búsqueda | claro | Subir lo que le falta | Pares evaluados y qué ya subió (foto, voz, video) |
+| `bienvenida` | Acceso | amor | Entrar y empezar | **Bienvenida 1 de 3.** Lo que cambia para quien llega: a ella, que manda; a él, que no compite |
+| `matching` | Tu búsqueda | claro | Subir lo que le falta | **Bienvenida 2 de 3.** Pares evaluados y qué ya subió (foto, voz, video) |
+| `llegada` | Tu búsqueda | claro | Ella: Ver todo lo que yo decido · Él: Afinar mis respuestas | **Bienvenida 3 de 3.** Cómo se ve el día que alguien cruza el 90 % |
 | `recordatorio` | Tu búsqueda | sol | Seguir donde iba | Su avance en una barra y cuántas preguntas le faltan |
 | `coincidencia` | Tu búsqueda | amor | Ver por qué coinciden | El porcentaje, en qué coinciden y, a ella, lo que vemos de él |
 | `pendiente` | Tu búsqueda | sol | Verlas y decidir | Cada coincidencia sin responder, con su porcentaje y sus días |
@@ -100,3 +101,19 @@ Además, cada envío real mide su peso: si alguno pasa del tope, queda anotado e
 ## La marca en PNG
 
 Gmail y Outlook no pintan SVG. El corazón se genera a partir del mismo trazo del favicon con `python3 scripts/marca-correo.py` y queda en `public/img/correo/`.
+
+## La serie de bienvenida: tres correos, y cada uno le habla a quien lo lee
+
+Solo le llega a quien entra con un correo de verdad (la cuenta demo y las de revisión no reciben nada). Cada correo dice «Bienvenida · N de 3» y avisa cuándo llega el siguiente, para que nadie sienta que le van a escribir sin fin.
+
+| # | Correo | Cuándo sale | A ella | A él |
+|---|---|---|---|---|
+| 1 | `bienvenida` | Al pedir entrar por primera vez. Lleva la llave | «Aquí mandas tú.» Nadie ve su perfil, nadie llega sin su sí, el ritmo es suyo | «Aquí no compites por atención.» No persigue a nadie, gana el que embona, manda ella y eso le conviene |
+| 2 | `matching` | Al terminar las 43 preguntas | «Tu filtro ya está encendido.» | «El motor ya busca por ti.» |
+| 3 | `llegada` | Dos mañanas después del segundo, una sola vez (10 a.m., con los correos del día) | «El día que alguien llegue, decides tú.» Botón a sus candados | «El día que se abra una puerta, llega completo.» Botón a sus respuestas |
+
+- **La voz** (`vozDe`): «ella» es mujer que busca hombres, «el» es hombre que busca mujeres, y «par» es todo lo demás y cuando aún no sabemos quién llega. Las tres versiones existen para los tres correos.
+- **El primero** se arma antes de que exista la cuenta. Si la persona hizo el recorrido en esa computadora en la última hora, `/entrar` manda una pista (género y a quién busca) y el correo le habla a ella o a él; si no, sale la versión para cualquiera. La pista nunca lleva nombre: todavía no sabemos que ese correo sea suyo.
+- **El tercero** sale solo detrás del segundo (se busca en la tabla `correos`), así nunca llegan en desorden. No se le manda a quien ya tiene una puerta abierta: eso ya lo vivió.
+- Quien deja el cuestionario a medias recibe `recordatorio` a los dos días, una sola vez; no cuenta como parte de la serie.
+

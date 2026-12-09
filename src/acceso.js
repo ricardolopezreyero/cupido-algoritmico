@@ -129,7 +129,11 @@ async function limpiarDemo(env) {
 }
 
 /* ── enlace mágico ───────────────────────────────────────────────────────── */
-export async function pedirEnlace(env, req, url, correoCrudo) {
+// Quien hizo el recorrido antes de crear su cuenta ya dijo quién es: con eso su primer correo le habla a ella o a él.
+// Solo se toma la voz (tres textos fijos). El nombre no: todavía no sabemos que ese correo sea suyo.
+const pistaLimpia = (x) => (x && typeof x === 'object' && ['mujer', 'hombre'].includes(x.genero)
+  ? { genero: x.genero, busca: (Array.isArray(x.busca) ? x.busca : []).filter((b) => typeof b === 'string' && /^[a-z]{3,12}$/.test(b)).slice(0, 4) } : null);
+export async function pedirEnlace(env, req, url, correoCrudo, pistaCruda = null) {
   const correo = normalizar(correoCrudo);
   if (!correoValido(correo)) return { ok: false, error: 'Ese correo no se ve bien. Revísalo.' };
   const ip = req.headers.get('cf-connecting-ip') || '';
@@ -145,7 +149,7 @@ export async function pedirEnlace(env, req, url, correoCrudo) {
   const enlace = new URL(`/entrar/${token}`, url).href;
   const existe = await env.DB.prepare(`SELECT id FROM personas WHERE correo = ?`).bind(correo).first();
   // quien ya tiene cuenta recibe su enlace con su nombre y lo que le espera adentro
-  const c = await armar(env, existe ? await persona(env, existe.id) : null, existe ? 'enlace' : 'bienvenida', { enlace, minutos: MIN_ENLACE, codigo });
+  const c = await armar(env, existe ? await persona(env, existe.id) : null, existe ? 'enlace' : 'bienvenida', { enlace, minutos: MIN_ENLACE, codigo, ...(existe ? {} : { pista: pistaLimpia(pistaCruda) }) });
   const mandado = await mandar(env, { persona: existe?.id || null, para: correo, tipo: existe ? 'enlace' : 'bienvenida', asunto: c.asunto, contenido: c.contenido });
   await anotar(env, 'acceso', existe ? 'Alguien pidió su enlace para entrar' : 'Alguien pidió crear su cuenta', await hash(correo));
   if (mandado === 'sin_remitente') {

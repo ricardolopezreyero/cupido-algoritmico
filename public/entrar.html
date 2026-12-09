@@ -110,7 +110,9 @@ $('#f-correo').onsubmit = async (e) => {
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) { avisar('Ese correo no se ve bien. Revísalo.'); $('#correo').focus(); return; }
   const b = $('#btn-correo'); b.disabled = true; b.textContent = 'Mandando…';
   try {
-    const r = await api('/api/entrar', { correo });
+    // quien acaba de hacer el recorrido en esta computadora ya dijo quién es: su correo de bienvenida le habla a ella o a él
+    let pista = null; try { const L = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); if (L.genero && L.hecho && Date.now() - Date.parse(L.fecha) < 3600000) pista = { genero: L.genero, busca: L.busca || [] }; } catch {}
+    const r = await api('/api/entrar', { correo, pista });
     $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2>
       <p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y entras directo.</p>
       <form id="f-codigo" class="codigo-caja" novalidate>

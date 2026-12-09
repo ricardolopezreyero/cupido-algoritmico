@@ -153,7 +153,7 @@ async function api(req, env, ctx, url) {
   /* ── Acceso: correo (enlace mágico) o demo ─────────────────────────────── */
   if (ruta === '/api/entrar' && metodo === 'POST') {
     const b = await leerJson(req, 2000);
-    const r = await pedirEnlace(env, req, url, b.correo);
+    const r = await pedirEnlace(env, req, url, b.correo, b.pista);
     return json(r, r.ok ? 200 : 422);
   }
   // Entrar con el código del correo (para la app instalada en iPhone y para cuando el enlace abre en otro navegador)
