@@ -195,9 +195,9 @@ async function guardarPares(env, lista) {
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
 }
 
-// ¿Este par no debe existir? Nunca se cruza alguien de verdad con alguien inventado. Y lo que un visitante crea al azar en la
-// demo (origen 'cuestionario') no se le aparece a la gente sintética: quien nos revisa ve siempre las mismas parejas.
-export const aparte = (A, B) => deVerdad(A) !== deVerdad(B) || (A.pool !== B.pool && [A, B].some((x) => x.pool === 'demo' && x.origen === 'cuestionario') && [A, B].some((x) => x.pool === 'sintetico'));
+// ¿Este par no debe existir? Nunca se cruza alguien de verdad con alguien inventado. Y a la gente sintética no se le aparece ni lo que un
+// visitante crea al azar en la demo (origen 'cuestionario') ni las diez cuentas de revisión de antes: quien nos revisa ve siempre las mismas parejas.
+export const aparte = (A, B) => deVerdad(A) !== deVerdad(B) || (A.pool !== B.pool && [A, B].some((x) => x.pool === 'sintetico') && [A, B].some((x) => x.pool === 'real' || x.origen === 'cuestionario'));
 // Cruza todo lo que corresponda. Si `soloId`, solo los pares de esa persona.
 export async function recalcularTodo(env, { soloId = null, avisar = true, motivo = 'cambio' } = {}) {
   const todas = await personas(env, { soloActivas: true });

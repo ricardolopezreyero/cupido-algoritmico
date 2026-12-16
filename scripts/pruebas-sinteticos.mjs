@@ -33,7 +33,7 @@ await prueba('una persona de verdad y una inventada nunca se cruzan', () => {
   const { aparte } = new Function(`${t.match(/export const deVerdad = .*/)[0].replace('export ', '')}\n${t.match(/export const aparte = .*/)[0].replace('export ', '')}\nreturn { aparte };`)();
   const real = { pool: 'real', origen: 'correo' }, rev = { pool: 'real', origen: 'revision' }, demo = { pool: 'demo', origen: 'demo' }, azar = { pool: 'demo', origen: 'cuestionario' }, sin = { pool: 'sintetico', origen: 'revision' };
   for (const f of [rev, demo, azar, sin]) { assert.equal(aparte(real, f), true); assert.equal(aparte(f, real), true); }
-  assert.equal(aparte(real, { ...real }), false); assert.equal(aparte(sin, { ...sin }), false); assert.equal(aparte(sin, demo), false); assert.equal(aparte(demo, azar), false); assert.equal(aparte(sin, azar), true); assert.equal(aparte(azar, sin), true);
+  assert.equal(aparte(real, { ...real }), false); assert.equal(aparte(sin, { ...sin }), false); assert.equal(aparte(sin, demo), false); assert.equal(aparte(demo, azar), false); assert.equal(aparte(sin, azar), true); assert.equal(aparte(azar, sin), true); assert.equal(aparte(sin, rev), true); assert.equal(aparte(rev, sin), true); assert.equal(aparte(rev, demo), false);
   for (const f of ['recalcularTodo', 'correrFase']) assert.ok(t.slice(t.indexOf(`function ${f}`), t.indexOf(`function ${f}`) + 2600).includes('aparte(A, B)'), f);
 });
 
