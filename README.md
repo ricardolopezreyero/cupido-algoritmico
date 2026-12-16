@@ -62,6 +62,7 @@ Detalle completo, incluida la revisión de lo sexual y lo espiritual: **[MODELO.
 - [`docs/PANTALLA.md`](docs/PANTALLA.md) — **Privacidad en pantalla**: nombres y fotos borrosos con un toque, para grabar sin enseñar de quién es.
 - [`docs/SONIDOS.md`](docs/SONIDOS.md) — **El sonido**: un toque lo apaga, qué calla y qué no, las cuatro familias y los 26 sonidos.
 - [`docs/PAGOS.md`](docs/PAGOS.md) — **El libro de cobros**: cómo se anota cada peso una sola vez (aviso de Stripe, lectura cada pocos minutos y conciliación diaria), qué ve cada quien y cómo se prueba.
+- [`docs/ALBUM.md`](docs/ALBUM.md) — **El álbum**: 25 fotos y 10 videos en 16:9, cómo se acomodan, quién los describe y cómo se traen de Instagram o Facebook.
 - [`docs/CORREOS.md`](docs/CORREOS.md) — **Los correos**: las reglas, los tonos, los 23 correos y cómo se revisan (Gmail corta a los 102 KB; el nuestro más pesado anda en 14).
 - `public/js/preguntas.js` — el cuestionario v2 (fuente única de verdad).
 - `public/js/motor.js` — el motor de compatibilidad v2 (lo usan el servidor y el navegador).
@@ -71,6 +72,7 @@ Detalle completo, incluida la revisión de lo sexual y lo espiritual: **[MODELO.
 - `scripts/probar-motor.mjs` — imprime la matriz 10 × 10 y el detalle de cualquier par.
 - `scripts/pruebas-motor.mjs` — 17 pruebas del motor; `npm run deploy` no despliega si alguna falla.
 - `scripts/pruebas-dictado.mjs` — 14 pruebas del dictado: que la limpieza no invente, no resuma ni pierda un dato.
+- `scripts/pruebas-album.mjs` — 17 pruebas del álbum: que el recorte no corte caras y que el archivo de Instagram se lea sin tocar mensajes.
 - `scripts/pruebas-pagos.mjs` — 34 pruebas del libro de cobros, contra una base en memoria y un Stripe de mentira; también detienen el despliegue.
 - [`montecarlo.py`](montecarlo.py) — simulación de 1,000 participantes que informó el diseño de la experiencia.
 

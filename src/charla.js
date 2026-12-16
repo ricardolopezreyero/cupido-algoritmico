@@ -16,6 +16,8 @@ import { avisarVivo, presenciaVivo, llamadaVivo } from './viva.js';
 import { anotarNovedad } from './correos.js';
 import { manda, esHombre, ajustesDe, control, controlesDe, sinRespuesta, INSISTENCIA } from './ella.js';
 import { vocesPara } from './voces.js';
+import { albumDe } from './album.js';
+import { puedeVer } from './medios.js';
 import { TIPOS_CHISPA, tonoDe, ponerTono, prepararChispa, trasEnviarChispa, responder, juegoDe, album } from './chispa.js';
 
 // Lo que pasa en la charla mientras la otra persona no está se anota como novedad; sale junto, en un solo correo (src/correos.js)
@@ -479,6 +481,6 @@ export async function perfilCompartido(env, yo, otraId) {
   const claves = new Set(PREGUNTAS.filter((p) => permitidas.has(p.n)).flatMap((p) => p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid]) => rid) : [pt.id])));
   const r = {};
   for (const [k, v] of Object.entries(O.r)) if (claves.has(k)) r[k] = v;
-  return { otra: { id: otraId, nombre: nom(O), color: O.color }, elementos: suyos, respuestas: r, voces: await vocesPara(env, yo, otraId) };
+  return { otra: { id: otraId, nombre: nom(O), color: O.color }, elementos: suyos, respuestas: r, voces: await vocesPara(env, yo, otraId), album: await puedeVer(env, yo, otraId) ? await albumDe(env, otraId) : [] };
 }
 // fin · RLR

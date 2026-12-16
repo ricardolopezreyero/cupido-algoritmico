@@ -14,7 +14,7 @@ Cupido Algorítmico está hecho para que una mujer encuentre a la persona correc
 
 **Nadie te escribe sin tu sí.** La charla nace únicamente cuando los dos dijeron que sí. Y si quieres, enciende *«Que nadie sepa de mí hasta que yo diga sí»*: él ni siquiera se entera de que existe una coincidencia hasta que tú decides.
 
-**Tu foto, tu voz y tu video los enseñas tú.** Abrir una puerta no los entrega. Los enciendes para esa persona cuando quieras, y los vuelves a guardar cuando quieras.
+**Tus fotos, tus videos y tu voz los enseñas tú.** Abrir una puerta no los entrega. Los enciendes para esa persona cuando quieras, y los vuelves a guardar cuando quieras.
 
 **Tú decides qué recibes.** Él no puede mandarte fotos, videos, notas de voz ni archivos hasta que tú lo permites en esa charla. Nace apagado.
 

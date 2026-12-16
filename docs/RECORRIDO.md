@@ -67,7 +67,7 @@ Revisión de las 43, una por una. Siguen siendo 43 y ninguna cambió de código:
 - **En lo íntimo**, solo la P37 tiene etiquetas, y son de cómo se maneja, nunca de prácticas. Cerrada, no aparecen.
 
 - Al cerrar sin terminar: cuántas **preguntas** faltan (no partes) y un botón que lleva a la primera.
-- Al terminar: lo que sigue (foto, voz y video), dicho a cada quien.
+- Al terminar: lo que sigue (fotos, videos y voz), dicho a cada quien.
 
 ### Lo íntimo (P25 y P34–P40)
 
@@ -81,7 +81,7 @@ Antes de la 34 hay **dos pantallas**: «Esto lo revisa el algoritmo» (busca la 
 
 ## El tablero el primer día
 
-La tarjeta **«Tu perfil»**: preguntas, carta, abiertas con ejemplos, foto, voz y video. Lo que todavía no se puede hacer aparece con candado y dice por qué. Quien no ha terminado la ve antes que las cifras; quien ya está en el matching, después. Desaparece cuando está todo.
+La tarjeta **«Tu perfil»**: preguntas, carta, abiertas con ejemplos, fotos, videos y voz. Lo que todavía no se puede hacer aparece con candado y dice por qué. Quien no ha terminado la ve antes que las cifras; quien ya está en el matching, después. Desaparece cuando está todo.
 
 ## Lo que salió del recorrido y a dónde fue
 

@@ -1,5 +1,6 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Cupido Algorítmico · Medios: foto, voz y video de la persona
+   Cupido Algorítmico · Medios: la voz de la persona, y quién puede ver lo suyo
+   (las fotos y los videos viven en el álbum: src/album.js)
    Autor: Ricardo López Reyero
    Regla: se agregan solo con el cuestionario al 100 %, y la otra persona los
    ve únicamente cuando la puerta se abrió (doble sí). Nunca antes.
@@ -8,6 +9,7 @@
 // RLR
 import { anotar, persona } from './datos.js';
 import { control } from './ella.js';
+import { albumDe } from './album.js';
 
 export const _RLR = 'Ricardo López Reyero';
 const _k = 'EYE', _rev = 181218;
@@ -22,16 +24,17 @@ export const ESQUEMA_MEDIOS = `CREATE TABLE IF NOT EXISTS medios (
   persona TEXT NOT NULL, tipo TEXT NOT NULL, clave TEXT NOT NULL, mime TEXT NOT NULL, tamano INTEGER NOT NULL,
   creado TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (persona, tipo))`;
 
-export async function mediosDe(env, personaId) {
-  const r = (await env.DB.prepare(`SELECT tipo, mime, tamano, vista, creado FROM medios WHERE persona = ?`).bind(personaId).all()).results;
-  // `url` es el original, en la calidad en que se subió; `mini` es la vista ligera (para avatares y carteles de video)
-  return Object.fromEntries(r.map((m) => { const url = `/api/medio/${personaId}/${m.tipo}?v=${Date.parse(m.creado + 'Z') || 0}`; return [m.tipo, { mime: m.mime, tamano: m.tamano, creado: m.creado, url, mini: m.vista ? url + '&vista=1' : null }]; }));
+export async function mediosDe(env, personaId, { mio = true, album = null } = {}) {
+  const r = (await env.DB.prepare(`SELECT tipo, mime, tamano, vista, creado FROM medios WHERE persona = ? AND tipo = 'audio'`).bind(personaId).all()).results;
+  // `foto` y `video` son los primeros del álbum: la foto es también la del menú. `mini` es la vista ligera (para avatares y carteles)
+  const A = album || await albumDe(env, personaId, { mio }), primero = (t) => { const x = A.find((y) => y.tipo === t); return x ? { [t]: { mime: x.mime, tamano: x.tamano, creado: x.creado, url: x.url, mini: x.mini, alt: x.alt, foco: x.foco } } : {}; };
+  return Object.assign(primero('foto'), primero('video'), Object.fromEntries(r.map((m) => { const url = `/api/medio/${personaId}/${m.tipo}?v=${Date.parse(m.creado + 'Z') || 0}`; return [m.tipo, { mime: m.mime, tamano: m.tamano, creado: m.creado, url, mini: m.vista ? url + '&vista=1' : null }]; })));
 }
 
 export async function guardarMedio(env, P, tipo, req) {
   const T = TIPOS[tipo];
   if (!T) return { error: 'Tipo inválido', status: 400 };
-  if (!P.completo) return { error: 'Primero termina tu cuestionario al 100 %. Después agregas tu foto, tu voz y tu video.', status: 403 };
+  if (!P.completo) return { error: 'Primero termina tu cuestionario al 100 %. Después agregas tus fotos, tus videos y tu voz.', status: 403 };
   const mime = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!T.mimes.includes(mime)) return { error: `Formato no admitido (${mime || 'desconocido'}).`, status: 415 };
   const largo = Number(req.headers.get('content-length') || 0);
@@ -70,7 +73,7 @@ export async function puedeVer(env, yoId, otraId) {
 }
 
 export async function servirMedio(env, req, yoId, otraId, tipo) {
-  if (!TIPOS[tipo]) return new Response('No existe', { status: 404 });
+  if (tipo !== 'audio') return new Response('No existe', { status: 404 });
   if (!(await puedeVer(env, yoId, otraId))) return new Response('Todavía no se puede ver', { status: 403 });
   const m = await env.DB.prepare(`SELECT clave, vista FROM medios WHERE persona = ? AND tipo = ?`).bind(otraId, tipo).first();
   if (!m) return new Response('No existe', { status: 404 });

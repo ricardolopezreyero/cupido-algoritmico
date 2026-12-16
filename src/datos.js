@@ -11,6 +11,7 @@ import { ELEMENTO } from '../public/js/elementos.js';
 import PERSONAS_DEMO from '../seed/personas.json';
 import ARTICULOS_BASE from '../seed/articulos.json';
 import { ESQUEMA_MEDIOS, mediosDe } from './medios.js';
+import { ESQUEMA_ALBUM, MIGRAR_ALBUM, albumDe } from './album.js';
 import { ESQUEMA_CHARLA, abrirCharla, misCharlas } from './charla.js';
 import { ESQUEMA_CORREOS, correoA } from './correos.js';
 import { ESQUEMA_PROGRAMA, sembrarPrograma } from './programa.js';
@@ -58,7 +59,7 @@ const ESQUEMA = [
      creado TEXT NOT NULL DEFAULT (datetime('now')), usado TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_enlaces_correo ON enlaces(correo, creado)`,
   `CREATE INDEX IF NOT EXISTS idx_sesiones_persona ON sesiones(persona)`,
-  ESQUEMA_MEDIOS,
+  ESQUEMA_MEDIOS, ...ESQUEMA_ALBUM,
   ...ESQUEMA_CHARLA,
   ...ESQUEMA_CORREOS,
   ...ESQUEMA_PROGRAMA,
@@ -92,6 +93,7 @@ export async function asegurar(env) {
   try { await env.DB.prepare(`ALTER TABLE charlas ADD COLUMN tono_a TEXT`).run(); await env.DB.prepare(`ALTER TABLE charlas ADD COLUMN tono_b TEXT`).run(); } catch { /* ya existen */ }
   try { await env.DB.prepare(`ALTER TABLE personas ADD COLUMN baja TEXT`).run(); } catch { /* ya existe */ }
   try { await env.DB.prepare(`ALTER TABLE medios ADD COLUMN vista INTEGER NOT NULL DEFAULT 0`).run(); } catch { /* ya existe */ }
+  for (const q of MIGRAR_ALBUM) { try { await env.DB.prepare(q).run(); } catch (e) { console.error('album', e.message); break; } } // si copiar falla, no se borra nada
   // el libro de cobros: lo que se le agrega a los apoyos para ligarlos con su suscripción, su pago y su cliente
   for (const q of MIGRAR_PAGOS) { try { await env.DB.prepare(q).run(); } catch { /* ya existe */ } }
   // la última vez que una cuenta de verdad abrió Cupido: de aquí salen los «usuarios al mes» del go-to-market (la escribe acceso.js)
@@ -308,10 +310,10 @@ export async function decidir(env, yo, otra, decision) {
 /* ═══════════════════════════════════════════════════════════════════════════
    VISTA DE LA PERSONA
    ═══════════════════════════════════════════════════════════════════════════ */
-const REVELA = (O, medios = {}, voces = []) => ({
+const REVELA = (O, medios = {}, voces = [], album = []) => ({
   nombre: O.nombre.split(' ')[0], nombreCompleto: O.nombre, edad: O.edad, ciudad: etiqueta('ciudad', O.r.ciudad), color: O.color,
   carta: O.r.carta || '', malinterpretan: O.r.malinterpretan || '', martes: O.r.martes || '',
-  medios, voces, // foto, voz y video, y la voz con la que contestó: solo llegan aquí porque la puerta ya se abrió
+  medios, album, voces, // foto, voz y video, y la voz con la que contestó: solo llegan aquí porque la puerta ya se abrió
 });
 const RUBRICA_PREGUNTAS = { autoconocimiento: [16, 32, 43], responsabilidad: [20, 22, 37], calidez: [26, 31, 33], coherencia: [6, 29] };
 
@@ -347,8 +349,8 @@ export async function vistaPersona(env, P) {
         genero: O.genero,
         ...razonesPersona(det, P.id),
         puerta: { estado: abierta ? 'abierta' : retirada ? 'retirada' : 'cerrada', miDecision: mia, avisada: pu?.avisada || null },
-        revelado: abierta ? REVELA(O, veMedios ? await mediosDe(env, O.id) : {}, veMedios ? await vocesPara(env, P.id, O.id) : []) : null,
-        mediosGuardados: abierta && !veMedios, // decide cuándo enseñar su foto, su voz y su video
+        revelado: abierta ? await (async () => { const album = veMedios ? await albumDe(env, O.id) : []; return REVELA(O, veMedios ? await mediosDe(env, O.id, { mio: false, album }) : {}, veMedios ? await vocesPara(env, P.id, O.id) : [], album); })() : null,
+        mediosGuardados: abierta && !veMedios, // decide cuándo enseñar sus fotos, sus videos y su voz
         cerradaCon: retirada ? O.nombre.split(' ')[0] : undefined,
         mando: manda(P, O), senales: senales.get(otraId) || null,
       });
@@ -377,6 +379,7 @@ export async function vistaPersona(env, P) {
   const delOtroLado = todas.filter((x) => x.id !== P.id && x.estado === 'activa' && x.completo && esCandidato(P, x) && !aparte(P, x));
   const avisos = (await env.DB.prepare(`SELECT id, tipo, texto, pct, leido, creado FROM avisos WHERE persona = ? ORDER BY id DESC LIMIT 20`).bind(P.id).all()).results;
 
+  const miAlbum = await albumDe(env, P.id, { mio: true });
   return {
     persona: { id: P.id, nombre: P.nombre, nombreCorto: P.nombre === 'Sin nombre' ? '' : P.nombre.split(' ')[0], edad: P.edad, ciudad: etiqueta('ciudad', P.r.ciudad), genero: P.genero, color: P.color, pool: P.pool, estado: P.estado, completo: !!P.completo, avance: avance(P.r), origen: P.origen, correo: P.pool === 'real' ? P.correo || null : null },
     pool: { delOtroLado: delOtroLado.length, compatibles: pares.filter((x) => !x.veto).length, evaluados: pares.length },
@@ -388,7 +391,7 @@ export async function vistaPersona(env, P) {
     // lo suyo, para su propio tablero (nunca se envía nada de otra persona aquí)
     misVoces: await misVoces(env, P.id),
     misRespuestas: P.r, rubrica: P.l?.rubrica || null,
-    misMedios: await mediosDe(env, P.id),
+    misMedios: await mediosDe(env, P.id, { album: miAlbum }), miAlbum,
     charlas: await misCharlas(env, P.id),
     ajustes: (() => { try { return JSON.parse(P.ajustes || '{}'); } catch { return {}; } })(),
     invitacion: { codigo: await codigoDe(env, P), invitados: (await env.DB.prepare(`SELECT COUNT(*) AS n FROM personas WHERE invitado_por = ?`).bind(P.id).first()).n },

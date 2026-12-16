@@ -100,7 +100,8 @@ botonInstalar($('#app-instalar')); botonCompleta($('#app-completa')); // instala
 interruptorPrivado($('#priv-menu'), 'menu'); interruptorPrivado($('#priv-movil'), 'icono');
 import { TONOS, TONO, MAZOS, MAZO, CARTA, DETALLES, DETALLE, PLANES, PLAN, RESPUESTAS_CITA, RESPUESTA_CITA, RESPUESTA_MAX, NOTA_MAX, subidoDeTono } from '/js/chispa.js';
 import { montarVoz, vozLlamar, vozEvento } from '/js/llamada.js';
-import { subirPorPartes, prepararFoto, cartelDeVideo, duracionDeAudio, sinUbicacion, grabadora, MICROFONO, CAMARA, legible, duracionTxt } from '/js/subir.js';
+import { subirPorPartes, prepararFoto, cartelDeVideo, duracionDeAudio, sinUbicacion, grabadora, MICROFONO, legible, duracionTxt } from '/js/subir.js';
+import { htmlAlbum, montarAlbum, seccionAlbum, engancharAjeno } from '/js/album.js';
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 
 /* ── sesión: cookie que puso el Worker (correo con enlace mágico, o demo) ── */
@@ -209,7 +210,7 @@ function derivados() {
     { m: '🌟', t: 'Arriba del 95 %', d: 'Una coincidencia excepcional', ok: c.some((x) => x.pct >= 95) },
     { m: '🤍', t: 'Dijiste que sí', d: 'Te animaste a conocer', ok: miSi.length + abiertas.length > 0 },
     { m: '🔓', t: 'Puerta abierta', d: 'Los dos dijeron que sí', ok: abiertas.length > 0 },
-    { m: '📷', t: 'Con rostro y voz', d: 'Foto, voz y video listos', ok: !!(V.misMedios?.foto && V.misMedios?.audio && V.misMedios?.video) },
+    { m: '📷', t: 'Con rostro y voz', d: 'Fotos, videos y voz listos', ok: !!(V.misMedios?.foto && V.misMedios?.audio && V.misMedios?.video) },
   ];
   const pasos = [
     { i: '📝', t: 'Responder', d: 'tus 43 preguntas', ok: P.avance.listo },
@@ -232,9 +233,9 @@ function perfilCompleto(breve = false) {
     { i: '📝', t: 'Tus 43 preguntas', d: listo ? 'Estás en el matching' : `Vas en ${P.avance.pct} %`, ok: listo, a: '/cuestionario', ax: P.avance.pct ? 'Seguir' : 'Empezar' },
     { i: '✉️', t: 'Tu carta', d: 'Lo primero que se lee de ti', si: 'Escrita', ok: String(r.carta || '').trim().length > 80, a: '/cuestionario?p=33', ax: 'Escribirla' },
     { i: '🔎', t: 'Abiertas con ejemplos', d: listo ? (cl >= 80 ? 'El motor te conoce bien' : `El motor te conoce al ${cl} %`) : espera, ok: listo && cl >= 80, a: '#claridad', ax: 'Ver cuáles', cerrado: !listo },
-    { i: '📷', t: 'Tu foto', si: TV('Guardada: la enseñas tú cuando quieras', 'Lista para cuando ella abra la puerta', 'Lista'), d: listo ? TV('La enseñas tú, cuando quieras', 'Llega al final, cuando ella abre la puerta', 'Solo la ve quien abra una puerta contigo') : espera, ok: !!m.foto, a: '#medios', ax: 'Subirla', cerrado: !listo },
+    { i: '📷', t: 'Tus fotos', si: TV('Guardadas: las enseñas tú cuando quieras', 'Listas para cuando ella abra la puerta', 'Listas'), d: listo ? TV('Hasta 25. Las enseñas tú, cuando quieras', 'Hasta 25. Llegan al final, cuando ella abre la puerta', 'Hasta 25. Solo las ve quien abra una puerta contigo') : espera, ok: !!m.foto, a: '#medios', ax: 'Subirlas', cerrado: !listo },
     { i: '🎙️', t: 'Tu voz', si: 'Lista', d: listo ? 'Un saludo de medio minuto' : espera, ok: !!m.audio, a: '#medios', ax: 'Grabarla', cerrado: !listo },
-    { i: '🎬', t: 'Tu video', si: 'Listo', d: listo ? 'Para quien ya llegó hasta ahí' : espera, ok: !!m.video, a: '#medios', ax: 'Subirlo', cerrado: !listo },
+    { i: '🎬', t: 'Tus videos', si: 'Listos', d: listo ? 'Hasta 10, para quien ya llegó hasta ahí' : espera, ok: !!m.video, a: '#medios', ax: 'Subirlos', cerrado: !listo },
   ];
   const hechos = it.filter((x) => x.ok).length;
   if (hechos === it.length) return '';
@@ -243,8 +244,10 @@ function perfilCompleto(breve = false) {
     <div class="completo-lista">${it.map((x) => `<a class="completo-item ${x.ok ? 'ok' : x.cerrado ? 'cerrado' : 'falta'}" ${x.ok || x.cerrado ? '' : `href="${x.a}"`}><span class="ico">${x.i}</span><span class="txt"><b>${x.t}</b><small>${esc(x.ok && x.si ? x.si : x.d)}</small></span><span class="estado">${x.ok ? '✓' : x.cerrado ? '🔒' : x.ax + ' →'}</span></a>`).join('')}</div></section>`;
 }
 
-const miAvatar = (P, clase = '') => V.misMedios?.foto ? `<img class="avatar foto ${clase}" src="${esc(V.misMedios.foto.mini || V.misMedios.foto.url)}" alt="">` : avatar(P.nombre === 'Sin nombre' ? '♥' : P.nombre, P.color, clase);
-const avatarDe = (r, clase = '') => r.medios?.foto ? `<img class="avatar foto ${clase}" src="${esc(r.medios.foto.mini || r.medios.foto.url)}" alt="${esc(r.nombre)}">` : avatar(r.nombre, r.color, clase);
+// la foto es horizontal y el círculo no: se asoma la parte donde está la cara
+const alCentro = (f) => (f.foco == null ? '' : ` style="object-position:${f.foco}% 50%"`);
+const miAvatar = (P, clase = '') => V.misMedios?.foto ? `<img class="avatar foto ${clase}" src="${esc(V.misMedios.foto.mini || V.misMedios.foto.url)}" alt=""${alCentro(V.misMedios.foto)}>` : avatar(P.nombre === 'Sin nombre' ? '♥' : P.nombre, P.color, clase);
+const avatarDe = (r, clase = '') => r.medios?.foto ? `<img class="avatar foto ${clase}" src="${esc(r.medios.foto.mini || r.medios.foto.url)}" alt="${esc(r.nombre)}"${alCentro(r.medios.foto)}>` : avatar(r.nombre, r.color, clase);
 
 /* ── menú lateral en el orden del camino ─────────────────────────────────── */
 // RLR · El tablero empieza simple y se va abriendo con el uso. Lo que lleva `abre` espera en «Más herramientas»
@@ -260,7 +263,7 @@ const MENU = [
   { s: 'avisos', i: '🔔', t: 'Avisos', n: (d) => d.nuevos, alerta: true },
   { sep: 'Mi perfil' },
   { s: 'respuestas', i: '📋', t: 'Mis respuestas' },
-  { s: 'medios', i: '📷', t: 'Foto, voz y video', n: () => (V.persona.completo && !(DEMO() && V.persona.origen === 'demo') ? 3 - Object.keys(V.misMedios || {}).length : 0), alerta: false },
+  { s: 'medios', i: '📷', t: 'Fotos, videos y voz', n: () => (V.persona.completo && !(DEMO() && V.persona.origen === 'demo') ? 3 - Object.keys(V.misMedios || {}).length : 0), alerta: false },
   { s: 'pesos', i: '🧭', t: 'Lo que más pesa', abre: () => !!USO.previas.coincidencias,
     tip: ['Por qué ese porcentaje', 'Mira qué pesa más en tu cálculo: es lo que hace que alguien llegue, o no, al 90 % contigo.'] },
   { s: 'claridad', i: '🔎', t: 'Qué tan bien me conoce', abre: () => !!USO.previas.coincidencias,
@@ -367,6 +370,7 @@ function ir(s) {
   window.scrollTo(0, 0);
   pronto(() => { $$('.relleno[data-w]').forEach((b) => b.style.width = b.dataset.w + '%'); animarAnillos(cont); });
   $$('[data-decision]').forEach((b) => b.onclick = () => decidir(b.dataset.clave, b.dataset.decision, b));
+  $$('[data-album-de]').forEach((z) => { const r = V.coincidencias.find((c) => c.clave === z.dataset.albumDe)?.revelado; if (r) engancharAjeno(z, r.album, r.nombre); });
   (DESPUES[seccion] || (() => {}))();
 }
 const cabeza = (t, sub, acc = '') => `<div class="cabeza-admin"><div><h1>${t}</h1><p>${sub}</p></div><div class="acciones">${acc}</div></div>`;
@@ -536,25 +540,22 @@ const SECCIONES = {
 
   medios() {
     const P = V.persona, M = V.misMedios || {};
-    if (DEMO() && P.origen === 'demo') return cabeza('Foto, voz y video', 'Lo que la otra persona conoce de ti al final, cuando la puerta ya se abrió.') +
-      `<section class="tarjeta"><p style="margin:0 0 12px;color:var(--tinta-2)">En la cuenta demo no se suben archivos. Con tu propia cuenta, al terminar el cuestionario, aquí pones tu foto, grabas tu voz y subes un video.</p><button class="boton" id="crear-cuenta">Crear mi cuenta</button></section>`;
-    if (!P.completo) return cabeza('Foto, voz y video', 'Primero el cuestionario. Después, tu rostro y tu voz.') +
+    if (DEMO() && P.origen === 'demo') return cabeza('Fotos, videos y voz', 'Lo que la otra persona conoce de ti al final, cuando la puerta ya se abrió.') +
+      `<section class="tarjeta"><p style="margin:0 0 12px;color:var(--tinta-2)">En la cuenta demo no se suben archivos. Con tu propia cuenta, al terminar el cuestionario, aquí pones hasta 25 fotos y 10 videos, y grabas tu voz.</p><button class="boton" id="crear-cuenta">Crear mi cuenta</button></section>`;
+    if (!P.completo) return cabeza('Fotos, videos y voz', 'Primero el cuestionario. Después, tu rostro y tu voz.') +
       `<section class="tarjeta"><div class="nivel"><div class="anillo" style="display:flex;align-items:center;justify-content:center;font-size:36px">🔒</div><div><h3>Se abre al 100 % del cuestionario</h3>
-        <p>Vas en <b>${P.avance.pct} %</b>. Aquí no se elige a nadie por la foto: primero lo que eres, al final cómo te ves. Cuando termines, podrás subir tu foto, grabar tu voz y un video corto.</p>
+        <p>Vas en <b>${P.avance.pct} %</b>. Aquí no se elige a nadie por la foto: primero lo que eres, al final cómo te ves. Cuando termines, podrás subir hasta 25 fotos y 10 videos, y grabar tu voz.</p>
         <p style="margin-top:10px"><a class="boton" href="/cuestionario">Seguir con mi cuestionario</a></p></div></div></section>`;
-    const bloque = (tipo, icono, titulo, sub, vista, acepta) => `<section class="tarjeta medio" data-tipo="${tipo}"><h2>${icono} ${titulo}</h2><p class="sub">${sub}</p>
-      <div class="medio-vista" id="vista-${tipo}">${vista}</div>
+    return cabeza('Fotos, videos y voz', 'Solo los ve la persona con quien se abrió una puerta. Nadie los ve antes: primero quién eres, al final cómo te ves.') + `
+      ${htmlAlbum()}
+      <section class="tarjeta medio" data-tipo="audio"><h2>🎙️ Tu voz</h2><p class="sub">Lee tu carta en voz alta, o cuenta tu martes. Grabas hasta 90 segundos en alta fidelidad, o subes un audio tuyo (MP3, M4A, WAV o FLAC): se escucha tal cual.</p>
+      <div class="medio-vista" id="vista-audio">${M.audio ? `<audio controls preload="metadata" src="${esc(M.audio.url)}"></audio>` : `<div class="medio-vacio"><span style="font-size:34px">🎙️</span><span>Todavía no hay voz.</span></div>`}</div>
       <div class="acciones medio-acciones">
-        <label class="boton boton-claro boton-chico">${M[tipo] ? 'Cambiar' : 'Subir'} ${tipo === 'foto' ? 'foto' : 'archivo'}<input type="file" accept="${acepta}" data-subir="${tipo}" hidden></label>
-        ${tipo !== 'foto' ? `<button class="boton boton-chico" data-grabar="${tipo}">🔴 Grabar ${tipo === 'audio' ? 'mi voz' : 'video'}</button>` : ''}
-        ${M[tipo] ? `<button class="enlace" data-borrar="${tipo}">Quitar</button>` : ''}
-        <span class="medio-estado" id="estado-${tipo}">${M[tipo] ? `${legible(M[tipo].tamano)} · ${tipo === 'foto' ? 'resolución completa' : 'calidad original'}` : ''}</span>
-      </div></section>`;
-    return cabeza('Foto, voz y video', 'Solo lo ve la persona con quien se abrió una puerta. Nadie lo ve antes: primero quién eres, al final cómo te ves.') + `
-      <div class="cinta-demo" style="background:var(--rosa-suave);border-color:var(--rosa-linea);color:var(--tinta-2)"><span>🔐</span><span>Estos archivos <b>no aparecen en ninguna lista</b>. Se muestran una sola vez: cuando los dos dijeron que sí.</span></div>
-      ${bloque('foto', '📷', 'Tu foto', 'Una foto donde se te vea la cara, con luz natural. Se guarda a resolución completa y sin los datos de dónde se tomó.', M.foto ? `<img src="${esc(M.foto.url)}" alt="Tu foto">` : `<div class="medio-vacio">${avatar(P.nombre === 'Sin nombre' ? '♥' : P.nombre, P.color, 'xl')}<span>Hoy te representa tu inicial.</span></div>`, 'image/*')}
-      ${bloque('audio', '🎙️', 'Tu voz', 'Lee tu carta en voz alta, o cuenta tu martes. Grabas hasta 90 segundos en alta fidelidad, o subes un audio tuyo (MP3, M4A, WAV o FLAC): se escucha tal cual.', M.audio ? `<audio controls preload="metadata" src="${esc(M.audio.url)}"></audio>` : `<div class="medio-vacio"><span style="font-size:34px">🎙️</span><span>Todavía no hay voz.</span></div>`, 'audio/*,.flac,.wav,.m4a,.mp3,.aac,.ogg,.opus')}
-      ${bloque('video', '🎬', 'Tu video', 'Un video corto y sin producción: tú, hablando como hablas. Grabas hasta 45 segundos en 1080p, o subes uno tuyo: se guarda en su calidad original, sin volver a comprimirse.', M.video ? `<video controls playsinline preload="${M.video.mini ? 'none' : 'metadata'}" ${M.video.mini ? `poster="${esc(M.video.mini)}"` : ''} src="${esc(M.video.url)}"></video>` : `<div class="medio-vacio"><span style="font-size:34px">🎬</span><span>Todavía no hay video.</span></div>`, 'video/*')}
+        <button class="boton boton-chico" data-grabar="audio">🔴 Grabar mi voz</button>
+        <label class="boton boton-claro boton-chico">${M.audio ? 'Cambiar' : 'Subir'} archivo<input type="file" accept="audio/*,.flac,.wav,.m4a,.mp3,.aac,.ogg,.opus" data-subir="audio" hidden></label>
+        ${M.audio ? `<button class="enlace" data-borrar="audio">Quitar</button>` : ''}
+        <span class="medio-estado" id="estado-audio">${M.audio ? `${legible(M.audio.tamano)} · calidad original` : ''}</span>
+      </div></section>
       ${tarjetaEspacio()}`;
   },
 
@@ -663,9 +664,12 @@ const DESPUES = {
     const b = $('#voces-borrar'); if (b) b.onclick = async () => { if (!confirm('¿Borrar todos los audios de tus respuestas? No se pueden recuperar. Tus textos se quedan.')) return; try { await borrarTodas(); b.hidden = true; avisar('Listo: ya no queda ningún audio. Tus textos siguen aquí.'); } catch (e) { avisar(e.message); } }; },
   medios() {
     const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta;
-    $$('[data-subir]').forEach((i) => i.onchange = () => i.files[0] && subirMedio(i.dataset.subir, i.files[0]));
+    const al = $('#al');
+    if (al) montarAlbum(al, { album: () => V.miAlbum || [], hoja: abrirHoja, tocar: (son) => tocar(son), callar,
+      poner: (r) => { if (r.album) V.miAlbum = r.album; if (r.medios) V.misMedios = r.medios; if (r.espacio) V.espacio = r.espacio; pintarLateral(); } });
+    $$('[data-subir]').forEach((i) => i.onchange = () => i.files[0] && subirVoz(i.files[0]));
     $$('[data-borrar]').forEach((b) => b.onclick = async () => { if (!confirm('¿Quitar este archivo?')) return; try { const r = await api2('DELETE', `/api/medio/${b.dataset.borrar}`); V.misMedios = r.medios; ir('medios'); avisar('Listo, se quitó.'); } catch (e) { avisar(e.message); } });
-    $$('[data-grabar]').forEach((b) => b.onclick = () => grabar(b.dataset.grabar, b));
+    $$('[data-grabar]').forEach((b) => b.onclick = () => grabar(b));
   },
   privacidad() {
     $('#btn-salir').onclick = () => $('#salir').click();
@@ -1315,10 +1319,11 @@ async function verPerfilCompartido() {
   try {
     const p = await api(`/api/charla/${encodeURIComponent(CH.otra)}/perfil`);
     const permitidas = new Set(p.elementos.flatMap((e) => ELEMENTO[e]?.q || []));
-    cont2.innerHTML = `<h3 style="margin:18px 0 6px">Las respuestas de ${esc(p.otra.nombre)}</h3>` + p.elementos.map((eid) => {
+    cont2.innerHTML = (p.album?.length ? `<div class="revelado-medios">${seccionAlbum(p.album, p.otra.nombre)}</div>` : '') + `<h3 style="margin:18px 0 6px">Las respuestas de ${esc(p.otra.nombre)}</h3>` + p.elementos.map((eid) => {
       const e = ELEMENTO[eid];
       return `<details class="tarjeta bloque-resp" style="padding:0 14px;margin:8px 0" open><summary><span class="n">${e.i}</span>${esc(e.n)}</summary>${((h) => (eid === 'intimidad' ? boveda(h, relleno(4)) : h))(renderRespuestas(p.respuestas, (q) => permitidas.has(q.n) && e.q.includes(q.n), false, p.voces))}</details>`;
     }).join('');
+    engancharAjeno(cont2, p.album, p.otra.nombre);
   } catch (e) { cont2.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; }
 }
 function abrirCompartir() {
@@ -1372,7 +1377,7 @@ async function pintarPrograma() {
   z.innerHTML = `
     <section class="tarjeta programa-hoy"><div class="nivel"><div class="anillo" style="display:flex;align-items:center;justify-content:center;font-size:36px">🤍</div><div>
       <h3>Todo es gratis durante 2026 y ${d.gratisHasta}.</h3>
-      <p>Las 43 preguntas, el motor, las coincidencias, las puertas, la charla, tu foto, tu voz, tu video, tu tablero. Sin anuncios, sin letra chica y sin nada que compre una ventaja. Primero tienes que confiar; el dinero viene después, y solo donde ya recibiste valor.</p></div></div></section>
+      <p>Las 43 preguntas, el motor, las coincidencias, las puertas, la charla, tus fotos, tus videos, tu voz, tu tablero. Sin anuncios, sin letra chica y sin nada que compre una ventaja. Primero tienes que confiar; el dinero viene después, y solo donde ya recibiste valor.</p></div></div></section>
 
     <section class="tarjeta"><h2>El mapa, para que no haya sorpresas</h2><p class="sub">Esto es lo que algún día tendrá precio, cuándo y cuánto. Se publica desde hoy para que lo veas venir. Los precios son de referencia y son iguales para todos.</p>
       <div class="mapa-programa">${d.acciones.map((a) => `<div class="accion ${a.estado === 'cobrando' ? 'cobrando' : ''}"><div class="cuando"><b>${esc(a.cuando)}</b><span>${esc(a.etapa)}</span></div><div class="que"><b>${esc(a.nombre)}</b><span>${esc(a.que)}</span></div><div class="precio">${(() => { const m = d.mio?.acciones?.[a.clave]; const px = m ? m.precio : a.precio; const tuyo = m && (m.factor !== 1 || m.precio === 0) ? ' para ti' : ''; return a.estado === 'cobrando' ? `<b>${a.precio ? (px === 0 ? 'Gratis' : pesos(px)) : '—'}${tuyo}</b><span>${esc(a.unidad)}</span>` : `<b class="incluido">Incluido</b><span>${a.precio ? `después: ${px === 0 ? 'gratis' : pesos(px)}${tuyo} ${esc(a.unidad)}` : esc(a.unidad)}</span>`; })()}</div></div>`).join('')}</div>
@@ -1483,7 +1488,7 @@ function tarjetaEspacio() {
   const pct = Math.min(100, Math.round(100 * e.usado / e.tope));
   return `<section class="tarjeta"><h2>Tu espacio</h2><p class="sub">Todo lo tuyo se guarda en la calidad en que lo subes: aquí nada se vuelve a comprimir. Durante 2026 y 2027 el espacio está incluido.</p>
     <div class="espacio"><div class="pista"><div class="relleno" data-w="${Math.max(pct, e.usado ? 2 : 0)}"></div></div><b>${legible(e.usado)}</b><span>de ${legible(e.tope)}</span></div>
-    <div class="estado-pool" style="margin-top:14px"><div><b>${legible(e.perfil)}</b><span>tu foto, tu voz y tu video</span></div><div><b>${legible(e.charlas)}</b><span>lo que mandaste en tus charlas</span></div><div><b>${e.archivos}</b><span>${e.archivos === 1 ? 'archivo mandado' : 'archivos mandados'}</span></div></div></section>`;
+    <div class="estado-pool" style="margin-top:14px"><div><b>${legible(e.perfil)}</b><span>tus fotos, tus videos y tu voz</span></div><div><b>${legible(e.charlas)}</b><span>lo que mandaste en tus charlas</span></div><div><b>${e.archivos}</b><span>${e.archivos === 1 ? 'archivo mandado' : 'archivos mandados'}</span></div></div></section>`;
 }
 async function api2(metodo, ruta, cuerpo, tipo) {
   const r = await fetch(ruta, { method: metodo, headers: tipo ? { 'content-type': tipo } : {}, body: cuerpo });
@@ -1491,41 +1496,34 @@ async function api2(metodo, ruta, cuerpo, tipo) {
   if (!r.ok) throw new Error(j?.error || 'Algo falló');
   return j;
 }
-// Foto a resolución completa (y su miniatura para el avatar); voz y video tal cual, sin volver a comprimirse
-async function subirMedio(tipo, archivo) {
-  const est = $('#estado-' + tipo), decir = (t) => { const e = $('#estado-' + tipo); if (e) e.textContent = t; };
+// La voz viaja tal cual, sin volver a comprimirse (las fotos y los videos: public/js/album.js)
+async function subirVoz(archivo) {
+  const decir = (t) => { const e = $('#estado-audio'); if (e) e.textContent = t; };
   decir('Preparando…');
   try {
-    let cuerpo = archivo, mime = tipoDe(archivo) || (tipo === 'audio' ? 'audio/webm' : tipo === 'video' ? 'video/webm' : 'image/jpeg'), extra = {};
-    if (tipo === 'foto') { const f = await prepararFoto(archivo, { vistaMax: 480 }); cuerpo = f.cuerpo; mime = f.mime; extra = { vista: f.vista, ancho: f.ancho, alto: f.alto }; }
-    else if (tipo === 'video') { cuerpo = await sinUbicacion(archivo); extra = await cartelDeVideo(archivo); }
-    const r = await subirPorPartes({ destino: 'medio', tipo }, cuerpo, { mime, ...extra, alProgreso: (p) => decir(`Subiendo… ${Math.round(p * 100)} % de ${legible(cuerpo.size)}`) });
+    const r = await subirPorPartes({ destino: 'medio', tipo: 'audio' }, archivo, { mime: tipoDe(archivo) || 'audio/webm', alProgreso: (p) => decir(`Subiendo… ${Math.round(p * 100)} % de ${legible(archivo.size)}`) });
     V.misMedios = r.medios; if (r.espacio) V.espacio = r.espacio; pintarLateral(); if (seccion === 'medios') ir('medios'); tocar('logro', { fuerza: 0.8 });
-    avisar(tipo === 'foto' ? 'Tu foto quedó guardada, a resolución completa.' : tipo === 'audio' ? 'Tu voz quedó guardada, en su calidad original.' : 'Tu video quedó guardado, en su calidad original.');
+    avisar('Tu voz quedó guardada, en su calidad original.');
   } catch (e) { decir(''); avisar(e.message, 5000); }
 }
 let grabando = null;
-async function grabar(tipo, boton) {
+async function grabar(boton) {
   if (grabando) { grabando.stop(); return; }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { avisar('Tu navegador no puede grabar aquí. Sube un archivo.'); return; }
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia(tipo === 'audio' ? { audio: MICROFONO } : { audio: MICROFONO, video: CAMARA }); }
-  catch { try { stream = await navigator.mediaDevices.getUserMedia(tipo === 'audio' ? { audio: true } : { audio: true, video: { facingMode: 'user' } }); } catch { avisar('No se pudo usar el micrófono o la cámara. Revisa los permisos.'); return; } }
-  const vista = $('#vista-' + tipo);
-  if (tipo === 'video') { vista.innerHTML = '<video autoplay muted playsinline></video>'; vista.querySelector('video').srcObject = stream; }
-  else vista.innerHTML = '<div class="medio-vacio grabando"><span style="font-size:34px">🎙️</span><span>Grabando… habla con calma.</span></div>';
-  const limite = tipo === 'audio' ? 90 : 45;
-  const rec = grabadora(stream, tipo), mime = rec.mimeType; // voz a 256 kbps; video a 1080p y 8 Mbps
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: MICROFONO }); }
+  catch { try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { avisar('No se pudo usar el micrófono. Revisa los permisos.'); return; } }
+  $('#vista-audio').innerHTML = '<div class="medio-vacio grabando"><span style="font-size:34px">🎙️</span><span>Grabando… habla con calma.</span></div>';
+  const limite = 90, rec = grabadora(stream, 'audio'), mime = rec.mimeType; // voz a 256 kbps
   const partes = []; let seg = 0;
   rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
   const reloj = setInterval(() => { seg++; boton.textContent = `⏹ Detener (${limite - seg} s)`; if (seg >= limite) rec.stop(); }, 1000);
   rec.onstop = () => {
     clearInterval(reloj); stream.getTracks().forEach((t) => t.stop()); grabando = null; callar(false);
-    const blob = new Blob(partes, { type: rec.mimeType || mime || (tipo === 'audio' ? 'audio/webm' : 'video/webm') });
-    subirMedio(tipo, blob);
+    subirVoz(new Blob(partes, { type: rec.mimeType || mime || 'audio/webm' }));
   };
   grabando = rec; boton.textContent = `⏹ Detener (${limite} s)`;
-  callar(true); // mientras grabas tu voz o tu video, los efectos de Cupido no suenan: no deben quedar grabados
+  callar(true); // mientras grabas tu voz, los efectos de Cupido no suenan: no deben quedar grabados
   rec.start(1000);
 }
 
@@ -1760,7 +1758,7 @@ function pintarCandados() {
   let html = '';
   if (e.insistencia && e.insistencia.van >= e.insistencia.tope) html = `<span>✋ Le toca a <b>${esc(d.otra.nombre)}</b>. Ya le escribiste ${e.insistencia.tope} veces sin respuesta, y aquí nadie insiste.</span>`;
   else if (e.insistencia && e.insistencia.van === e.insistencia.tope - 1) html = `<span>Te queda <b>un mensaje</b> antes de que le toque a ${esc(d.otra.nombre)}. Aquí nadie insiste.</span>`;
-  else if (e.mando && (!e.controles.recibir_medios || !e.controles.mis_medios) && !visto(avisoK())) html = `<span>👑 Tú decides: ${[!e.controles.recibir_medios ? `${esc(d.otra.nombre)} no puede mandarte fotos ni archivos` : '', !e.controles.mis_medios ? 'tu foto, tu voz y tu video siguen guardados' : ''].filter(Boolean).join(' · ')}.</span><span class="turno-acc"><button type="button" class="enlace" id="ch-turno-abrir">Cambiar</button><button type="button" class="enlace" id="ch-turno-ok" title="No volver a mostrar en esta charla">Entendido</button></span>`;
+  else if (e.mando && (!e.controles.recibir_medios || !e.controles.mis_medios) && !visto(avisoK())) html = `<span>👑 Tú decides: ${[!e.controles.recibir_medios ? `${esc(d.otra.nombre)} no puede mandarte fotos ni archivos` : '', !e.controles.mis_medios ? 'tus fotos, tus videos y tu voz siguen guardados' : ''].filter(Boolean).join(' · ')}.</span><span class="turno-acc"><button type="button" class="enlace" id="ch-turno-abrir">Cambiar</button><button type="button" class="enlace" id="ch-turno-ok" title="No volver a mostrar en esta charla">Entendido</button></span>`;
   t.hidden = !html; t.innerHTML = html; t.classList.toggle('alto', !!(e.insistencia && e.insistencia.van >= e.insistencia.tope));
   const a = $('#ch-turno-abrir'); if (a) a.onclick = abrirMando;
   const ok = $('#ch-turno-ok'); if (ok) ok.onclick = () => { try { localStorage.setItem(avisoK(), '1'); } catch {} t.hidden = true; };
@@ -1774,7 +1772,7 @@ function abrirMando() {
     <p class="sub">${e.mando ? `Con ${n}, todo esto lo decides tú, cuando quieras y sin dar explicaciones.` : e.meMandan ? `Aquí manda ella. Y lo básico también es tuyo: puedes cerrar la puerta, bloquear o reportar cuando lo necesites.` : `Tú decides qué recibes y qué enseñas en esta charla.`}</p>
     <div class="son-panel" id="mando-ctl">
       ${fila('recibir_medios', e.controles.recibir_medios, `${n} puede mandarme fotos, videos, voz y archivos`, e.mando ? 'Nace apagado. Mientras esté apagado, ni siquiera puede elegir un archivo.' : 'Si lo apagas, solo llega texto.')}
-      ${fila('mis_medios', e.controles.mis_medios, `${n} puede ver mi foto, mi voz y mi video`, (cuantasVoces() ? 'Incluye los audios de tus respuestas que marcaste «Que se escuche». ' : '') + (e.mando ? 'Abrir la puerta no los entrega. Los enciendes tú, y los guardas de nuevo cuando quieras.' : 'Los puedes guardar de nuevo cuando quieras.'))}
+      ${fila('mis_medios', e.controles.mis_medios, `${n} puede ver mis fotos, mis videos y mi voz`, (cuantasVoces() ? 'Incluye los audios de tus respuestas que marcaste «Que se escuche». ' : '') + (e.mando ? 'Abrir la puerta no los entrega. Los enciendes tú, y los guardas de nuevo cuando quieras.' : 'Los puedes guardar de nuevo cuando quieras.'))}
       ${fila('llamadas', e.controles.llamadas, `${n} puede llamarme por voz`, e.mando ? 'Nace apagado. Es voz dentro de Cupido: no ve tu número ni desde dónde te conectas, y cada llamada la contestas solo si quieres. Tú sí puedes llamarle cuando quieras.' : 'Voz dentro de Cupido, sin dar tu número. Cada llamada la contestas solo si quieres.')}
     </div>
     <h3 style="margin:18px 0 8px;font-size:16px">Si ya no quieres seguir</h3>
@@ -1993,12 +1991,11 @@ function tarjetaCoincidencia(c) {
       ${r.carta ? `<div class="carta">${esc(r.carta)}</div>${oir((r.voces || []).filter((v) => v.campo === 'carta'), 'En su voz')}` : ''}
       ${r.malinterpretan ? `<p class="entender"><b>Lo que le gustaría que entendieras desde el día uno:</b> ${esc(r.malinterpretan)}</p>${oir((r.voces || []).filter((v) => v.campo === 'malinterpretan'), 'En su voz')}` : ''}
       <p style="margin:14px 0 0"><a class="boton" href="#charlas/${esc(otraDe(c))}">💬 Abrir la charla</a></p>
-      <div class="revelado-medios">
+      <div class="revelado-medios" data-album-de="${esc(c.clave)}">
         ${r.medios?.audio ? `<div class="rm"><b>🎙️ Su voz</b><audio controls preload="metadata" src="${esc(r.medios.audio.url)}"></audio></div>` : ''}
-        ${r.medios?.video ? `<div class="rm"><b>🎬 Su video</b><video controls playsinline preload="${r.medios.video.mini ? 'none' : 'metadata'}" ${r.medios.video.mini ? `poster="${esc(r.medios.video.mini)}"` : ''} src="${esc(r.medios.video.url)}"></video></div>` : ''}
-        ${r.medios?.foto ? `<div class="rm"><b>📷 Su foto</b><img src="${esc(r.medios.foto.url)}" alt="${esc(r.nombre)}"></div>` : ''}
+        ${seccionAlbum(r.album, r.nombre)}
       </div>
-      ${!(r.medios?.foto || r.medios?.audio || r.medios?.video) ? `<div class="proximos"><div><span>🎙️</span>Su voz</div><div><span>🎬</span>Su video</div><div><span>📷</span>Su foto</div></div><p class="seccion-sub" style="margin:12px 0 0">${c.mediosGuardados ? `${esc(r.nombre)} decide cuándo enseñarte su foto, su voz y su video. Abrir la puerta no los entrega.` : `${esc(r.nombre)} todavía no ha subido foto, voz ni video. Aparecerán aquí en cuanto lo haga.`}</p>` : ''}</div>` : ''}
+      ${!(r.medios?.foto || r.medios?.audio || r.medios?.video) ? `<div class="proximos"><div><span>🎙️</span>Su voz</div><div><span>🎬</span>Sus videos</div><div><span>📷</span>Sus fotos</div></div><p class="seccion-sub" style="margin:12px 0 0">${c.mediosGuardados ? `${esc(r.nombre)} decide cuándo enseñarte sus fotos, sus videos y su voz. Abrir la puerta no los entrega.` : `${esc(r.nombre)} todavía no ha subido fotos, videos ni voz. Aparecerán aquí en cuanto lo haga.`}</p>` : ''}</div>` : ''}
   </article>`;
 }
 

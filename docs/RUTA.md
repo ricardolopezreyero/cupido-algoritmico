@@ -54,6 +54,7 @@ Todo lo que falta para pasar del demo a **un millón de personas buscando pareja
 - [x] **Mi vida hoy** (16 sep 2026): 10 elementos de la vida con icono (pareja, familia, hijos, amigos, trabajo, dinero, salud, espíritu, diversión, legado), deslizador de 0 a 100 %, rueda que cambia en vivo y lectura corta (promedio, lo más lleno, lo más vacío). Se guarda en la cuenta; el admin lo ve en el detalle de la persona. Es espejo, no filtro: no entra al cálculo. Idea de Ricardo para después: usarlo hacia un eneagrama.
 - [x] **Mi estilo** (16 sep 2026): la persona elige color (Rosa Cupido, Vino, Azul profundo, Verde bosque) y tipografía (Clásica, Editorial, Moderna, Cálida) para su tablero; se guarda en su cuenta y se aplica sin parpadeo al entrar.
 - [x] **Foto, voz y video** (16 sep 2026): sección del tablero que se abre solo con el cuestionario al 100 %; foto (se reduce en el navegador), voz (grabar hasta 90 s o subir) y video (grabar hasta 45 s o subir) en R2 `cupido-medios`; el avatar del menú se cambia tocándolo. La otra persona solo los ve cuando la puerta se abrió; el Worker verifica la puerta antes de servir cada archivo.
+- [x] **El álbum** (15 dic 2026): hasta 25 fotos y 10 videos, todo en 16:9; se acomodan solas sin cortar caras, una IA las describe, se traen del archivo de Instagram o Facebook y se ven a pantalla completa. Reglas en [ALBUM.md](ALBUM.md).
 - [x] **Acceso sin contraseñas** (16 sep 2026): el correo es la cuenta → enlace mágico (20 min, un solo uso, límite por correo e IP); sesión en cookie HttpOnly de 90 días; cerrar sesión. **Cuenta demo a un clic** (`/demo`): tablero de Diego con puerta abierta, coincidencia esperando y avisos; se limpia en cada entrada; interruptor "cuenta demo" que no se apaga: invita a crear cuenta.
 - [x] **Infraestructura**: Cloudflare Worker + D1, código en GitHub, 17 pruebas del motor que corren antes de cada despliegue.
 
@@ -116,7 +117,8 @@ Todo lo que falta para pasar del demo a **un millón de personas buscando pareja
 ### Producto
 - [x] Avisos por correo de todo lo que pasa (9 oct 2026). Falta: WhatsApp opcional; aviso push para que suene con Cupido cerrado; saber si un correo rebotó o cayó en spam (hoy solo sabemos que salió); y la hora local de cada quien para «sin correos de noche» (hoy usa la del centro de México).
 - [ ] **Conversación dentro de la puerta abierta**, en tiempo real (Durable Objects).
-- [ ] **Primera impresión multimedia** en orden: carta → audio leyendo la carta → video de su martes → fotos (R2). El algoritmo nunca las ve.
+- [ ] **Primera impresión multimedia** en orden: carta → audio leyendo la carta → video de su martes → fotos (R2). El algoritmo nunca las ve: las descripciones del álbum no mueven el porcentaje.
+- [ ] **El álbum como video**: descargar la presentación en MP4, con música. Ya todo es 16:9.
 - [ ] **Caducidad de puertas**: si en 14 días no hay dos síes, "la puerta se cerró sin abrirse" — sin decir por qué.
 - [ ] Decidir **una puerta abierta a la vez** o varias (ver decisiones).
 - [ ] Pausa y regreso al estado exacto; editar respuestas con aviso de que cambian las coincidencias.

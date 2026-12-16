@@ -13,6 +13,7 @@
 import { anotar } from './datos.js';
 import { puedeAdjuntar, registrarAdjunto, ARCHIVO } from './charla.js';
 import { mediosDe, TIPOS } from './medios.js';
+import { agregar, albumDe, cabeOtro, marcoLimpio } from './album.js';
 import { correoA } from './correos.js';
 
 export const _RLR = 'Ricardo López Reyero';
@@ -41,6 +42,7 @@ export const ESQUEMA_SUBIDAS = [
 /* ── cuánto espacio usa una persona: lo suyo del perfil + lo que mandó en sus charlas ── */
 export async function espacioDe(env, personaId) {
   const m = await env.DB.prepare(`SELECT COALESCE(SUM(tamano), 0) AS n FROM medios WHERE persona = ?`).bind(personaId).first();
+  const al = await env.DB.prepare(`SELECT COALESCE(SUM(tamano), 0) AS n FROM album WHERE persona = ?`).bind(personaId).first(); m.n += al.n;
   const c = await env.DB.prepare(`SELECT COALESCE(SUM(json_extract(archivo, '$.tamano')), 0) AS n, COUNT(*) AS archivos FROM mensajes WHERE de = ? AND tipo = 'archivo' AND archivo IS NOT NULL`).bind(personaId).first();
   return { usado: m.n + c.n, perfil: m.n, charlas: c.n, archivos: c.archivos, tope: TOPE_PERSONA };
 }
@@ -55,7 +57,8 @@ export async function empezarSubida(env, P, b = {}) {
   if (destino === 'medio') {
     tipo = String(b.tipo || '');
     const T = TIPOS[tipo]; if (!T) return { error: 'Tipo inválido', status: 400 };
-    if (!P.completo) return { error: 'Primero termina tu cuestionario al 100 %. Después agregas tu foto, tu voz y tu video.', status: 403 };
+    if (!P.completo) return { error: 'Primero termina tu cuestionario al 100 %. Después agregas tus fotos, tus videos y tu voz.', status: 403 };
+    if (tipo !== 'audio') { const no = await cabeOtro(env, P, tipo); if (no) return no; }
     if (!T.mimes.includes(mime)) return { error: `Formato no admitido (${mime || 'desconocido'}).`, status: 415 };
     limite = LIMITES.medio[tipo]; clave = `${P.id}/${tipo}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; // llave nueva: el anterior sigue vivo hasta que este termine
   } else {
@@ -69,11 +72,11 @@ export async function empezarSubida(env, P, b = {}) {
   const e = await espacioDe(env, P.id);
   if (e.usado + tamano > TOPE_PERSONA) return { error: `Llegaste al espacio incluido (${legible(TOPE_PERSONA)}). Quita algo que ya no uses, o espera: pronto se podrá ampliar.`, status: 413 };
   const pendientes = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM subidas WHERE persona = ? AND creado > datetime('now', '-1 hour')`).bind(P.id).first()).n;
-  if (pendientes >= 20) return { error: 'Tienes muchas subidas a medias. Espera un momento.', status: 429 };
+  if (pendientes >= 60) return { error: 'Tienes muchas subidas a medias. Espera un momento.', status: 429 };
   const mpu = await env.MEDIOS.createMultipartUpload(clave, { httpMetadata: { contentType: mime } });
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(36).padStart(2, '0')).join('').slice(0, 26);
   const nombre = String(b.nombre || 'archivo').replace(/[^\w.\- áéíóúñÁÉÍÓÚÑ()]/g, '_').slice(0, 80);
-  const extra = { ancho: Number(b.ancho) || null, alto: Number(b.alto) || null, duracion: Number(b.duracion) || null };
+  const extra = { ancho: Number(b.ancho) || null, alto: Number(b.alto) || null, duracion: Number(b.duracion) || null, ...(destino === 'medio' && b.marco ? { marco: marcoLimpio(b.marco) } : {}) };
   await env.DB.prepare(`INSERT INTO subidas (id, persona, destino, otra, tipo, clave, upload_id, nombre, mime, tamano, extra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(id, P.id, destino, otra, tipo, clave, mpu.uploadId, nombre, mime, tamano, JSON.stringify(extra)).run();
   return { ok: true, id, parte: PARTE, partes: Math.max(1, Math.ceil(tamano / PARTE)) };
@@ -123,6 +126,12 @@ export async function terminarSubida(env, P, id, partes) {
   if (obj.size !== s.tamano) { await env.MEDIOS.delete(llaveR2(s)); await soltar(env, s, false); return { error: 'El archivo llegó incompleto. Intenta de nuevo.', status: 400 }; }
   const extra = (() => { try { return JSON.parse(s.extra || '{}'); } catch { return {}; } })();
   await env.DB.prepare(`DELETE FROM subidas WHERE id = ?`).bind(s.id).run();
+  if (s.destino === 'medio' && s.tipo !== 'audio') {
+    const r = await agregar(env, P, s, extra); if (r.error) return r;
+    await avisarEspacio(env, P);
+    const album = await albumDe(env, P.id, { mio: true });
+    return { ok: true, id: r.id, album, medios: await mediosDe(env, P.id, { album }), espacio: await espacioDe(env, P.id) };
+  }
   if (s.destino === 'medio') {
     // el archivo nuevo ya está completo: ahora sí reemplaza al anterior, y el anterior se borra
     const anterior = await env.DB.prepare(`SELECT clave FROM medios WHERE persona = ? AND tipo = ?`).bind(P.id, s.tipo).first();

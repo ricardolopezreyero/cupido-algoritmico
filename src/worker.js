@@ -9,7 +9,8 @@
 import { asegurar, vistaPersona, vistaAdmin, verBitacora, detallePar, detallePersona, persona, decidir, correrFase, reiniciarDemo, guardarCuestionario, anotar, recalcularTodo } from './datos.js';
 import { quien, entrarDemo, pedirEnlace, canjearEnlace, canjearCodigo, cerrarSesion, cookieSesion, DEMO_ID, paginaDe, entrarRevision } from './acceso.js';
 import { publicar, moderar, paginaLista, paginaArticulo, CATEGORIAS } from './articulos.js';
-import { guardarMedio, borrarMedio, servirMedio } from './medios.js';
+import { guardarMedio, borrarMedio, mediosDe, servirMedio } from './medios.js';
+import { albumDe, cambiar as cambiarAlbum, dondeCaras, leer as leerAlbum, leerPendientes, ordenar as ordenarAlbum, ponerPieza, quitar as quitarAlbum, servirAlbum } from './album.js';
 import { dictarEnVivo, dictarDeCorrido, limpiar } from './dictado.js';
 import { misVoces, ponerModo, guardarVoz, cambiarVoz, borrarVoz, vocesPara, servirVoz } from './voces.js';
 import { limpiarVida } from '../public/js/vida.js';
@@ -20,7 +21,7 @@ import { limpiarPrecioJusto, REVISION_DIAS } from './precios.js';
 import { generarSonido, servirSonido, estadoSonidos, generarMusica, servirMusica, estadoMusica, asegurarMusica } from './sonidos.js';
 import { avance } from '../public/js/preguntas.js';
 import { llamada, conectarVoz, cambiarTono, responderChispa, verAlbum, misCharlas, verCharla, enviar, escribiendo, adjuntar, servirAdjunto, liberar, retirar, perfilCompartido, reaccionar, buscarGif, conectarVivo, guardar, losGuardados, buscarEnCharla, hitosDelDia } from './charla.js';
-import { empezarSubida, subirParte, subirVista, terminarSubida, cancelarSubida, limpiarSubidas } from './subidas.js';
+import { espacioDe, empezarSubida, subirParte, subirVista, terminarSubida, cancelarSubida, limpiarSubidas } from './subidas.js';
 import { quienGtm, verGtm, marcarTarea, DOMINIOS_CASA } from './gtm.js';
 import { guardarPostulacion, avisoPostulacion, aQuienAvisar } from './ceo.js';
 import { listarCandidatos, moverCandidato, agregarCandidato } from './candidatos.js';
@@ -59,6 +60,7 @@ export default {
     // Cada tres minutos: lo que pasó en las charlas mientras alguien no estaba sale junto, en un solo correo
     if (ev.cron === '*/3 * * * *') {
       await despacharNovedades(env); try { await asegurarMusica(env); } catch (e) { console.error('música', e); }
+      try { await leerPendientes(env); } catch (e) { console.error('álbum', e); } // fotos y videos que se quedaron sin describir
       // El libro de cobros: pedirle a Stripe lo nuevo (cada vuelta si alguien está pagando; si no, cada 15 minutos)
       try { if (await tocaJalar(env)) await jalarEventos(env, efectosPagos(env)); } catch (e) { console.error('jalón de Stripe', e); }
       return;
@@ -310,14 +312,29 @@ async function api(req, env, ctx, url) {
     else if ((x = m(/^\/api\/subida\/([a-z0-9]{10,40})$/)) && metodo === 'DELETE') r = await cancelarSubida(env, yo.P, x[1]);
     if (r) return r.error ? error(r.error, r.status) : json(r);
   }
-  /* ── Medios: foto, voz y video (solo con cuestionario completo; se ven solo con puerta abierta) ── */
-  if ((x = m(/^\/api\/medio\/(foto|audio|video)$/)) && (metodo === 'PUT' || metodo === 'DELETE')) {
+  if (ruta === '/api/yo/album' && metodo === 'GET') { if (!yo) return sinSesion(); const album = await albumDe(env, yo.P.id, { mio: true }); return json({ album, medios: await mediosDe(env, yo.P.id, { album }), espacio: await espacioDe(env, yo.P.id) }); }
+  /* ── El álbum: 25 fotos y 10 videos, todo horizontal (src/album.js) ── */
+  if (ruta.startsWith('/api/album')) {
+    if ((x = m(/^\/api\/album\/([a-z0-9]{1,40})\/([a-z0-9]{6,40})$/)) && metodo === 'GET') return yo ? await servirAlbum(env, req, yo.P.id, x[1], x[2]) : new Response('Sin sesión', { status: 401 });
+    if (!yo) return sinSesion();
+    if (yo.sesion.demo && yo.P.origen === 'demo') return error('En la cuenta demo no se suben archivos. Con tu cuenta sí.', 403);
+    let r = null;
+    if (ruta === '/api/album/caras' && metodo === 'POST') r = await dondeCaras(env, yo.P, req);
+    else if (ruta === '/api/album/orden' && metodo === 'POST') r = await ordenarAlbum(env, yo.P, (await leerJson(req, 4000)).ids);
+    else if ((x = m(/^\/api\/album\/([a-z0-9]{6,40})\/leer$/)) && metodo === 'POST') r = await leerAlbum(env, yo.P, x[1]);
+    else if ((x = m(/^\/api\/album\/([a-z0-9]{6,40})\/(cuadro|vista|hoja)$/)) && metodo === 'PUT') r = await ponerPieza(env, yo.P, x[1], x[2], req);
+    else if ((x = m(/^\/api\/album\/([a-z0-9]{6,40})$/)) && metodo === 'POST') r = await cambiarAlbum(env, yo.P, x[1], await leerJson(req, 12000));
+    else if ((x = m(/^\/api\/album\/([a-z0-9]{6,40})$/)) && metodo === 'DELETE') r = await quitarAlbum(env, yo.P, x[1]);
+    if (r) return r.error ? error(r.error, r.status) : json(r);
+  }
+  /* ── Medios: la voz (solo con cuestionario completo; se oye solo con puerta abierta) ── */
+  if ((x = m(/^\/api\/medio\/(audio)$/)) && (metodo === 'PUT' || metodo === 'DELETE')) {
     if (!yo) return sinSesion();
     if (yo.sesion.demo && yo.P.origen === 'demo') return error('En la cuenta demo no se suben archivos. Crea tu cuenta con tu correo.', 403);
     const r = metodo === 'PUT' ? await guardarMedio(env, yo.P, x[1], req) : await borrarMedio(env, yo.P, x[1]);
     return r.error ? error(r.error, r.status) : json(r);
   }
-  if ((x = m(/^\/api\/medio\/([a-z0-9]+)\/(foto|audio|video)$/)) && metodo === 'GET') {
+  if ((x = m(/^\/api\/medio\/([a-z0-9]+)\/(audio)$/)) && metodo === 'GET') {
     if (!yo) return new Response('Sin sesión', { status: 401 });
     return await servirMedio(env, req, yo.P.id, x[1], x[2]);
   }

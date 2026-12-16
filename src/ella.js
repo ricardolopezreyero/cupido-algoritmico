@@ -72,7 +72,7 @@ export async function esAdmin(env, yo) {
 }
 
 /* ── controles por charla: lo que cada quien permite frente a la otra persona ── */
-// recibir_medios: ¿puede mandarme fotos, video, voz y archivos? · mis_medios: ¿puede ver mi foto, mi voz y mi video?
+// recibir_medios: ¿puede mandarme fotos, video, voz y archivos? · mis_medios: ¿puede ver mis fotos, mis videos y mi voz?
 // Frente a un hombre, los de ella nacen apagados: ella los enciende cuando quiere.
 // llamadas: ¿puede llamarme por voz? La llamada solo existe cuando ella lo autoriza; ella sí puede llamarle cuando quiera.
 const CONTROLES = ['recibir_medios', 'mis_medios', 'llamadas'];
@@ -95,11 +95,11 @@ export async function ponerControl(env, P, otraId, k, v) {
     ? (v ? `📞 ${nom(P)} ya recibe llamadas de voz en esta charla.` : `${nom(P)} dejó de recibir llamadas de voz en esta charla.`)
     : k === 'recibir_medios'
     ? (v ? `${nom(P)} ya recibe fotos, videos, notas de voz y archivos en esta charla.` : `${nom(P)} dejó de recibir fotos, videos, notas de voz y archivos en esta charla.`)
-    : (v ? `${nom(P)} decidió enseñar su foto, su voz y su video.` : `${nom(P)} guardó su foto, su voz y su video.`);
+    : (v ? `${nom(P)} decidió enseñar sus fotos, sus videos y su voz.` : `${nom(P)} guardó sus fotos, sus videos y su voz.`);
   await env.DB.prepare(`INSERT INTO mensajes (a, b, de, tipo, texto) VALUES (?, ?, 'sistema', 'sistema', ?)`).bind(a, b, txt).run();
   await avisarVivo(env, a, b, { t: 'mensaje', de: 'sistema', tipo: 'sistema', control: k });
   // encender algo es una buena noticia y se le cuenta por correo; apagarlo no (se ve en la charla y ya)
-  if (v) await anotarNovedad(env, { a, b }, P.id, otraId, k === 'llamadas' ? { cat: 'llamadas', ico: '📞', v: 'ya recibe llamadas de voz tuyas', d: 'Dentro de Cupido, sin números. Contesta solo si quiere.' } : k === 'recibir_medios' ? { cat: 'perfil', ico: '📎', v: 'ya recibe fotos, videos y audios tuyos' } : { cat: 'perfil', ico: '🖼️', v: 'decidió enseñarte su foto, su voz y su video' });
+  if (v) await anotarNovedad(env, { a, b }, P.id, otraId, k === 'llamadas' ? { cat: 'llamadas', ico: '📞', v: 'ya recibe llamadas de voz tuyas', d: 'Dentro de Cupido, sin números. Contesta solo si quiere.' } : k === 'recibir_medios' ? { cat: 'perfil', ico: '📎', v: 'ya recibe fotos, videos y audios tuyos' } : { cat: 'perfil', ico: '🖼️', v: 'decidió enseñarte sus fotos, sus videos y su voz' });
   return { ok: true, controles: await controlesDe(env, P, O) };
 }
 
