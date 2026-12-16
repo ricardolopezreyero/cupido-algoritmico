@@ -268,7 +268,7 @@
           <button class="boton boton-claro rz-copiar" type="button" id="rz-copiar" aria-pressed="false">Copiar la lista</button>
         </div>
         <div id="rz-lista"></div>
-        <p class="rz-firma">Esto soy, y me gusta. No busco que me cambien: busco que te guste.<small>Ricardo · Torreón, Coahuila, México</small></p>
+        <p class="rz-firma">Esto soy, y me gusta.<small>Ricardo · Torreón, Coahuila, México</small></p>
       </div>
       <p class="nota-entrar" id="rz-copiar-msg" aria-live="polite" style="text-align:center"></p>
     </section>
@@ -347,7 +347,7 @@ $('#comp-mas').onclick = async () => {
 
 // ——— Ricardo en pocas palabras: la lista que se copia tal cual ———
 // en una frase, y luego en viñetas cortas: así se copia y se pega en cualquier lado (los títulos salen en negritas de WhatsApp)
-const FRASE = 'Ingeniero, fundador y geek. Hogareño, ordenado y fiel. Ya encontré mi lugar; ahora busco con quién compartirlo.';
+const FRASE = 'Ingeniero, fundador y geek. Hogareño, ordenado y fiel. Ya encontré mi lugar.';
 const POCAS = [
   ['Quién soy', [
     '🙋‍♂️ Ricardo, 41 años, 1.86 m. De Torreón, Coahuila.',
@@ -382,16 +382,10 @@ const POCAS = [
     '⚖️ El equilibrio entre la empresa y la familia. Lo busco todos los días.',
     '🏋️ Hoy no hago ejercicio. En cuanto termine los cimientos de la empresa, le doy de lleno.',
   ]],
-  ['A quién busco', [
-    '🌸 Una mujer muy femenina, hogareña y de familia.',
-    { ico: '🔥', intimo: INTIMO },
-    '💬 Alguien con quien hablar a fondo de todo.',
-    '💛 Que le guste lo que soy, sin querer cambiarme.',
-  ]],
 ];
-const FIRMA = 'Esto soy, y me gusta. No busco que me cambien: busco que te guste.';
-$('#rz-lista').innerHTML = `<p class="rz-frase">${esc(FRASE)}</p>` + POCAS.map(([t, xs]) => `<div class="rz-grupo"><h3>${t}</h3><ul>${xs.map(x => `<li>${typeof x === 'string' ? esc(x) : `${x.ico} ${secreto(esc(x.intimo))}`}</li>`).join('')}</ul></div>`).join('');
-const textoPocas = () => ['*Ricardo en pocas palabras*', '', FRASE, ...POCAS.flatMap(([t, xs]) => ['', `*${t}*`, ...xs.map(x => typeof x === 'string' ? x : `${x.ico} ${x.intimo}`)]), '', FIRMA].join('\n');
+const FIRMA = 'Esto soy, y me gusta.';
+$('#rz-lista').innerHTML = `<p class="rz-frase">${esc(FRASE)}</p>` + POCAS.map(([t, xs]) => `<div class="rz-grupo"><h3>${t}</h3><ul>${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+const textoPocas = () => ['*Ricardo en pocas palabras*', '', FRASE, ...POCAS.flatMap(([t, xs]) => ['', `*${t}*`, ...xs]), '', FIRMA].join('\n');
 $('#rz-copiar').onclick = async () => {
   const b = $('#rz-copiar'), msg = $('#rz-copiar-msg');
   try { await navigator.clipboard.writeText(textoPocas()); b.textContent = '✓ Copiada'; b.setAttribute('aria-pressed', 'true'); msg.textContent = 'La lista completa quedó en tu portapapeles.'; setTimeout(() => { b.textContent = 'Copiar la lista'; b.setAttribute('aria-pressed', 'false'); }, 2400); }
