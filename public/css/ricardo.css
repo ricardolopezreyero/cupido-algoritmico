@@ -1,0 +1,43 @@
+/* Cupido Algorítmico · La página de Ricardo · RLR · Ricardo López Reyero
+   Usa pagina.css y fernanda.css (la capa extra) y solo cambia lo suyo: las fotos van en 16:9,
+   como todas las fotos nuevas de Cupido, y suma tres bloques: «te lo digo de frente»,
+   «lo que pongo en la mesa» y «en pocas palabras» (la lista para copiar). Prefijo rz-. */
+.rz .pg-carta img, .rz .pg-carrera figure img, .rz .pg-mosaico img, .rz .fz-foto img { aspect-ratio: 16 / 9; }
+.rz .pg-foto-portada img { object-position: 50% 40%; }
+.rz .fz-tira { grid-auto-columns: min(440px, 84vw); }
+.rz .pg-mosaico { grid-template-columns: 1fr; }
+.rz .pg-mosaico img:nth-child(2) { margin-top: 0; width: 86%; justify-self: end; }
+.rz .pg-banda img { object-position: 40% 35%; }
+
+/* te lo digo de frente: lo que todavía trabajo */
+.rz-frente { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 30px 0 0; padding: 0; list-style: none; text-align: left; }
+.rz-frente li { background: var(--blanco); border: 1px solid var(--linea); border-radius: 22px; padding: 22px 22px 24px; }
+.rz-frente .ico { font-size: 28px; line-height: 1; display: block; margin-bottom: 12px; }
+.rz-frente b { display: block; font: 600 21px/1.25 var(--serif); margin-bottom: 8px; color: var(--tinta); }
+.rz-frente span { color: var(--tinta-2); font-size: 16px; line-height: 1.6; }
+
+/* lo que pongo en la mesa */
+.rz-mesa { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px; margin: 30px 0 0; padding: 0; list-style: none; }
+.rz-mesa li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 16px 0; border-top: 1px solid var(--noche-3); }
+.rz-mesa .ico { font-size: 22px; line-height: 1.2; }
+.rz-mesa b { display: block; color: #fff; font-size: 17px; margin-bottom: 3px; }
+.rz-mesa span { color: rgba(255, 255, 255, .78); font-size: 15.5px; line-height: 1.55; }
+
+/* en pocas palabras: la lista que se copia tal cual */
+.rz-pocas { background: var(--blanco); border: 1px solid var(--linea); border-radius: 28px; padding: clamp(22px, 4vw, 44px); box-shadow: var(--sombra); }
+.rz-pocas-cab { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; }
+.rz-pocas h2 { margin-top: 4px; }
+.rz-grupo { margin-top: 26px; }
+.rz-grupo h3 { font: 700 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--rosa); margin: 0 0 10px; }
+.rz-grupo ul { margin: 0; padding: 0 0 0 20px; display: grid; gap: 7px; }
+.rz-grupo li { font-size: 16.5px; line-height: 1.55; color: var(--tinta); }
+.rz-grupo li::marker { color: var(--rosa); }
+.rz-firma { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--linea); font: italic 600 19px/1.4 var(--serif); color: var(--tinta-2); }
+.rz-firma small { display: block; font: 500 13.5px/1.4 var(--sans); font-style: normal; color: var(--gris); margin-top: 4px; }
+.rz-copiar[aria-pressed="true"] { background: var(--verde, #2f9e6b); border-color: transparent; }
+
+@media (max-width: 900px) {
+  .rz-frente, .rz-mesa { grid-template-columns: 1fr; }
+  .rz .pg-mosaico img:nth-child(2) { width: 100%; }
+}
+/* fin · RLR */
