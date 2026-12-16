@@ -727,10 +727,10 @@ export function razonesPersona(par, visorId) {
   const conNota = (d, f) => ({ ...d, nota: d.notas.find(f) });
   const brillan = dims.filter((d) => d.par >= 0.9).map((d) => conNota(d, (x) => x.ok === 1)).filter((d) => d.nota).sort((x, y) => y.w - x.w || y.par - x.par);
   const resto = dims.filter((d) => d.par < 0.9).map((d) => conNota(d, (x) => x.ok === 1)).filter((d) => d.nota).sort((x, y) => y.par - x.par);
-  const fuertes = [...brillan, ...resto].slice(0, 3).map((d) => ({ dim: d.nombre, pct: Math.round(d.par * 100), txt: d.nota.persona }));
+  const fuertes = [...brillan, ...resto].slice(0, 3).map((d) => ({ id: d.id, dim: d.nombre, pct: Math.round(d.par * 100), txt: d.nota.persona }));
   // A cuidar: la dimensión más baja por debajo de 90 % que tenga algo concreto que decir
   const debil = dims.filter((d) => d.par < 0.9).sort((x, y) => x.par - y.par).map((d) => conNota(d, (x) => x.ok <= 0)).find((d) => d.nota);
-  return { fuertes, cuidar: debil ? { dim: debil.nombre, pct: Math.round(debil.par * 100), txt: debil.nota.persona } : null };
+  return { fuertes, cuidar: debil ? { id: debil.id, dim: debil.nombre, pct: Math.round(debil.par * 100), txt: debil.nota.persona } : null };
 }
 
 /* ── Cruce de todo el pool (con candidatos de ida y vuelta) ─────────────── */

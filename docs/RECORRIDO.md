@@ -57,6 +57,7 @@ No son un recurso de venta: es como calcula el motor (`public/js/motor.js`).
 Antes de la 34 hay **dos pantallas**: «Esto lo revisa el algoritmo» (busca la máxima compatibilidad, nadie juzga, entre más claro mejor busca) y «Y tú tienes el control» (no se le enseña a nadie, solo lo abre la persona, qué es lo más que se asoma, y las gracias). Quien retoma en la 34 también entra por ellas.
 
 - **Dos símbolos en cada pregunta íntima**: 🏹 «Lo revisa el algoritmo» y 🔐 «Tú tienes el control». Se tocan y explican en una o dos frases.
+- **Cerrado por defecto**: al guardar se pone borroso y así aparece siempre que se entra. Las reglas están en [`PANTALLA.md`](PANTALLA.md).
 - **El espacio libre** (`intimo_libre`, `/cuestionario?p=espacio`), después de la 40: sin opciones, con frases para empezar, dictado y pincel. Es opcional y no cuenta como pregunta: siguen siendo 43. **No se agregan ahí opciones de prácticas** (decisión de Ricardo, 15 dic 2026: ensuciaría).
 - **El motor sí lo lee**: `cruceLibre` en `motor.js` reconoce 13 temas en los textos íntimos (P25, P36, P38 y el espacio libre), entiende una negación cercana y los cruza con lo que la otra persona escribió o contestó. Un tema que el otro no menciona no resta. No es una IA: lo que cae fuera de esos temas no mueve el cruce.
 - **Lo que se promete tiene que ser cierto**: no viaja por correo (`razonesCon`), en el panel sale reservado y se comparte solo con el elemento «Intimidad». A él no se le dice que lo puede guardar de nuevo, porque hoy solo ella puede.

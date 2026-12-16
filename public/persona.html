@@ -88,7 +88,8 @@
 import { $, $$, esc, api, avisar, avatar, anillo, animarAnillos, hace, pronto } from '/js/ui.js';
 import { PREGUNTAS, BLOQUES, etiqueta, PARTE } from '/js/preguntas.js';
 import { AREAS_VIDA, leerVida } from '/js/vida.js';
-import { ELEMENTOS, ELEMENTO, SUAVES } from '/js/elementos.js';
+import { ELEMENTOS, ELEMENTO, SUAVES, esIntima } from '/js/elementos.js';
+import { boveda, secreto, relleno, cerrarZonas } from '/js/intimo.js';
 import { dictable, puedeDictar } from '/js/dictar.js';
 import { tocar, precargar, interruptor, callar, ajustes as ajustesSonido } from '/js/sonido.js';
 import { interruptorPrivado, oculto } from '/js/privado.js';
@@ -355,7 +356,7 @@ function ir(s) {
   s = base;
   seccion = SECCIONES[s] ? s : 'inicio';
   if (s !== 'charlas') detenerCharla();
-  cerrarMenu();
+  cerrarMenu(); cerrarZonas();
   { const m = DE_MENU(seccion); if (m?.abre && USO.abiertas[seccion] == null) USO.abiertas[seccion] = 0; // lo que alguien busca por su cuenta ya es suyo: sube al menú
     USO.previas = { ...USO.vistas }; // lo que explica una sección se ofrece después de haberla visto, no mientras se lee
     if (!USO.vistas[seccion]) { USO.vistas[seccion] = 1; guardarUso(); } }
@@ -401,7 +402,7 @@ const SECCIONES = {
     const mejorYAvance = `<div class="rejilla-2" style="margin-top:16px">
         <section class="tarjeta"><h2>Tu mejor coincidencia</h2>
           ${mejor ? `<div class="nivel">${anillo(mejor.pct)}<div><h3>${mejor.puerta.estado === 'abierta' ? esc(mejor.revelado.nombre) : `Alguien al ${mejor.pct} %`}</h3>
-            <p>${esc(mejor.fuertes[0]?.txt || '')}</p><p style="margin-top:8px"><a class="enlace" href="#coincidencias">Ver el detalle →</a></p></div></div>`
+            <p>${esc((mejor.fuertes.find((f) => f.id !== 'intimidad') || { txt: 'Entra a ver en qué coinciden.' }).txt)}</p><p style="margin-top:8px"><a class="enlace" href="#coincidencias">Ver el detalle →</a></p></div></div>`
             : `<div class="nivel"><div class="anillo" style="display:flex;align-items:center;justify-content:center;font-size:36px">🌙</div><div><h3>Todavía en silencio</h3><p>${V.masCerca ? `Lo más cerca que alguien ha estado de ti: <b>${V.masCerca} %</b>.` : 'Aún no hay a quién comparar.'} Te avisamos en cuanto alguien cruce el ${V.umbral} %.</p></div></div>`}
         </section>
         <section class="tarjeta" style="margin-top:0"><h2>Tu avance</h2>
@@ -477,7 +478,7 @@ const SECCIONES = {
     return cabeza('Lo que más pesa en tu cálculo', 'No te preguntamos qué te importa: lo deducimos de lo que haces y de lo que declaraste negociable. Lo morado subió por tus propias respuestas.') + `
       <section class="tarjeta"><div class="barras">${V.pesos.map((w) => `
         <div class="barra-fila"><span>${esc(w.dim)}</span><div class="pista"><div class="relleno ${w.por ? 'sube' : ''}" data-w="${Math.min(100, w.pct * 4)}"></div></div><b>${w.pct} %</b>
-        ${w.por ? `<span class="por">↑ ${esc(w.por)}</span>` : ''}</div>`).join('')}</div>
+        ${w.por ? `<span class="por">↑ ${w.id === 'intimidad' ? secreto(esc(w.por)) : esc(w.por)}</span>` : ''}</div>`).join('')}</div>
         <p class="seccion-sub" style="margin:16px 0 0">Conflicto y reparación y valores nunca bajan de su peso base: son lo que más predice que una pareja dure, aunque no lo parezca.</p></section>`;
   },
 
@@ -494,13 +495,21 @@ const SECCIONES = {
         <summary><span class="n">${n}</span>${esc(nombre)}<div class="mini"><div class="pista"><div class="relleno" style="width:${pct}%;background:${pct === 100 ? 'var(--ok)' : 'var(--rosa)'}"></div></div><b>${pct}%</b></div></summary>
         ${preguntas.map((p) => {
           const vals = p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid, rl]) => ({ id: rid, l: rl })) : [pt]).filter((pt) => lleno(r[pt.id]));
-          return `<div class="preg"><b>${p.n}. ${esc(p.t)}</b>${vals.length ? vals.map((pt) => {
+          const pintada = (cuerpo) => `<div class="preg"><b>${p.n}. ${esc(p.t)}</b>${cuerpo}
+          ${DEMO() ? '' : `<a class="enlace" style="font-size:13px" href="/cuestionario?p=${p.n}">Editar</a>${p.n === 40 ? ` · <a class="enlace" style="font-size:13px" href="/cuestionario?p=espacio">${lleno(r.intimo_libre) ? 'Editar mi espacio libre' : 'Decirlo con mis palabras'}</a>` : ''}`}</div>`;
+          const respuestas = vals.length ? vals.map((pt) => {
             const v = r[pt.id], k = PARTE[pt.id]?.k;
             const txt = k === 'range' ? `${v[0]} a ${v[1]} años` : k === 'text' ? esc(v) : esc(etiqueta(pt.id, v));
             return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>`;
-          }).join('') : '<div class="vacio">Sin responder</div>'}
-          ${DEMO() ? '' : `<a class="enlace" style="font-size:13px" href="/cuestionario?p=${p.n}">Editar</a>${p.n === 40 ? ` · <a class="enlace" style="font-size:13px" href="/cuestionario?p=espacio">${lleno(r.intimo_libre) ? 'Editar mi espacio libre' : 'Decirlo con mis palabras'}</a>` : ''}`}</div>`;
-        }).join('')}
+          }).join('') : '<div class="vacio">Sin responder</div>';
+          return esIntima(p.n) ? { abierta: pintada(respuestas), cerrada: pintada(relleno(2)) } : pintada(respuestas);
+        }).reduce((s, x, i, todas) => {
+          // lo íntimo va cerrado: un solo interruptor para las que vienen seguidas (en el bloque 9, las siete)
+          if (typeof x === 'string') return s + x;
+          if (typeof todas[i - 1] === 'object') return s;
+          const fin = todas.findIndex((y, j) => j > i && typeof y === 'string'), grupo = todas.slice(i, fin < 0 ? undefined : fin);
+          return s + boveda(grupo.map((g) => g.abierta).join(''), grupo.map((g) => g.cerrada).join(''));
+        }, '')}
       </details>`;
     }).join('');
     return cabeza('Mis respuestas', `Las 43 preguntas en sus 10 categorías, en el orden del cuestionario. Avance total: ${V.persona.avance.pct} %.`,
@@ -1296,7 +1305,7 @@ async function verPerfilCompartido() {
     const permitidas = new Set(p.elementos.flatMap((e) => ELEMENTO[e]?.q || []));
     cont2.innerHTML = `<h3 style="margin:18px 0 6px">Las respuestas de ${esc(p.otra.nombre)}</h3>` + p.elementos.map((eid) => {
       const e = ELEMENTO[eid];
-      return `<details class="tarjeta bloque-resp" style="padding:0 14px;margin:8px 0" open><summary><span class="n">${e.i}</span>${esc(e.n)}</summary>${renderRespuestas(p.respuestas, (q) => permitidas.has(q.n) && e.q.includes(q.n), false)}</details>`;
+      return `<details class="tarjeta bloque-resp" style="padding:0 14px;margin:8px 0" open><summary><span class="n">${e.i}</span>${esc(e.n)}</summary>${((h) => (eid === 'intimidad' ? boveda(h, relleno(4)) : h))(renderRespuestas(p.respuestas, (q) => permitidas.has(q.n) && e.q.includes(q.n), false))}</details>`;
     }).join('');
   } catch (e) { cont2.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; }
 }
@@ -1960,8 +1969,8 @@ function tarjetaCoincidencia(c) {
     <div class="coin-cabeza">${anillo(c.pct)}<div class="coin-titulo"><h3>${abierta ? esc(r.nombre) : `Alguien al ${c.pct} % contigo`}</h3>
       <div class="meta">${abierta ? `${esc(r.edad)} · ${esc(r.ciudad)}` : `Aviso ${c.puerta.avisada ? hace(c.puerta.avisada) : 'reciente'} · identidad protegida`}</div></div></div>
     <ul class="razones">
-      ${c.fuertes.map((f) => `<li><span class="i si">✓</span><span><small>${esc(f.dim)}</small>${esc(f.txt)}</span></li>`).join('')}
-      ${c.cuidar ? `<li><span class="i ojo">~</span><span><small>Lo que tendrían que cuidar · ${esc(c.cuidar.dim)}</small>${esc(c.cuidar.txt)}</span></li>` : ''}
+      ${c.fuertes.map((f) => `<li><span class="i si">✓</span><span><small>${esc(f.dim)}</small>${f.id === 'intimidad' ? secreto(esc(f.txt)) : esc(f.txt)}</span></li>`).join('')}
+      ${c.cuidar ? `<li><span class="i ojo">~</span><span><small>Lo que tendrían que cuidar · ${esc(c.cuidar.dim)}</small>${c.cuidar.id === 'intimidad' ? secreto(esc(c.cuidar.txt)) : esc(c.cuidar.txt)}</span></li>` : ''}
     </ul>
     ${c.senales ? `<div class="senales"><b>👑 Lo que solo tú ves de él</b><span>${c.senales.dias < 1 ? 'Llegó hoy' : `Lleva ${c.senales.dias} ${c.senales.dias === 1 ? 'día' : 'días'} aquí`}</span><span>${c.senales.charlas ? `Conversa con ${c.senales.charlas} ${c.senales.charlas === 1 ? 'persona' : 'personas'} más` : 'No conversa con nadie más'}</span><span class="${c.senales.bloqueos ? 'ojo' : 'bien'}">${c.senales.bloqueos ? `${c.senales.bloqueos} ${c.senales.bloqueos === 1 ? 'mujer lo ha bloqueado' : 'mujeres lo han bloqueado'}` : 'Ninguna mujer lo ha bloqueado'}</span></div>` : ''}
     <div class="puerta-zona">${puerta}${c.demoId ? `<a class="demo-herramienta" href="/persona?id=${esc(c.demoId)}">👁 Herramienta de demo: entrar al tablero de esa persona</a>` : ''}</div>

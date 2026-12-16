@@ -19,6 +19,8 @@ export const ELEMENTOS = [
   { id: 'intimidad',    i: '🔐', n: 'Intimidad',                    q: [25, 34, 35, 36, 37, 38, 39, 40], suave: false },
 ];
 export const ELEMENTO = Object.fromEntries(ELEMENTOS.map((e) => [e.id, e]));
+// Las preguntas de lo íntimo: aparecen cerradas en toda la página (ver intimo.js)
+export const esIntima = (n) => ELEMENTO.intimidad.q.includes(n);
 export const SUAVES = ELEMENTOS.filter((e) => e.suave).map((e) => e.id);
 export const SENSIBLES = ELEMENTOS.filter((e) => !e.suave).map((e) => e.id);
 // RLR

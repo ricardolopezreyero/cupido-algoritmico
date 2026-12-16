@@ -57,10 +57,11 @@
 // RLR · cuestionario
 import { $, $$, esc, api, avisar } from '/js/ui.js';
 import { PREGUNTAS, BLOQUES, PARTES, avance } from '/js/preguntas.js';
-import { ELEMENTO } from '/js/elementos.js';
+import { esIntima as intimaN } from '/js/elementos.js';
+import { barra, vigilar } from '/js/intimo.js';
 import { dictable } from '/js/dictar.js';
 import { tocar, precargar, interruptor } from '/js/sonido.js';
-precargar(['toque', 'paso', 'logro', 'coincidencia', 'error']);
+precargar(['toque', 'paso', 'logro', 'coincidencia', 'error', 'guardado']);
 interruptor($('#son-barra'), 'icono');
 import { interruptorPrivado } from '/js/privado.js';
 interruptorPrivado($('#priv-barra'), 'icono');
@@ -112,6 +113,7 @@ const INTERS = {
   b34b: { grande: '🔐', paso: 'Lo íntimo · 2 de 2', h: 'Y tú tienes el control',
     sub: 'Lo que escribas aquí se queda cerrado.',
     puntos: () => [
+      ['🙈', 'Se pone borroso solo', 'Al guardar se cierra, y así lo encuentras siempre. Si entras mientras compartes pantalla, tus respuestas no se ven hasta que muevas un interruptor.'],
       ['🔒', 'No se le enseña a nadie', 'No sale en tu perfil, no viaja por correo y en nuestro panel aparece como reservado.'],
       ['🔑', 'Solo lo abres tú', `Si un día se abre una puerta con alguien, «Intimidad» es una parte que compartes si quieres, con quien quieras. Nunca se comparte sola.${T(' Y la puedes guardar de nuevo.', '', '')}`],
       ['💬', 'Lo más que se asoma', 'Una línea general, como «en lo íntimo quieren un ritmo parecido». Nunca lo que contestaste.'],
@@ -125,7 +127,7 @@ const ESPACIO = { n: 40, b: 9, espacio: true, t: 'Ahora, con tus palabras: ¿qu�
 // Para soltar la pluma: cada uno empieza la frase, la persona la termina
 const ARRANQUES = ['Lo que más disfruto es…', 'Me siento en confianza cuando…', 'Me gustaría vivir con mi pareja…', 'Necesito que…', 'Lo que no quiero es…', 'Algo que casi nunca digo es…'];
 // Las preguntas de lo íntimo son las mismas que se comparten juntas en «Intimidad»
-const esIntima = (p) => ELEMENTO.intimidad.q.includes(p.n);
+const esIntima = (p) => intimaN(p.n);
 const SELLOS = {
   algoritmo: ['🏹', 'Lo revisa el algoritmo', () => 'Tu respuesta se usa para calcular con quién eres compatible. Nadie de Cupido la lee en el panel: ahí aparece como reservada.'],
   control: ['🔐', 'Tú tienes el control', () => `Se queda cerrada. Otra persona solo la ve si se abre una puerta y tú decides compartirle «Intimidad».${T(' La puedes guardar de nuevo cuando quieras.', ' Lo que lea, ya lo leyó: compártela cuando haya confianza.', '')}`],
@@ -256,7 +258,7 @@ function pantallaDemo(previo) {
 const conEntrada = (i) => (cola[i]?.q?.n === 34 && cola[i - 2]?.k === 'b34' ? i - 2 : i);
 
 function pintar() {
-  app.dispatchEvent(new Event('dictar:parar'));
+  app.dispatchEvent(new Event('dictar:parar')); B.p = null; clearTimeout(B.t);
   if (window.__cuestPintado) tocar('paso', { fuerza: 0.7 }); window.__cuestPintado = true;
   const c = cola[idx];
   progreso();
@@ -288,7 +290,7 @@ function pintar() {
     ${p.note ? `<p class="q-nota">${esc(p.note)}</p>` : ''}
     <div class="ayudas" style="margin-top:16px">${ayudas}</div>
     ${p.espacio ? `<div class="arranques" role="group" aria-label="Frases para empezar">${ARRANQUES.map((a) => `<button type="button" data-arranque="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
-    <div id="partes">${partesVisibles(p).map(parte).join('')}</div>
+    ${esIntima(p) ? `<div class="boveda" id="boveda"><div id="bov-barra"></div><div id="partes"></div><div id="bov-pie"></div></div>` : `<div id="partes">${partesVisibles(p).map(parte).join('')}</div>`}
     ${p.espacio ? '<p class="q-nota" style="font-style:normal">Puedes dejarlo vacío y volver cuando quieras. Viaja junto con «Intimidad»: solo lo lee otra persona si tú la compartes.</p>' : ''}
     <div class="guardado" id="guardado"></div>
     <div class="navega">
@@ -296,7 +298,7 @@ function pintar() {
       ${p.espacio ? '' : '<button class="enlace" id="despues">Lo pienso después</button>'}
       <button class="boton" data-ir="1">Siguiente →</button>
     </div>`;
-  enlazarPartes(p);
+  if (esIntima(p)) { B.p = p; pintarBoveda(!conAlgo(p)); } else { B.p = null; enlazarPartes(p); }
   enlazarNavegacion(); enlazarSellos();
   $$('[data-arranque]').forEach((b) => b.onclick = () => {
     const t = $('[data-txt="intimo_libre"]'), antes = t.value.trimEnd();
@@ -307,8 +309,9 @@ function pintar() {
   if (!p.espacio) $('#despues').onclick = () => { cola.splice(idx, 1); cola.splice(cola.length - 1, 0, c); avisar('La guardamos para el final'); pintar(); };
 }
 
-function parte(pt) {
-  const v = R[pt.id];
+// `cerrada`: lo íntimo borroso se pinta sin la respuesta (ver pintarBoveda)
+function parte(pt, cerrada = false) {
+  const v = cerrada === true ? undefined : R[pt.id];
   const etiquetaL = pt.l ? `<div class="parte-l">${esc(pt.l)}${pt.opcional ? '<span style="font-weight:400;color:var(--gris);font-size:13px">(opcional)</span>' : ''}</div>` : '';
   let dentro = '';
   if (pt.k === 'choice' || pt.k === 'city') {
@@ -324,7 +327,7 @@ function parte(pt) {
     const orden = Array.isArray(v) ? v : [];
     dentro = `<div class="escala-ext" style="margin:0 0 8px"><span>Toca en orden. Vuelve a tocar para quitar.</span></div><div class="opciones rank">${pt.o.map(([c, l]) => { const i = orden.indexOf(c); return `<button class="opcion ${i >= 0 ? 'sel' : ''}" data-rank="${pt.id}" data-v="${c}"><span class="num ${i >= 0 ? '' : 'vacio'}">${i >= 0 ? i + 1 : '·'}</span>${esc(l)}</button>`; }).join('')}</div>`;
   } else if (pt.k === 'text') {
-    dentro = `<textarea data-txt="${pt.id}" style="min-height:${pt.min ? Math.max(90, pt.min) : 150}px" placeholder="Escribe con calma. Aquí no hay prisa.">${esc(v || '')}</textarea><div class="q-nit" data-nit="${pt.id}"></div>`;
+    dentro = cerrada === true ? '<div class="falso-texto">Esto es tuyo y está cerrado. Aquí solo entra quien tú decides, cuando tú lo decidas.</div>' : `<textarea data-txt="${pt.id}" style="min-height:${pt.min ? Math.max(90, pt.min) : 150}px" placeholder="Escribe con calma. Aquí no hay prisa.">${esc(v || '')}</textarea><div class="q-nit" data-nit="${pt.id}"></div>`;
   } else if (pt.k === 'num') {
     dentro = `<input type="number" inputmode="numeric" min="${pt.min}" max="${pt.max}" data-num="${pt.id}" value="${v ?? ''}" style="max-width:140px">`;
   } else if (pt.k === 'fecha') {
@@ -338,7 +341,7 @@ function parte(pt) {
     const [a, b] = Array.isArray(v) ? v : ['', ''];
     dentro = `<div class="rango"><input type="number" inputmode="numeric" data-rango="${pt.id}" data-i="0" value="${a}" placeholder="desde"><span>a</span><input type="number" inputmode="numeric" data-rango="${pt.id}" data-i="1" value="${b}" placeholder="hasta"><span>años</span></div>`;
   } else if (pt.k === 'grid') {
-    dentro = `<div class="rejilla-sx">${pt.rows.map(([rid, rl]) => `<div class="fila"><span>${esc(rl)}</span><div class="opts">${pt.o.map(([c, l]) => `<button class="opcion ${R[rid] === c ? 'sel' : ''}" data-id="${rid}" data-v="${c}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>`;
+    dentro = `<div class="rejilla-sx">${pt.rows.map(([rid, rl]) => `<div class="fila"><span>${esc(rl)}</span><div class="opts">${pt.o.map(([c, l]) => `<button class="opcion ${cerrada !== true && R[rid] === c ? 'sel' : ''}" data-id="${rid}" data-v="${c}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>`;
   }
   return `<div class="parte">${etiquetaL}${dentro}</div>`;
 }
@@ -375,8 +378,73 @@ function enlazarPartes(p) {
     if (a && b) poner(id, [Number(a), Number(b)], false);
   });
 }
-function repintarPartes(p) { $('#partes').innerHTML = partesVisibles(p).map(parte).join(''); enlazarPartes(p); }
-function enlazarNavegacion() { $$('[data-ir]').forEach((b) => b.onclick = () => { idx = Math.max(0, Math.min(cola.length - 1, idx + Number(b.dataset.ir))); pintar(); }); }
+/* ── lo íntimo, cerrado por defecto ───────────────────────────────────────────
+   Con algo contestado, la pregunta siempre abre borrosa y hay que mover el interruptor.
+   Sin nada contestado no hay qué esconder: se abre para escribir. Nunca se recuerda abierta. */
+const B = { p: null, abierta: false, t: null, yendo: false };
+const llenaParte = (pt) => (pt.k === 'grid' ? pt.rows.every(([id]) => lleno(R[id])) : lleno(R[pt.id]));
+const conAlgo = (p) => partesVisibles(p).some((pt) => (pt.k === 'grid' ? pt.rows.some(([id]) => lleno(R[id])) : lleno(R[pt.id])));
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const rotulo = (h, s) => { const z = $('#bov-barra .boveda-txt'); if (z) z.innerHTML = `<b>${h}</b><small>${s}</small>`; };
+// Cerrada, la página no tiene la respuesta: se pintan las mismas opciones sin marcar y un relleno donde va el texto
+function pintarBoveda(abierta) {
+  const p = B.p, z = $('#partes'); if (!p || !z) return;
+  clearTimeout(B.t); B.abierta = abierta;
+  $('#boveda').classList.toggle('abierta', abierta); $('#boveda').classList.remove('sellada');
+  $('#bov-barra').innerHTML = conAlgo(p) || !abierta
+    ? (abierta ? barra(true, 'Abierto en tu pantalla', 'Al guardar se pone borroso solo.') : barra(false, 'Guardado y cerrado', 'Así aparece siempre que entras.'))
+    : `<div class="boveda-barra"><span class="boveda-ico" aria-hidden="true">🔐</span><div class="boveda-txt"><b>Este es tu lugar seguro</b><small>Contesta con calma. Al guardar se pone borroso solo.</small></div></div>`;
+  z.inert = !abierta; z.classList.toggle('velada', !abierta);
+  z.innerHTML = partesVisibles(p).map((pt) => parte(pt, !abierta)).join('');
+  $('#bov-pie').innerHTML = abierta && p.parts.some((pt) => pt.k === 'text') ? '<button type="button" class="boton boton-claro boton-chico" id="bov-guardar">🔐 Guardar y cerrar</button>' : '';
+  $$('.arranques').forEach((a) => { a.hidden = !abierta; });
+  if (abierta) enlazarPartes(p);
+  const sw = $('#bov-barra .boveda-sw'); if (sw) sw.onclick = () => (B.abierta ? sellar().then(() => $('#bov-barra .boveda-sw')?.focus()) : (pintarBoveda(true), $('#bov-barra .boveda-sw')?.focus()));
+  const g = $('#bov-guardar'); if (g) g.onclick = () => (conAlgo(p) ? sellar() : avisar('Todavía no hay nada que guardar.'));
+}
+// Primero se pone borroso, luego se guarda, y al final queda cerrado
+async function sellar() {
+  const p = B.p; if (!p || !B.abierta || B.sellando || !conAlgo(p)) return;
+  B.sellando = true; clearTimeout(B.t);
+  try {
+    app.dispatchEvent(new Event('dictar:parar'));
+    const z = $('#partes'); z.inert = true; z.classList.add('velada'); rotulo('Guardando…', 'Ya está borroso.');
+    const [ok] = await Promise.all([guardarYa(), espera(420)]);
+    if (B.p !== p || !$('#boveda')) return;
+    if (B.abierta) pintarBoveda(false);
+    if (ok) tocar('guardado', { fuerza: 0.6 }); else rotulo('Cerrado', 'Todavía se está guardando. No cierres esta página.');
+    $('#boveda').classList.add('sellada');
+    await espera(ok ? 520 : 900);
+  } finally { B.sellando = false; }
+}
+// Manda lo que falte sin esperar el reloj. true = ya quedó en la cuenta
+async function guardarYa(tope = 2500) {
+  clearTimeout(tEnvio); const fin = Date.now() + tope;
+  const listo = () => !enviando && !Object.keys(pendientesEnvio).length;
+  while (!listo() && Date.now() < fin) { if (enviando) await espera(80); else { const r = await Promise.race([enviar(), espera(fin - Date.now())]); if (!r && !listo()) break; } }
+  if (!listo() && !enviando) { clearTimeout(tEnvio); tEnvio = setTimeout(enviar, 1500); } // sigue intentando aunque ya no se espere
+  return listo();
+}
+const dictando = () => !!$('#boveda .dictando') || !!$('#boveda .dictar-btn:disabled');
+vigilar((deInmediato) => {
+  if (!B.p || !B.abierta || !$('#boveda') || !conAlgo(B.p)) return;
+  if (!deInmediato) { sellar(); return; }
+  app.dispatchEvent(new Event('dictar:parar')); clearTimeout(tEnvio); enviar(); pintarBoveda(false);
+}, dictando);
+// Al terminar de escribir (sale del cuadro y ya no falta nada en esta pregunta), se cierra sola
+app.addEventListener('focusout', (e) => {
+  if (!B.p || !B.abierta || !e.target.matches?.('#boveda textarea')) return;
+  clearTimeout(B.t);
+  B.t = setTimeout(() => { if (B.p && B.abierta && !dictando() && !$('#boveda .pulido') && lleno(R[e.target.dataset.txt]) && partesVisibles(B.p).every((pt) => pt.opcional || llenaParte(pt))) sellar(); }, 2000);
+});
+for (const ev of ['pointerdown', 'focusin', 'input']) app.addEventListener(ev, (e) => { if (e.target.closest?.('#boveda, .arranques')) clearTimeout(B.t); });
+
+function repintarPartes(p) { if (esIntima(p)) { pintarBoveda(true); return; } $('#partes').innerHTML = partesVisibles(p).map(parte).join(''); enlazarPartes(p); }
+function enlazarNavegacion() { $$('[data-ir]').forEach((b) => b.onclick = async () => {
+  if (B.yendo) return;
+  if (B.p && B.abierta && $('#boveda')) { B.yendo = true; try { await sellar(); } finally { B.yendo = false; } }
+  idx = Math.max(0, Math.min(cola.length - 1, idx + Number(b.dataset.ir))); pintar();
+}); }
 
 async function fin() {
   $('#progreso').hidden = true;

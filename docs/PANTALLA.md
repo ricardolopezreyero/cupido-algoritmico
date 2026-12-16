@@ -30,6 +30,19 @@ Lo que no es texto pintado se cuida aparte: el título de la pestaña (queda «�
 
 Las fotos no necesitan vigía: con el interruptor puesto, toda imagen y todo video de la página se ven borrosos.
 
+## Lo íntimo: cerrado por defecto
+
+> Código: [`public/js/intimo.js`](../public/js/intimo.js) (reglas y zonas del tablero) y `pintarBoveda` / `sellar` en [`public/cuestionario.html`](../public/cuestionario.html).
+
+Esto no se prende ni se apaga: lo íntimo **siempre aparece borroso** y hay que mover un interruptor para verlo (Ricardo, 15 dic 2026). Nunca se recuerda abierto.
+
+- **En el cuestionario** (P25, P34–P40 y el espacio libre): sin contestar, se abre para escribir. Al tocar «Guardar y cerrar», «Siguiente» o al salir del cuadro cuando ya no falta nada, primero se pone borroso y luego se guarda. Al volver, está cerrado.
+- **En el tablero**: «Mis respuestas», el porqué del peso de intimidad, las razones íntimas de cada coincidencia y lo que otra persona te comparte.
+- **Se cierra solo** al cambiar de pestaña, de ventana o de sección, y tras un minuto sin moverse. Mientras se dicta no se interrumpe, salvo que la página deje de verse.
+- **Cerrado no es solo un borrón.** Lo que se ve es relleno y las opciones van sin marcar: la respuesta no está en lo pintado hasta abrir. En una lista, la opción marcada se adivina aunque esté borrosa.
+- Si una pantalla nueva enseña algo íntimo, va dentro de `boveda()` (bloque) o `secreto()` (una línea). `esIntima(n)` en `elementos.js` dice cuáles preguntas son.
+- **Lo que sí se ve**: el texto de las preguntas, y lo que se escribe mientras está abierto.
+
 ## Lo que no cubre
 
 - **Un nombre que la pantalla no conoce.** Si alguien escribe en un mensaje el nombre de una tercera persona, ese no se borra.
