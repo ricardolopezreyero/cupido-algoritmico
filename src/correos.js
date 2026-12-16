@@ -28,7 +28,7 @@ import { anotar, persona, vistaPersona, codigoDe } from './datos.js';
 import { presenciaVivo } from './viva.js';
 import { mediosDe } from './medios.js';
 import { senalesPara } from './ella.js';
-import { razonesPersona } from '../public/js/motor.js';
+import { razonesPersona, DIM } from '../public/js/motor.js';
 import { avance } from '../public/js/preguntas.js';
 import { plantilla, revisar, esc, TONOS, TOPE_CORREO, LIMITE_GMAIL, p, sec, lista, cita, cifras, burbujas, pasos, ficha, chips, aviso } from './correo-diseno.js';
 export { plantilla };
@@ -129,7 +129,7 @@ export async function mandar(env, { persona: pid = null, para, tipo, clave = nul
 async function razonesCon(env, P, otraId) {
   const fx = await env.DB.prepare(`SELECT detalle FROM pares WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)`).bind(P.id, otraId, otraId, P.id).first();
   if (!fx) return [];
-  return razonesPersona(JSON.parse(fx.detalle), P.id).fuertes.filter((f) => !/sexual|íntim/i.test(f.dim)).slice(0, 3).map((f) => ({ dim: f.dim, pct: f.pct, txt: f.txt }));
+  return razonesPersona(JSON.parse(fx.detalle), P.id).fuertes.filter((f) => f.dim !== DIM.intimidad.nombre).slice(0, 3).map((f) => ({ dim: f.dim, pct: f.pct, txt: f.txt }));
 }
 // Lo que ella puede ver de él antes de decidir (lo mismo que le enseña su tablero)
 async function senalesDe(env, P, otraId) {

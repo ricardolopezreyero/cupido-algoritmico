@@ -6,7 +6,8 @@
    ───────────────────────────────────────────────────────────────────────────── */
 // RLR
 import { cruzar, esCandidato, razonesPersona, pesos, calidad, lecturaHeuristica, DIMENSIONES, UMBRAL, MOTOR_VERSION } from '../public/js/motor.js';
-import { PARTE, avance, etiqueta } from '../public/js/preguntas.js';
+import { PARTE, PARTES, avance, etiqueta } from '../public/js/preguntas.js';
+import { ELEMENTO } from '../public/js/elementos.js';
 import PERSONAS_DEMO from '../seed/personas.json';
 import ARTICULOS_BASE from '../seed/articulos.json';
 import { ESQUEMA_MEDIOS, mediosDe } from './medios.js';
@@ -406,6 +407,13 @@ export async function codigoDe(env, P) {
 // El panel se puede ver sin sesión, pero entonces solo enseña el mundo de la demo: las personas ficticias, sus cruces y sus puertas.
 // Las cuentas de verdad (nombres, respuestas, coincidencias) piden una cuenta administradora. `admin` lo decide quien llama.
 const soloDemo = (admin) => (p) => admin || p.pool === 'demo';
+// Lo íntimo de una persona de verdad no se enseña en el panel, tampoco a una cuenta administradora: solo lo lee el motor.
+// Es lo que se le promete antes de contestar. Las personas ficticias de la demo sí se ven completas, para enseñar cómo funciona.
+const INTIMAS = new Set(PARTES.filter((p) => ELEMENTO.intimidad.q.includes(p.n)).map((p) => p.id));
+const sinLoIntimo = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !INTIMAS.has(k)));
+const pesosReservados = (P) => { const x = pesos(P); if (P.pool !== 'demo' && x.por.intimidad) x.por = { ...x.por, intimidad: 'por lo que contestó (reservado)' }; return x; };
+const vetoTxt = (v, demo) => (demo || v.id !== 'sexual' ? v.txt : v.persona);
+const notasReservadas = (dims) => ({ ...dims, intimidad: { ...dims.intimidad, notas: dims.intimidad.notas.filter((n) => n.persona).map((n) => ({ ...n, txt: n.persona })) } });
 export async function vistaAdmin(env, admin = false) {
   const completas = await personas(env), todas = completas.filter(soloDemo(admin));
   const porId = new Map(todas.map((x) => [x.id, x]));
@@ -433,7 +441,7 @@ export async function vistaAdmin(env, admin = false) {
   });
   const dolorosos = pares.filter((p) => p.veto).sort((x, y) => y.sin_veto - x.sin_veto).slice(0, 8).map((p) => {
     const det = JSON.parse(p.detalle);
-    return { a: p.a, b: p.b, nombreA: nom(p.a), nombreB: nom(p.b), sinVeto: p.sin_veto, vetos: det.vetos.map((v) => v.txt) };
+    return { a: p.a, b: p.b, nombreA: nom(p.a), nombreB: nom(p.b), sinVeto: p.sin_veto, vetos: det.vetos.map((v) => vetoTxt(v, porId.get(p.a)?.pool === 'demo' && porId.get(p.b)?.pool === 'demo')) };
   });
   const filasPersonas = todas.map((P) => {
     const mis = pares.filter((x) => x.a === P.id || x.b === P.id);
@@ -478,8 +486,9 @@ export async function detallePar(env, x, y, admin = false) {
   if (!fx) return null;
   const [A, B] = [await persona(env, a), await persona(env, b)];
   if (!A || !B || ![A, B].every(soloDemo(admin))) return null;   // un par con alguien de verdad no se enseña sin cuenta administradora
-  const det = JSON.parse(fx.detalle);
-  return { ...det, nombreA: A.nombre, nombreB: B.nombre, colorA: A.color, colorB: B.color, pesosA: pesos(A), pesosB: pesos(B), razonesA: razonesPersona(det, a), razonesB: razonesPersona(det, b), dimensiones: DIMENSIONES };
+  const det = JSON.parse(fx.detalle), demo = A.pool === 'demo' && B.pool === 'demo';
+  if (!demo) { det.ab = notasReservadas(det.ab); det.ba = notasReservadas(det.ba); det.vetos = det.vetos.map((v) => ({ ...v, txt: vetoTxt(v, false) })); }
+  return { ...det, nombreA: A.nombre, nombreB: B.nombre, colorA: A.color, colorB: B.color, pesosA: pesosReservados(A), pesosB: pesosReservados(B), razonesA: razonesPersona(det, a), razonesB: razonesPersona(det, b), dimensiones: DIMENSIONES };
 }
 
 export async function detallePersona(env, id, admin = false) {
@@ -490,10 +499,11 @@ export async function detallePersona(env, id, admin = false) {
   return {
     id: P.id, nombre: P.nombre, edad: P.edad, genero: P.genero, color: P.color, bio: P.bio, origen: P.origen, estado: P.estado,
     vida: (() => { try { return JSON.parse(P.vida || 'null'); } catch { return null; } })(),
-    respuestas: P.r, lectura: P.l, avance: avance(P.r), pesos: pesos(P), q: calidad(P),
+    respuestas: P.pool === 'demo' ? P.r : sinLoIntimo(P.r), reservadas: P.pool === 'demo' ? [] : ELEMENTO.intimidad.q,
+    lectura: P.l, avance: avance(P.r), pesos: pesosReservados(P), q: calidad(P),
     pares: pares.map((fx) => {
       const otra = fx.a === id ? fx.b : fx.a, det = JSON.parse(fx.detalle);
-      return { otra, nombre: nombres.get(otra)?.nombre, color: nombres.get(otra)?.color, pct: fx.pct, sinVeto: fx.sin_veto, veto: !!fx.veto, vetos: det.vetos.map((v) => v.txt), techos: det.techos.map((t) => t.txt) };
+      return { otra, nombre: nombres.get(otra)?.nombre, color: nombres.get(otra)?.color, pct: fx.pct, sinVeto: fx.sin_veto, veto: !!fx.veto, vetos: det.vetos.map((v) => vetoTxt(v, P.pool === 'demo' && nombres.get(otra)?.pool === 'demo')), techos: det.techos.map((t) => t.txt) };
     }),
   };
 }

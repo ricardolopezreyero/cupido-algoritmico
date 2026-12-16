@@ -487,7 +487,7 @@ const SECCIONES = {
     const lleno = (v) => v != null && v !== '' && !(Array.isArray(v) && !v.length);
     const bloques = Object.entries(BLOQUES).map(([n, nombre]) => {
       const preguntas = PREGUNTAS.filter((p) => p.b === Number(n));
-      const partes = preguntas.flatMap((p) => p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid]) => rid) : (pt.si && r[pt.si.id] !== pt.si.v ? [] : [pt.id])));
+      const partes = preguntas.flatMap((p) => p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid]) => rid) : (pt.si && r[pt.si.id] !== pt.si.v ? [] : [pt.id]))).filter((k) => lleno(r[k]) || !PARTE[k]?.opcional); // lo opcional vacío no le quita a nadie su 100 %
       const hechas = partes.filter((k) => lleno(r[k])).length;
       const pct = Math.round(100 * hechas / Math.max(1, partes.length));
       return `<details class="tarjeta bloque-resp" style="padding:0 18px">
@@ -499,13 +499,13 @@ const SECCIONES = {
             const txt = k === 'range' ? `${v[0]} a ${v[1]} años` : k === 'text' ? esc(v) : esc(etiqueta(pt.id, v));
             return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>`;
           }).join('') : '<div class="vacio">Sin responder</div>'}
-          ${DEMO() ? '' : `<a class="enlace" style="font-size:13px" href="/cuestionario?p=${p.n}">Editar</a>`}</div>`;
+          ${DEMO() ? '' : `<a class="enlace" style="font-size:13px" href="/cuestionario?p=${p.n}">Editar</a>${p.n === 40 ? ` · <a class="enlace" style="font-size:13px" href="/cuestionario?p=espacio">${lleno(r.intimo_libre) ? 'Editar mi espacio libre' : 'Decirlo con mis palabras'}</a>` : ''}`}</div>`;
         }).join('')}
       </details>`;
     }).join('');
     return cabeza('Mis respuestas', `Las 43 preguntas en sus 10 categorías, en el orden del cuestionario. Avance total: ${V.persona.avance.pct} %.`,
       DEMO() ? `<button class="boton boton-claro" id="crear-cuenta">Responder el mío</button>` : `<a class="boton boton-claro" href="/cuestionario">Editar cuestionario</a>`) +
-      `<p class="seccion-sub">Solo tú las ves. Lo íntimo solo lo lee el motor.</p>${bloques}`;
+      `<p class="seccion-sub">🏹 Lo íntimo lo revisa el algoritmo. 🔐 Tú tienes el control: otra persona solo ve la parte que tú le compartas.</p>${bloques}`;
   },
 
   vida() {
@@ -603,7 +603,7 @@ const SECCIONES = {
       <section class="tarjeta"><h2>Lo que nunca pasa aquí</h2>
         <ul class="razones" style="padding:0">
           <li><span class="i si">✓</span><span>Nadie navega tu perfil. No existe una lista de personas para ver.</span></li>
-          <li><span class="i si">✓</span><span>Tus respuestas íntimas solo las lee el motor, nunca una persona.</span></li>
+          <li><span class="i si">✓</span><span>Tus respuestas íntimas las revisa el algoritmo. Otra persona solo las ve si tú se las compartes.</span></li>
           <li><span class="i si">✓</span><span>Nadie se entera si dijiste que no — ni de que dijiste que sí, hasta que haya dos.</span></li>
           <li><span class="i si">✓</span><span>Lo primero que alguien conoce de ti es tu carta, no tu foto.</span></li>
           <li><span class="i si">✓</span><span>Cualquiera puede cerrar una puerta cuando quiera. Y aquí manda ella: si bloquea, queda bloqueado.</span></li>
@@ -1309,7 +1309,7 @@ function abrirCompartir() {
     <h2>Compartir mi perfil con ${esc(d.otra.nombre)}</h2>
     <p class="sub">${primeraVez ? 'Te proponemos empezar por los seis elementos que casi nadie considera delicados. Los cuatro sensibles los liberas después, cuando ya haya confianza.' : (d.ella?.puedeTodo ? 'Libera lo que quieras. Lo que compartas lo puedes guardar de nuevo cuando quieras.' : 'Libera lo que quieras, a tu ritmo.')}</p>
     <div class="elementos elegir">${ELEMENTOS.map((e) => `<label class="elemento ${mios.has(e.id) ? 'on ya' : ''} ${e.suave ? '' : 'sensible'}"><input type="checkbox" value="${e.id}" ${mios.has(e.id) ? 'checked disabled' : primeraVez && e.suave ? 'checked' : ''}><span>${e.i}</span>${esc(e.n)}${e.suave ? '' : ' <small>sensible</small>'}</label>`).join('')}</div>
-    <p class="nota-entrar" style="text-align:left">Solo ${esc(d.otra.nombre)} verá lo que liberes, y solo mientras la puerta siga abierta. Tus respuestas íntimas nunca las lee nadie más.</p>
+    <p class="nota-entrar" style="text-align:left">Solo ${esc(d.otra.nombre)} verá lo que liberes, y solo mientras la puerta siga abierta. Si compartes «Intimidad», incluye todo lo que contestaste ahí, también lo que escribiste con tus palabras.</p>
     <div class="acciones"><button class="boton" id="mc2-ok">Confirmar y compartir</button><button class="boton boton-fantasma" id="mc2-no">Todavía no</button></div></div>`;
   document.body.appendChild(velo);
   const cerrar = () => velo.remove();

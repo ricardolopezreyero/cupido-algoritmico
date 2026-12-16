@@ -79,7 +79,7 @@ Todo lo que falta para pasar del demo a **un millón de personas buscando pareja
 
 ### Privacidad y datos sensibles
 - [ ] **Aviso de privacidad y consentimiento expreso.** Vida sexual, creencias religiosas y opiniones políticas son datos personales sensibles en México: requieren consentimiento expreso y por escrito (casilla separada, firma electrónica), finalidades claras y medidas de seguridad reforzadas. **Validar con abogado** contra la ley vigente de protección de datos en posesión de particulares.
-- [ ] **Nadie humano lee lo íntimo**: quitar del admin las respuestas del Módulo Profundo; el admin ve números y vetos, no textos.
+- [x] **Lo íntimo, cerrado también en el panel** (15 dic 2026): de una cuenta de verdad, el admin ve números y que hubo un veto, nunca qué contestó (P25 y P34–P40), ni con cuenta administradora (`sinLoIntimo` en `src/datos.js`). Las personas ficticias de la demo sí se ven completas. Falta el cifrado en reposo (renglón siguiente): quien administra la base de datos técnicamente todavía puede leerla.
 - [ ] **Cifrar en reposo** las respuestas sensibles (llave en secrets; el motor descifra solo en memoria).
 - [ ] **Borrar todo** a petición y **descargar mis datos** (derechos de acceso, rectificación, cancelación y oposición).
 - [ ] **Encargo de datos** con cada proveedor que los toque (nube, correo, IA): dónde se guardan y para qué.

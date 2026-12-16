@@ -235,13 +235,11 @@ Alcohol (nada / social / frecuente) · Tabaco o vape (no / ocasional / sí) · E
 
 ---
 
-## Módulo Profundo (P34–P41)
+## Módulo Profundo (P34–P43)
 
-Se presenta después de la P33, con esta pantalla de entrada:
+Se presenta después de la P33 con dos pantallas de entrada: «Esto lo revisa el algoritmo» y «Y tú tienes el control». Después de la P40 hay un espacio libre y opcional para decirlo con sus palabras. El detalle está en [`docs/RECORRIDO.md`](docs/RECORRIDO.md).
 
-> *"Lo que sigue son 8 preguntas más íntimas: sexualidad y vida interior. Son incómodas a propósito — porque los matches que fallan, fallan casi siempre en lo que nadie preguntó a tiempo. Nadie las lee más que el algoritmo. Puedes responderlas ahora o volver después, pero tu perfil no entra al matching sin ellas: preferimos un match menos a un match falso."*
-
-### Intimidad sexual (P34–P40)
+### Intimidad (P34–P40)
 
 La P25 mide cuánto importa lo físico y qué tan fácil te es hablarlo. Este bloque va a donde la P25 no llega. La incompatibilidad sexual no aparece en la primera cita: aparece en el año dos, y para entonces ya duele. Preguntamos antes.
 

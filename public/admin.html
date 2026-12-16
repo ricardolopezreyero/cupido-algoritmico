@@ -487,7 +487,7 @@ async function verPersona(id) {
     const preguntas = PREGUNTAS.filter((q) => q.b === Number(n));
     return `<details class="tarjeta" style="padding:0 18px"><summary style="padding:14px 0;cursor:pointer;font-weight:600">${n} · ${esc(nombreB)}</summary><div style="padding-bottom:14px">
       ${preguntas.map((q) => `<div style="margin:12px 0"><div style="font-weight:600;font-size:14px">${q.n}. ${esc(q.t)}</div>
-        ${q.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid, rl]) => ({ id: rid, l: rl })) : [pt]).map((pt) => {
+        ${(p.reservadas || []).includes(q.n) ? '<div style="font-size:13.5px;color:var(--gris);margin-top:4px">🔐 Reservado: solo lo lee el motor.</div>' : q.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid, rl]) => ({ id: rid, l: rl })) : [pt]).map((pt) => {
           const v = r[pt.id];
           if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '';
           const txt = PARTE[pt.id]?.k === 'text' ? `<span style="white-space:pre-line">${esc(v)}</span>` : Array.isArray(v) && PARTE[pt.id]?.k === 'range' ? `${v[0]}–${v[1]}` : esc(etiqueta(pt.id, v));
@@ -512,7 +512,7 @@ async function verPersona(id) {
     <h3 style="margin:22px 0 8px">Todos sus cruces</h3>
     <div class="lista-pares">${p.pares.map((x) => `<div class="par-fila" data-par="${[p.id, x.otra].sort().join('/')}"><span class="pct" style="${x.veto ? 'color:#a39aa8' : ''}">${x.veto ? '⛔' : x.pct}</span>${avatar(x.nombre, x.color, 'sm')}<div class="quienes">${esc(x.nombre)}<span>${x.veto ? `habría sido ${x.sinVeto} % · ${esc(x.vetos[0])}` : x.techos.length ? `techo: ${esc(x.techos[0])}` : x.pct >= D.motor.umbral ? 'arriba del umbral' : ''}</span></div></div>`).join('') || '<p class="vacio">Sin cruces (perfil incompleto o en pausa)</p>'}</div>
     <h3 style="margin:22px 0 8px">Sus respuestas</h3>
-    <p style="font-size:13.5px;color:var(--gris);margin:0 0 10px">Solo visibles en el demo. En producción nadie humano lee lo íntimo: solo el motor.</p>
+    <p style="font-size:13.5px;color:var(--gris);margin:0 0 10px">${(p.reservadas || []).length ? 'Lo íntimo de esta persona está cerrado: no se enseña aquí ni a una cuenta administradora. Solo lo lee el motor.' : 'Persona ficticia de la demo: se ve todo. Lo íntimo de una persona de verdad no se enseña aquí; solo lo lee el motor.'}</p>
     ${bloques}`);
   $('#btn-estado').onclick = async () => { try { await api(`/api/admin/persona/${p.id}/estado`, { estado: p.estado === 'pausada' ? 'activa' : 'pausada' }); } catch (e) { avisar(e.message, 7000); return; } await cargar(); avisar(p.estado === 'pausada' ? 'Perfil reactivado y cruces recalculados' : 'Perfil en pausa: sale del matching'); verPersona(id); if (seccion !== 'laboratorio') ir(seccion); };
 }

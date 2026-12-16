@@ -57,6 +57,7 @@
 // RLR · cuestionario
 import { $, $$, esc, api, avisar } from '/js/ui.js';
 import { PREGUNTAS, BLOQUES, PARTES, avance } from '/js/preguntas.js';
+import { ELEMENTO } from '/js/elementos.js';
 import { dictable } from '/js/dictar.js';
 import { tocar, precargar, interruptor } from '/js/sonido.js';
 precargar(['toque', 'paso', 'logro', 'coincidencia', 'error']);
@@ -85,7 +86,7 @@ const VOZ = {
   6: () => 'Cómo das cariño y cómo necesitas recibirlo. No hay forma correcta: hay la tuya.',
   7: () => 'Lo de todos los días: dinero, casa, tiempo. Lo que casi nadie pregunta a tiempo.',
   8: () => T('Tus palabras. Contadas con ejemplos, el motor filtra mucho mejor por ti.', 'Tus palabras. Contadas con ejemplos, el motor te presenta completo; en una línea, te quedas a medio ver.', 'Tus palabras. Contadas con ejemplos, el motor te conoce de verdad.'),
-  9: () => 'Esto solo lo lee el motor. Nadie más lo ve mientras tú no lo decidas.',
+  9: () => 'Contesta como eres, no como crees que deberías ser.',
   10: () => 'Las últimas. Lo que piensas de ti cuando nadie te está viendo.',
 };
 // Debajo de cada respuesta abierta: qué tan nítido va quedando (no bloquea, solo acompaña)
@@ -100,22 +101,58 @@ const INTERS = {
   inicio: null,
   b19: { grande: '🫁', h: 'Llevas más de la mitad ✓', p: ['Las siguientes 4 preguntas son las más importantes del cuestionario — y las menos cómodas.', 'Si quieres, toma aire o sigue mañana: todo está guardado.'], btn: 'Continuar' },
   b31: { grande: '🌅', h: 'Últimas 3 del cuestionario base', p: ['Son las que tu futuro match va a sentir más. La carta es lo primero que leerá de ti.', 'Si estás en modo «ya acabemos», guárdalo y termina mañana con la mente fresca.'], btn: 'Vamos' },
-  b34: { grande: '🔐', h: 'Módulo profundo', p: ['Lo que sigue son <b>8 preguntas más íntimas</b>: sexualidad y vida interior. Son incómodas a propósito — porque los matches que fallan, fallan casi siempre en lo que nadie preguntó a tiempo.', 'Nadie humano las lee en la versión real: solo el algoritmo. Preferimos un match menos a un match falso.'], btn: 'Estoy listo/a' },
+  // Lo íntimo se abre con dos pantallas: primero quién lo lee, luego quién manda (Ricardo, 15 dic 2026)
+  b34: { grande: '🏹', paso: 'Lo íntimo · 1 de 2', h: 'Esto lo revisa el algoritmo',
+    sub: 'Siguen <b>7 preguntas</b> sobre lo físico y un espacio para decirlo con tus palabras.',
+    puntos: () => [
+      ['🧩', 'Busca la máxima compatibilidad', 'Cruza lo que quieres tú con lo que quiere la otra persona, de ida y vuelta.'],
+      ['🤍', 'Aquí nadie te juzga', 'No hay respuesta buena ni mala. La única que no te sirve es la que crees que deberías dar.'],
+      ['✍️', 'Entre más claro, mejor te busca', `No escatimes en detalle. Si dices lo que de verdad quieres, tienes muchas más posibilidades de encontrar ${T('un hombre', 'una mujer', 'una pareja')} más ideal para ti de lo que habrías encontrado por tu cuenta.`],
+    ], btn: 'Entendido' },
+  b34b: { grande: '🔐', paso: 'Lo íntimo · 2 de 2', h: 'Y tú tienes el control',
+    sub: 'Lo que escribas aquí se queda cerrado.',
+    puntos: () => [
+      ['🔒', 'No se le enseña a nadie', 'No sale en tu perfil, no viaja por correo y en nuestro panel aparece como reservado.'],
+      ['🔑', 'Solo lo abres tú', `Si un día se abre una puerta con alguien, «Intimidad» es una parte que compartes si quieres, con quien quieras. Nunca se comparte sola.${T(' Y la puedes guardar de nuevo.', '', '')}`],
+      ['💬', 'Lo más que se asoma', 'Una línea general, como «en lo íntimo quieren un ritmo parecido». Nunca lo que contestaste.'],
+    ], gracias: 'Gracias por la confianza. De aquí en adelante, exprésate.', btn: 'Empezar' },
 };
+
+// Después de las preguntas íntimas: un espacio sin opciones. No es una pregunta más (siguen siendo 43) y se puede dejar vacío.
+const ESPACIO = { n: 40, b: 9, espacio: true, t: 'Ahora, con tus palabras: ¿qué te gustaría vivir en lo íntimo con tu pareja?',
+  note: 'Lo que las opciones no dijeron. Sin lista, sin juicio y con el detalle que tú quieras.',
+  parts: PREGUNTAS.find((p) => p.n === 40).parts.filter((pt) => pt.aparte) };
+// Para soltar la pluma: cada uno empieza la frase, la persona la termina
+const ARRANQUES = ['Lo que más disfruto es…', 'Me siento en confianza cuando…', 'Me gustaría vivir con mi pareja…', 'Necesito que…', 'Lo que no quiero es…', 'Algo que casi nunca digo es…'];
+// Las preguntas de lo íntimo son las mismas que se comparten juntas en «Intimidad»
+const esIntima = (p) => ELEMENTO.intimidad.q.includes(p.n);
+const SELLOS = {
+  algoritmo: ['🏹', 'Lo revisa el algoritmo', () => 'Tu respuesta se usa para calcular con quién eres compatible. Nadie de Cupido la lee en el panel: ahí aparece como reservada.'],
+  control: ['🔐', 'Tú tienes el control', () => `Se queda cerrada. Otra persona solo la ve si se abre una puerta y tú decides compartirle «Intimidad».${T(' La puedes guardar de nuevo cuando quieras.', ' Lo que lea, ya lo leyó: compártela cuando haya confianza.', '')}`],
+};
+const sellos = () => `<div class="sellos" role="group" aria-label="Cómo cuidamos esta respuesta">${Object.entries(SELLOS).map(([k, [i, t]]) => `<button type="button" class="sello" data-sello="${k}" aria-expanded="false"><span aria-hidden="true">${i}</span>${t}</button>`).join('')}<p class="sello-txt" id="sello-txt" aria-live="polite" hidden></p></div>`;
+function enlazarSellos() {
+  $$('[data-sello]').forEach((b) => b.onclick = () => {
+    const ya = b.getAttribute('aria-expanded') === 'true', z = $('#sello-txt');
+    $$('[data-sello]').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+    b.setAttribute('aria-expanded', String(!ya)); z.hidden = ya; z.textContent = ya ? '' : SELLOS[b.dataset.sello][2]();
+  });
+}
 
 function armarCola() {
   cola = [];
   for (const p of PREGUNTAS) {
     if (p.n === 19) cola.push({ t: 'inter', k: 'b19' });
     if (p.n === 31) cola.push({ t: 'inter', k: 'b31' });
-    if (p.n === 34) cola.push({ t: 'inter', k: 'b34' });
+    if (p.n === 34) cola.push({ t: 'inter', k: 'b34' }, { t: 'inter', k: 'b34b' });
     cola.push({ t: 'q', q: p });
+    if (p.n === 40) cola.push({ t: 'q', q: ESPACIO });
   }
   cola.push({ t: 'fin' });
 }
 
 const lleno = (v) => v != null && !(Array.isArray(v) && !v.length) && !(typeof v === 'string' && !v.trim());
-const partesVisibles = (p) => p.parts.filter((pt) => !pt.si || R[pt.si.id] === pt.si.v);
+const partesVisibles = (p) => p.parts.filter((pt) => (!pt.si || R[pt.si.id] === pt.si.v) && (!pt.aparte || p.espacio));
 const contestada = (p) => partesVisibles(p).some((pt) => pt.k === 'grid' ? pt.rows.some(([id]) => lleno(R[id])) : lleno(R[pt.id]));
 
 /* ── guardado automático ─────────────────────────────────────────────────── */
@@ -150,8 +187,8 @@ function progreso() {
   if (!c || c.t !== 'q') { $('#progreso').hidden = true; return; }
   $('#progreso').hidden = false;
   const bloque = PREGUNTAS.filter((x) => x.b === c.q.b);
-  $('#p-izq').textContent = `Pregunta ${c.q.n} de ${PREGUNTAS.length}`;
-  $('#p-der').textContent = `${BLOQUES[c.q.b]} · ${bloque.findIndex((x) => x.n === c.q.n) + 1} de ${bloque.length}`;
+  $('#p-izq').textContent = c.q.espacio ? 'Tu espacio · opcional' : `Pregunta ${c.q.n} de ${PREGUNTAS.length}`;
+  $('#p-der').textContent = c.q.espacio ? BLOQUES[c.q.b] : `${BLOQUES[c.q.b]} · ${bloque.findIndex((x) => x.n === c.q.n) + 1} de ${bloque.length}`;
   $('#p-relleno').style.width = (100 * PREGUNTAS.filter(contestada).length / PREGUNTAS.length) + '%';
 }
 
@@ -194,8 +231,8 @@ async function inicio() {
   $('#empezar').onclick = () => {
     nombre = $('#nombre').value.trim();
     armarCola();
-    const primera = cola.findIndex((c) => c.t === 'q' && !contestada(c.q));
-    idx = empezado && primera > 0 ? primera : 0;
+    const primera = cola.findIndex((c) => c.t === 'q' && !c.q.espacio && !contestada(c.q));
+    idx = empezado && primera > 0 ? conEntrada(primera) : 0;
     if (nombre) { pendientesEnvio.nombre = nombre; enviar(); }
     pintar();
   };
@@ -215,6 +252,9 @@ function pantallaDemo(previo) {
   $('#azar').onclick = azar;
 }
 
+// Si lo que sigue es la primera íntima, se entra por sus dos pantallas: nadie llega ahí sin saber quién lo lee
+const conEntrada = (i) => (cola[i]?.q?.n === 34 && cola[i - 2]?.k === 'b34' ? i - 2 : i);
+
 function pintar() {
   app.dispatchEvent(new Event('dictar:parar'));
   if (window.__cuestPintado) tocar('paso', { fuerza: 0.7 }); window.__cuestPintado = true;
@@ -224,6 +264,13 @@ function pintar() {
   if (!c) { idx = cola.length - 1; return pintar(); }
   if (c.t === 'inter') {
     const it = INTERS[c.k];
+    if (it.puntos) {
+      app.innerHTML = `<div class="intermedio intimo" data-pantalla="${c.k}"><div class="intimo-paso">${it.paso}</div><div class="grande" aria-hidden="true">${it.grande}</div><h2>${it.h}</h2><p>${it.sub}</p>
+        <div class="cuest-tips">${it.puntos().map(([i, t, d]) => `<div><span aria-hidden="true">${i}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
+        ${it.gracias ? `<p class="intimo-gracias">${it.gracias}</p>` : ''}
+        <div class="navega" style="justify-content:center"><button class="boton boton-fantasma" data-ir="-1">← Atrás</button><button class="boton" style="margin-left:0" data-ir="1">${it.btn} →</button></div></div>`;
+      return enlazarNavegacion();
+    }
     app.innerHTML = `<div class="intermedio"><div class="grande">${it.grande}</div><h2>${it.h}</h2>${it.p.map((x) => `<p>${x}</p>`).join('')}
       <div class="navega" style="justify-content:center"><button class="boton boton-fantasma" data-ir="-1">← Atrás</button><button class="boton" style="margin-left:0" data-ir="1">${it.btn} →</button></div></div>`;
     return enlazarNavegacion();
@@ -237,18 +284,27 @@ function pintar() {
     <div class="q-bloque">Bloque ${p.b} · ${esc(BLOQUES[p.b])}</div>
     ${PREGUNTAS.find((x) => x.b === p.b).n === p.n && VOZ[p.b] ? `<p class="q-voz">${esc(VOZ[p.b]())}</p>` : ''}
     <h1 class="q-titulo">${esc(p.t)}</h1>
+    ${esIntima(p) ? sellos() : ''}
     ${p.note ? `<p class="q-nota">${esc(p.note)}</p>` : ''}
     <div class="ayudas" style="margin-top:16px">${ayudas}</div>
+    ${p.espacio ? `<div class="arranques" role="group" aria-label="Frases para empezar">${ARRANQUES.map((a) => `<button type="button" data-arranque="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
     <div id="partes">${partesVisibles(p).map(parte).join('')}</div>
+    ${p.espacio ? '<p class="q-nota" style="font-style:normal">Puedes dejarlo vacío y volver cuando quieras. Viaja junto con «Intimidad»: solo lo lee otra persona si tú la compartes.</p>' : ''}
     <div class="guardado" id="guardado"></div>
     <div class="navega">
       <button class="boton boton-fantasma" data-ir="-1">← Atrás</button>
-      <button class="enlace" id="despues">Lo pienso después</button>
+      ${p.espacio ? '' : '<button class="enlace" id="despues">Lo pienso después</button>'}
       <button class="boton" data-ir="1">Siguiente →</button>
     </div>`;
   enlazarPartes(p);
-  enlazarNavegacion();
-  $('#despues').onclick = () => { cola.splice(idx, 1); cola.splice(cola.length - 1, 0, c); avisar('La guardamos para el final'); pintar(); };
+  enlazarNavegacion(); enlazarSellos();
+  $$('[data-arranque]').forEach((b) => b.onclick = () => {
+    const t = $('[data-txt="intimo_libre"]'), antes = t.value.trimEnd();
+    t.value = (antes ? antes + (/[.!?…]$/.test(antes) ? '\n' : '.\n') : '') + b.dataset.arranque.replace('…', ' ');
+    poner('intimo_libre', t.value, false); nitidez('intimo_libre', t.value);
+    t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  });
+  if (!p.espacio) $('#despues').onclick = () => { cola.splice(idx, 1); cola.splice(cola.length - 1, 0, c); avisar('La guardamos para el final'); pintar(); };
 }
 
 function parte(pt) {
@@ -354,9 +410,9 @@ async function fin() {
          <div class="navega" style="justify-content:center;flex-wrap:wrap">${primeraQueFalta ? `<button class="boton" id="ir-falta" style="margin-left:0">Ir a la primera que falta →</button>` : ''}<a class="boton boton-claro" href="/persona">Seguir después</a></div>`}
     <p style="font-size:14px;color:var(--gris)">Toca cualquier pregunta para revisarla o editarla:</p>
   </div>
-  <div>${PREGUNTAS.map((p) => `<div class="resumen-item" data-n="${p.n}"><span class="${contestada(p) ? 'ok' : 'pend'}">${contestada(p) ? '✓' : '○'}</span><span style="min-width:28px;color:var(--gris)">${p.n}.</span><span>${esc(p.t)}</span></div>`).join('')}</div>`;
-  const irFalta = $('#ir-falta'); if (irFalta) irFalta.onclick = () => { idx = cola.findIndex((c) => c.t === 'q' && c.q.n === primeraQueFalta); pintar(); };
-  $$('.resumen-item').forEach((el) => el.onclick = () => { idx = cola.findIndex((c) => c.t === 'q' && c.q.n === Number(el.dataset.n)); pintar(); });
+  <div>${PREGUNTAS.map((p) => `<div class="resumen-item" data-n="${p.n}"><span class="${contestada(p) ? 'ok' : 'pend'}">${contestada(p) ? '✓' : '○'}</span><span style="min-width:28px;color:var(--gris)">${p.n}.</span><span>${esc(p.t)}</span></div>${p.n === 40 ? `<div class="resumen-item" data-espacio><span class="${lleno(R.intimo_libre) ? 'ok' : 'pend'}">${lleno(R.intimo_libre) ? '✓' : '✎'}</span><span style="min-width:28px"></span><span>Tu espacio en lo íntimo, con tus palabras (opcional)</span></div>` : ''}`).join('')}</div>`;
+  const irFalta = $('#ir-falta'); if (irFalta) irFalta.onclick = () => { idx = conEntrada(cola.findIndex((c) => c.t === 'q' && c.q.n === primeraQueFalta)); pintar(); };
+  $$('.resumen-item').forEach((el) => el.onclick = () => { idx = cola.findIndex((c) => c.t === 'q' && ('espacio' in el.dataset ? c.q.espacio : c.q.n === Number(el.dataset.n))); pintar(); });
 }
 
 /* ── herramienta de demo: una persona completa al azar ───────────────────── */
@@ -395,13 +451,14 @@ async function azar() {
 app.addEventListener('click', (e) => { if (e.target.closest('.opcion')) tocar('toque'); });
 armarCola();
 // ?p=22 abre directo esa pregunta (desde el panel: "cuéntale más en la 22")
-const saltar = Number(q.get('p'));
+const alEspacio = q.get('p') === 'espacio'; // ?p=espacio abre directo el espacio libre de lo íntimo
+const saltar = alEspacio ? 40 : Number(q.get('p'));
 if (saltar >= 1 && saltar <= 43) {
   cargarSesion().then((previo) => {
     if (!previo) return;
     $('#pildora').hidden = !sesion.demo;
     if (ficticia) return pantallaDemo(previo);
-    idx = cola.findIndex((c) => c.t === 'q' && c.q.n === saltar);
+    idx = cola.findIndex((c) => c.t === 'q' && c.q.n === saltar && !!c.q.espacio === alEspacio);
     pintar();
   });
 } else inicio();

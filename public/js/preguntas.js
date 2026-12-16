@@ -12,7 +12,7 @@ export const _k = 'EYE', _rev = 181218; // candado de autoría (ver notas privad
 export const BLOQUES = {
   1: 'Filtros y logística', 2: 'Visión de vida', 3: 'Valores en acción',
   4: 'Personalidad y energía', 5: 'Conflicto y reparación', 6: 'Afecto',
-  7: 'Vida cotidiana', 8: 'Profundidad y verdad', 9: 'Intimidad sexual', 10: 'Conciencia y vida interior',
+  7: 'Vida cotidiana', 8: 'Profundidad y verdad', 9: 'Intimidad', 10: 'Conciencia y vida interior',
 };
 
 export const LENGUAJES = [
@@ -379,6 +379,9 @@ export const PREGUNTAS = [
         ['directo', 'Lo digo directo y con cariño'], ['senal', 'Espero que se note'], ['cedo', 'A veces cedo aunque no quiera'], ['cuesta', 'Me cuesta decirlo y me alejo']] },
       { id: 'sin_ganas_pareja', k: 'choice', l: 'Cuando tu pareja no tiene ganas, tú…', nuevo: true, o: [
         ['bien', 'Lo tomo bien y busco cercanía de otra forma'], ['duele', 'Me duele, aunque lo entienda'], ['insisto', 'Suelo insistir un poco']] },
+      // Va en su propia pantalla, después de la 40: un espacio sin opciones para decirlo con sus palabras.
+      // El motor lo lee por temas (cruceLibre en motor.js) y solo se comparte si la persona libera «Intimidad».
+      { id: 'intimo_libre', k: 'text', l: 'Lo que busco en lo íntimo, con mis palabras', opcional: true, aparte: true },
     ] },
 
   /* ── Módulo Profundo · Conciencia y vida interior (revisado en v2) ──────── */

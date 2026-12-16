@@ -52,6 +52,15 @@ No son un recurso de venta: es como calcula el motor (`public/js/motor.js`).
 - Al cerrar sin terminar: cuántas **preguntas** faltan (no partes) y un botón que lleva a la primera.
 - Al terminar: lo que sigue (foto, voz y video), dicho a cada quien.
 
+### Lo íntimo (P25 y P34–P40)
+
+Antes de la 34 hay **dos pantallas**: «Esto lo revisa el algoritmo» (busca la máxima compatibilidad, nadie juzga, entre más claro mejor busca) y «Y tú tienes el control» (no se le enseña a nadie, solo lo abre la persona, qué es lo más que se asoma, y las gracias). Quien retoma en la 34 también entra por ellas.
+
+- **Dos símbolos en cada pregunta íntima**: 🏹 «Lo revisa el algoritmo» y 🔐 «Tú tienes el control». Se tocan y explican en una o dos frases.
+- **El espacio libre** (`intimo_libre`, `/cuestionario?p=espacio`), después de la 40: sin opciones, con frases para empezar, dictado y pincel. Es opcional y no cuenta como pregunta: siguen siendo 43. **No se agregan ahí opciones de prácticas** (decisión de Ricardo, 15 dic 2026: ensuciaría).
+- **El motor sí lo lee**: `cruceLibre` en `motor.js` reconoce 13 temas en los textos íntimos (P25, P36, P38 y el espacio libre), entiende una negación cercana y los cruza con lo que la otra persona escribió o contestó. Un tema que el otro no menciona no resta. No es una IA: lo que cae fuera de esos temas no mueve el cruce.
+- **Lo que se promete tiene que ser cierto**: no viaja por correo (`razonesCon`), en el panel sale reservado y se comparte solo con el elemento «Intimidad». A él no se le dice que lo puede guardar de nuevo, porque hoy solo ella puede.
+
 ## El tablero el primer día
 
 La tarjeta **«Tu perfil»**: preguntas, carta, abiertas con ejemplos, foto, voz y video. Lo que todavía no se puede hacer aparece con candado y dice por qué. Quien no ha terminado la ve antes que las cifras; quien ya está en el matching, después. Desaparece cuando está todo.

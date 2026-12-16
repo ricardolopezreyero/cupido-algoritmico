@@ -1,7 +1,7 @@
 // Cupido Algorítmico · pruebas del motor v2 — RLR · Ricardo López Reyero
 // Uso: node scripts/pruebas-motor.mjs   (sale con código 1 si algo se rompe)
 import assert from 'node:assert/strict';
-import { cruzar, vetos, esCandidato, pesos, calidad, cruzarTodos, lecturaHeuristica, UMBRAL } from '../public/js/motor.js';
+import { cruzar, vetos, esCandidato, pesos, calidad, cruzarTodos, lecturaHeuristica, temasIntimos, cruceLibre, UMBRAL } from '../public/js/motor.js';
 import { ESQUELETOS } from '../seed/esqueletos.js';
 import { PARTES, avance } from '../public/js/preguntas.js';
 
@@ -95,12 +95,35 @@ prueba('la persona nunca recibe notas íntimas con detalle del otro', () => {
       if (n.persona) assert.ok(!/veces por semana|\/5|al mes/.test(n.persona), n.persona);
 });
 
+prueba('las notas para la persona no traen terminaciones pegadas («deseadoa»)', () => {
+  for (const par of cruzarTodos(ESQUELETOS)) for (const lado of ['ab', 'ba']) for (const d of Object.values(par[lado])) for (const n of d.notas)
+    assert.ok(!/(oa|ao)\b/.test(n.persona || ''), n.persona);
+});
+
 prueba('el demo conserva su forma: coincidencias arriba del umbral y personas en silencio', () => {
   const pares = cruzarTodos(ESQUELETOS);
   const arriba = pares.filter((p) => p.pct >= UMBRAL).length;
   assert.ok(arriba >= 6 && arriba <= 14, `arriba ${arriba}`);
   const silencio = ESQUELETOS.filter((p) => !pares.some((q) => (q.a === p.id || q.b === p.id) && q.pct >= UMBRAL));
   assert.ok(silencio.length >= 2, 'debe haber gente en silencio para mostrar ese estado');
+});
+
+prueba('lo íntimo con sus palabras: se lee por temas y entiende una negación', () => {
+  const t = (x) => [...temasIntimos({ intimo_libre: x })];
+  assert.deepEqual(t('Me gusta la ternura y que todo sea sin prisa'), ['ternura', 'calma']);
+  assert.ok(!t('No me interesa explorar').includes('novedad'));
+  assert.deepEqual(t('Busco una relación no exclusiva'), ['abierta']);
+  assert.deepEqual(t(''), []);
+});
+
+prueba('lo íntimo con sus palabras: mueve el cruce solo si hay evidencia, y nunca se le cuenta a la otra persona', () => {
+  assert.equal(cruceLibre({ intimo_libre: 'Me importa la ternura' }, {}), null); // el otro no dijo nada: no resta
+  assert.equal(cruceLibre({ intimo_libre: 'Fidelidad total' }, { exclusividad: 'innegociable' }).s, 1);
+  assert.ok(cruceLibre({ intimo_libre: 'Me gustaría una relación abierta' }, { exclusividad: 'innegociable' }).s < 0.5);
+  const base = { deseado: '', innegociables: '', intimidad: '' };
+  const s = (x) => cruzar(clon(P.h01, { ...base, intimo_libre: x }), clon(P.m01, { ...base, exclusividad: 'innegociable' })).ab.intimidad;
+  assert.ok(s('Fidelidad total').s > s('Quisiera una relación abierta').s);
+  for (const n of s('Quisiera una relación abierta').notas) assert.ok(!/palabras|abierta/.test(n.persona || ''), n.persona);
 });
 
 prueba('lectura heurística: nunca rompe y culpar al ex baja responsabilidad', () => {

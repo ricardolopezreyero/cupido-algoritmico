@@ -346,6 +346,51 @@ function dAfecto(A, B) {
   return { s: mezcla([[len, 0.45], [cer, 0.35], [cui, 0.2]]), notas: n };
 }
 
+/* ── Lo íntimo, con sus palabras ─────────────────────────────────────────────
+   Lo que la persona escribe libremente sobre lo íntimo se lee aquí, en el motor: se buscan
+   temas (nunca se guarda ni se enseña cuáles) y se cruzan con lo que la otra persona escribió
+   o contestó. Solo cuenta lo que tiene evidencia: un tema que el otro no menciona no resta.
+   Cada tema: cómo se reconoce · qué dice que sí en la otra persona · qué dice que no. */
+export const TEXTOS_INTIMOS = ['intimo_libre', 'intimidad', 'deseado', 'innegociables'];
+const TEMAS_INTIMOS = {
+  ternura: [/ternura|\btiern|carino|caricia|abraz|apapach|\bmimos?\b/, (r) => arr(r.estilo).includes('tierno') || arr(r.enciende).includes('ternura'), () => false],
+  calma: [/sin prisa|despacio|con calma|lento|lenta|poco a poco/, (r) => comun(r.estilo, ['lento', 'tierno']).length > 0, () => false],
+  pasion: [/pasion|intens[oa]|\bquimica\b/, (r) => arr(r.estilo).includes('intenso') || r.frecuencia === 'varias', () => false],
+  juego: [/\bjueg|\bjugar|juguet|\brisas?\b|reirnos|coquete/, (r) => arr(r.estilo).includes('jugueton') || arr(r.enciende).includes('juego'), () => false],
+  novedad: [/explorar|novedad|probar cosas|cosas nuevas|fantasia|experiment|curiosidad/, (r) => (r.apertura || 0) >= 4 || r.sx_explorar === 'necesito', (r) => (hay(r.apertura) && r.apertura <= 2) || r.sx_explorar === 'no'],
+  hablar: [/hablarlo|platicar|comunicacion|sin juzgar|sin juicio|sin pena|decirnos|con confianza/, (r) => (r.hablar_intimo || 0) >= 4, (r) => hay(r.hablar_intimo) && r.hablar_intimo <= 1],
+  iniciativa: [/(tome|toma|tomen) la iniciativa|que me busque|primer paso/, (r) => ['yo', 'ambos'].includes(r.iniciativa), (r) => r.iniciativa === 'otro'],
+  contacto: [/contacto fisico|dormir abrazad|dormir juntos|de la mano|cercania|\bbesos?\b/, (r) => (r.contacto_diario || 0) >= 4, (r) => hay(r.contacto_diario) && r.contacto_diario <= 2],
+  limites: [/limites|sin presi|presion|insist|que me respet|\bun no\b|«no»/, (r) => r.sin_ganas_pareja === 'bien', (r) => r.sin_ganas_pareja === 'insisto', true],
+  esperar: [/esperar (al|hasta el) matrimonio|hasta casar|despues de casar/, (r) => r.sx_esperar === 'necesito', (r) => r.sx_esperar === 'no'],
+  exclusiva: [/fidelidad|\bfiel\b|exclusiv|monogam|solo nosotros/, (r) => r.exclusividad === 'innegociable', (r) => r.exclusividad === 'abierta'],
+  abierta: [/(relacion(es)?|pareja) abierta|no exclusiv|poliamor|swinger|\btrios?\b|tercera persona|terceras personas/, (r) => r.exclusividad === 'abierta', (r) => r.exclusividad === 'innegociable'],
+  salud: [/pruebas|proteccion|preservativo|condon|salud sexual/, (r) => r.sx_pruebas === 'necesito' || r.sx_pruebas === 'acepto', (r) => r.sx_pruebas === 'no'],
+};
+// «no me interesa explorar» no es querer explorar: si la negación va justo antes, en la misma frase, el tema no cuenta
+const NIEGA = /\b(no|nunca|jamas|tampoco|ni|nada de|sin)\b(?:(?!\b(?:pero|sino)\b)[^.;,]){0,32}$/;
+const _temas = new WeakMap(); // el motor cruza a cada persona con todas: sus textos se leen una sola vez
+export function temasIntimos(r = {}) {
+  if (_temas.has(r)) return _temas.get(r);
+  const t = TEXTOS_INTIMOS.map((k) => String(r[k] || '').trim()).filter(Boolean).join('. ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const out = new Set();
+  if (t) for (const [id, [re, , , siempre]] of Object.entries(TEMAS_INTIMOS))
+    for (const m of t.matchAll(new RegExp(re.source, 'g')))
+      if (siempre || !NIEGA.test(t.slice(0, m.index))) { out.add(id); break; }
+  if (out.has('abierta')) out.delete('exclusiva'); // «no exclusiva» contiene «exclusiva»
+  _temas.set(r, out);
+  return out;
+}
+// Lo que A escribió, contra lo que B escribió o contestó. null = sin evidencia, no pesa.
+export function cruceLibre(a, b) {
+  const ta = temasIntimos(a), tb = temasIntimos(b), v = [];
+  for (const id of ta) {
+    const [, si, no] = TEMAS_INTIMOS[id];
+    if (no(b)) v.push(0.2); else if (tb.has(id) || si(b)) v.push(1);
+  }
+  return v.length ? { s: media(v), si: v.filter((x) => x === 1).length, no: v.filter((x) => x < 1).length } : null;
+}
+
 function dIntimidad(A, B) {
   const a = A.r, b = B.r, n = [];
   const P = 'En lo íntimo'; // la persona nunca ve el detalle íntimo del otro
@@ -403,7 +448,7 @@ function dIntimidad(A, B) {
     };
     const pide = arr(a.enciende), si = pide.filter((x) => da[x]);
     enc = 0.45 + 0.55 * si.length / pide.length;
-    if (si.length === pide.length) n.push(nota(1, `Lo que te enciende lo da ${el(B)} en lo cotidiano (${si.length} de ${pide.length})`, 'Lo que te hace sentir deseado' + oa(A) + ' coincide con cómo ' + el(B) + ' da cariño'));
+    if (si.length === pide.length) n.push(nota(1, `Lo que te enciende lo da ${el(B)} en lo cotidiano (${si.length} de ${pide.length})`, 'Lo que te hace sentir desead' + oa(A) + ' coincide con cómo ' + el(B) + ' da cariño'));
     else if (si.length === 0) n.push(nota(-1, `Nada de lo que te enciende aparece en cómo ${el(B)} da cariño`, null));
   }
   // Lo que apaga a A, contra los riesgos de B
@@ -466,7 +511,10 @@ function dIntimidad(A, B) {
     else if (b.sin_ganas_pareja === 'insisto' && ['cedo', 'cuesta'].includes(a.sin_ganas)) { sg = 0.3; n.push(nota(-1, `${el(B)} suele insistir y a ti te cuesta decir que no`, `${P} hay un riesgo de presión que tendrían que cuidar`)); }
     else if (b.sin_ganas === 'directo' && b.sin_ganas_pareja === 'bien') n.push(nota(1, `${el(B)} dice "hoy no" con cariño y lo recibe bien`, `${P} saben decir y recibir un "hoy no"`));
   }
-  return { s: mezcla([[fre, 0.22], [ape, 0.15], [com, 0.12], [enc, 0.12], [apa, 0.08], [man, 0.07], [con, 0.08], [ini, 0.05], [est, 0.04], [des, 0.03], [exp, 0.02], [sg, 0.02]]), notas: n };
+  // Lo que escribió con sus palabras. La nota es solo de cuentas, sin decir qué temas, y la persona nunca la ve
+  const lib = cruceLibre(a, b);
+  if (lib) n.push(nota(lib.no ? -1 : 1, `Lo que escribió con sus palabras: ${lib.si} a favor, ${lib.no} en contra`, null));
+  return { s: mezcla([[fre, 0.22], [ape, 0.15], [com, 0.12], [enc, 0.12], [apa, 0.08], [man, 0.07], [con, 0.08], [ini, 0.05], [est, 0.04], [des, 0.03], [exp, 0.02], [sg, 0.02], [lib?.s, 0.1]]), notas: n };
 }
 
 function dEspiritual(A, B) {
