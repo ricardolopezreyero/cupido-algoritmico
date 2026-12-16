@@ -1,0 +1,738 @@
+{
+ "s01": [
+  {
+   "de": "s01",
+   "texto": "Octavio, tu carta me dejó pensando en el café de las once. Yo prometo café colado, pero aviso: mi cafetera es de las que hay que vigilar."
+  },
+  {
+   "de": "s02",
+   "texto": "Jajaja, yo pongo la vigilancia. Y tú avisas si el barniz no seca y ando de malas, que para eso hay que tener paciencia de laudero."
+  },
+  {
+   "de": "s01",
+   "texto": "¿Y qué tan seguido no seca? Porque si es como el violín que tardó dos años en repararse, mejor llevo termo."
+  },
+  {
+   "de": "s02",
+   "texto": "Dos años fue por una gira y un luthier ocupado. Ahora cuido más el estuche que a mí mismo."
+  },
+  {
+   "de": "s01",
+   "texto": "Eso me suena. Mi papá dice que los instrumentos huelen a quien los hace. El tuyo debe oler a mariachi y a mercado."
+  },
+  {
+   "de": "s02",
+   "texto": "A quelites y a café de olla. ¿Tú a goma laca todo el día? Debe ser un olor a taller de los de antes."
+  },
+  {
+   "de": "s01",
+   "texto": "Sí, y a cedro. A veces subo a comer y se me queda en la manga. ¿Tú escribes cuartetos a medianoche o puro mariachi?"
+  },
+  {
+   "de": "s02",
+   "texto": "Cuartetos de madrugada, mariachi de sábado. Es como tener dos novias, pero una es más exigente."
+  },
+  {
+   "de": "s02",
+   "texto": "Y sí, a veces lloro con los sones viejos, pero no lo digo en las bodas."
+  },
+  {
+   "de": "s01",
+   "texto": "Jajaja, me lo guardo. La mía es una vihuela que lleva nueve meses. Casi un embarazo de instrumento."
+  },
+  {
+   "de": "s02",
+   "texto": "¿Y ya le pusiste nombre? Porque después de nueve meses uno se encariña."
+  },
+  {
+   "de": "s01",
+   "texto": "Todavía no. Pero si me invitas un café en Santa Tere, te la presento en fotos y me dices si se parece a su mamá."
+  },
+  {
+   "de": "s02",
+   "texto": "Trato. ¿Sábado en la tarde en el mercado? Ahí compro quelites y luego nos sentamos en una fonda a platicar sin prisa."
+  }
+ ],
+ "s03": [
+  {
+   "de": "s04",
+   "texto": "Lo de la hoja de cálculo me dio risa y un poco de miedo. ¿También le pones presupuesto a las citas?"
+  },
+  {
+   "de": "s03",
+   "texto": "Ya lo hice. Tres escenarios: café, café con postre, y café con postre y caminata larga."
+  },
+  {
+   "de": "s04",
+   "texto": "Me apunto al tercero. Aunque aviso que camino lento cuando traigo tierra en las botas."
+  },
+  {
+   "de": "s03",
+   "texto": "Tierra en las botas el domingo a las once, ya es información."
+  },
+  {
+   "de": "s04",
+   "texto": "Sí. Y a las diez ya estoy dormido, así que las citas nocturnas no son lo mío."
+  },
+  {
+   "de": "s03",
+   "texto": "Perfecto, yo también leo media hora y me duermo temprano. Somos dos abuelos con arnés 😅"
+  },
+  {
+   "de": "s04",
+   "texto": "Dos abuelos que escalan. ¿El Diente desde los 19? Eso no es hobby, es vicio."
+  },
+  {
+   "de": "s03",
+   "texto": "Vicio ordenado. Tengo las rutas en una hoja con colores. No me juzgues 🙃"
+  },
+  {
+   "de": "s04",
+   "texto": "No juzgo, pido copia. Yo nado en la libreta, pero es la misma enfermedad."
+  },
+  {
+   "de": "s03",
+   "texto": "Trato. ¿Y las prótesis? ¿Cómo sabes cuándo una mano ya quedó bien?"
+  },
+  {
+   "de": "s04",
+   "texto": "Cuando la persona la usa y deja de mirarla. Ahí ya no es mía."
+  },
+  {
+   "de": "s03",
+   "texto": "Me gustó eso. ¿Café el sábado en la mañana, en algún lugar con mesas afuera? Yo llevo el presupuesto."
+  },
+  {
+   "de": "s04",
+   "texto": "Va. Tú llevas el presupuesto y yo unos tacos de lentejas, para que veas lo mal que cocino."
+  }
+ ],
+ "s05": [
+  {
+   "de": "s06",
+   "texto": "Ya leí tu carta, Carlota. Lo de la lupa me dio curiosidad: ¿la usas para revisar cielos pintados o para hallar sillas cojas?"
+  },
+  {
+   "de": "s05",
+   "texto": "Para las dos cosas. Una silla coja me puede arruinar el día; un cielo mal restaurado, el siglo. Tú decides cuál es peor."
+  },
+  {
+   "de": "s06",
+   "texto": "Yo voto por la silla. Aunque un cielo con trescientos años también merece que lo miren con lupa."
+  },
+  {
+   "de": "s05",
+   "texto": "Tú y yo nos vamos a entender. ¿En serio decides si una cúpula aguanta? Me da nervios preguntarte por mi trabajo."
+  },
+  {
+   "de": "s05",
+   "texto": "Y no me digas que sí nomás por quedar bien."
+  },
+  {
+   "de": "s06",
+   "texto": "Solo si me dejas revisar con calma. Prometo no llevar báscula al museo."
+  },
+  {
+   "de": "s05",
+   "texto": "Y yo prometo no burlarme de tus niveles de burbuja. Bueno, poquito."
+  },
+  {
+   "de": "s06",
+   "texto": "Acepto poquito. Mi hijo está en Ensenada; el domingo me toca misa y luego comida con mis papás en Zapopan. ¿Tú siempre a las nueve en la cama?"
+  },
+  {
+   "de": "s05",
+   "texto": "Sí, a las nueve ya estoy dormida. Mi hija de catorce me gana al ajedrez a las seis y luego me manda a dormir. ¿Tú también eres de domingo cronometrado?"
+  },
+  {
+   "de": "s06",
+   "texto": "Cronometrado pero con siesta de veinte minutos. ¿Te late un café un domingo después de misa, en un lugar público y con silla que no cojee?"
+  },
+  {
+   "de": "s05",
+   "texto": "Me late. Pero si la silla cojea, me voy. ¿A las once, antes de mi museo? Y sin teléfono en la mesa, como prometimos."
+  },
+  {
+   "de": "s06",
+   "texto": "A las once. Llego diez minutos antes, pero no te apuro. Llevo mi nivel de burbuja por si la mesa también hay que revisarla."
+  }
+ ],
+ "s07": [
+  {
+   "de": "s07",
+   "texto": "Oye, tu carta me dejó pensando. Lo de la presencia, de sentarse aunque no haya nada que decir. Yo hablo mucho cuando me pongo nerviosa, así que te aviso desde ahora."
+  },
+  {
+   "de": "s08",
+   "texto": "Va. Yo casi no hablo, así que hacemos buen equipo. ¿Cómo empezó lo de los murciélagos?"
+  },
+  {
+   "de": "s07",
+   "texto": "De chiquita salía de noche al patio. Ya grande supe que sin murciélagos no hay tequila y no le creí, tuve que ir a verlo. Ahora le explico a los niños con dibujos: un murciélago con sombrero de charro 🦇"
+  },
+  {
+   "de": "s08",
+   "texto": "Eso lo tengo que ver. Yo una vez esperé 31 horas a un tecolote. No salió, pero oí todo lo demás."
+  },
+  {
+   "de": "s07",
+   "texto": "¿31 horas? Y yo que pensaba que mis diez noches al mes en el cerro eran de aguantar."
+  },
+  {
+   "de": "s07",
+   "texto": "Perdón, me emocioné. Es que casi nadie pregunta."
+  },
+  {
+   "de": "s08",
+   "texto": "Pregunto. ¿Y qué haces cuando no estás en el cerro?"
+  },
+  {
+   "de": "s07",
+   "texto": "Domingos lentos. Café en el patio, tianguis, compro flores que se mueren en una semana y me hago la que no sabía. También doy charlas en primarias y me da pánico, pero voy."
+  },
+  {
+   "de": "s08",
+   "texto": "El pánico y ahí vas. Yo tartamudeaba de niño y por eso aprendí a escuchar. Ahora grabo lo que casi nadie oye: ranas, el viento antes de la lluvia."
+  },
+  {
+   "de": "s07",
+   "texto": "¿Y la risa de tu abuela? Leí eso en tu carta y me quedé con eso un rato."
+  },
+  {
+   "de": "s08",
+   "texto": "La tengo guardada. De las cosas que no presto pero sí platico. ¿Un día me enseñas tus dibujos y yo te pongo el sonido de la barranca?"
+  },
+  {
+   "de": "s07",
+   "texto": "Trato. Hay un mercado los domingos en el centro, ¿te late que nos veamos ahí temprano y de ahí caminamos? Tú sin grabadora, yo sin termo."
+  },
+  {
+   "de": "s08",
+   "texto": "Sin grabadora pero con los oídos. ¿A las diez?"
+  }
+ ],
+ "s11": [
+  {
+   "de": "s11",
+   "texto": "Julián, tu carta me hizo reír y luego me dejó pensando. Eso no es justo para un primer mensaje."
+  },
+  {
+   "de": "s12",
+   "texto": "Perdón, es que soy payaso de hospital, el suspenso viene incluido. ¿Qué parte te dejó pensando?"
+  },
+  {
+   "de": "s11",
+   "texto": "La de los nombres equivocados. Yo a veces digo el nombre de un paciente y me contestan tres niños. Ahí aprendí a reírme antes de que lloren."
+  },
+  {
+   "de": "s12",
+   "texto": "Jaja, eso es técnica avanzada. Yo una vez llamé 'Lupita' a un niño que se llamaba Emiliano y su mamá me corrigió con una sonrisa. Desde entonces pregunto dos veces."
+  },
+  {
+   "de": "s11",
+   "texto": "Yo rezo en el coche antes del turno. No sé si cuenta como misa express, pero me funciona."
+  },
+  {
+   "de": "s12",
+   "texto": "Cuenta. Yo llego cinco minutos antes a la misa de ocho y me quedo callado. Es mi manera de bajar la velocidad."
+  },
+  {
+   "de": "s11",
+   "texto": "¿Y luego a cenar con voluntarios? Suena a que nunca te falta conversación."
+  },
+  {
+   "de": "s12",
+   "texto": "Nunca. Aunque a veces hablan de cosas del grupo y yo solo como. ¿Tú domingo es misa y baraja, verdad? Mi mamá también juega baraja y hace trampa."
+  },
+  {
+   "de": "s11",
+   "texto": "Jaja, Rocío hace trampa y yo me dejo. ¿Y bailas? Porque yo bailo fatal y con muchas ganas."
+  },
+  {
+   "de": "s12",
+   "texto": "Bailo como si me debieran dinero. Pero en la cocina a las once de la noche soy imparable."
+  },
+  {
+   "de": "s11",
+   "texto": "Entonces ya tenemos plan: café público, sin cocina ni baraja, y me cuentas si el payaso también se equivoca de nombre en el café."
+  },
+  {
+   "de": "s11",
+   "texto": "¿Te late el sábado en la tarde en una cafetería del centro? Prometo no llevar dibujos de pacientes, solo curiosidad."
+  },
+  {
+   "de": "s12",
+   "texto": "Trato. Llevo una nariz roja, no todas. Y si me equivoco de nombre, me lo cobras con un chiste malo."
+  }
+ ],
+ "s13": [
+  {
+   "de": "s14",
+   "texto": "Oye, tu carta me dejó pensando. Lo de la silla aparte para tus papás está bien pensado."
+  },
+  {
+   "de": "s13",
+   "texto": "Es que si no la aparto, mi abuela los mete a la cocina y ya nadie come a gusto."
+  },
+  {
+   "de": "s14",
+   "texto": "Jaja, así es mi tía con el pastel de más. Nunca falla 😄"
+  },
+  {
+   "de": "s13",
+   "texto": "¿Y el rosario de los jueves es con tu abuela o con todo el rancho?"
+  },
+  {
+   "de": "s14",
+   "texto": "Con mi abuela. Llego directo del establo, todavía con olor a herradura."
+  },
+  {
+   "de": "s13",
+   "texto": "Yo también llego oliendo a caballo a todos lados. Mi mamá ya se resignó."
+  },
+  {
+   "de": "s14",
+   "texto": "¿Y Comadre cómo se porta? Las yeguas tienen su carácter."
+  },
+  {
+   "de": "s13",
+   "texto": "Tiene más carácter que yo. Pero a las tres de la mañana, cuando hay parto, ahí está."
+  },
+  {
+   "de": "s13",
+   "texto": "Eso sí, me cuesta pedir ayuda. Ya lo estoy trabajando."
+  },
+  {
+   "de": "s14",
+   "texto": "Eso es ser de palabra. Yo a esa hora ya ando con el perro pidiendo que le abra."
+  },
+  {
+   "de": "s13",
+   "texto": "¿Y el corrido que le compuso? ¿Alguna vez lo va a cantar?"
+  },
+  {
+   "de": "s14",
+   "texto": "Nomás cuando no haya testigos. Ya lo veremos."
+  },
+  {
+   "de": "s13",
+   "texto": "Le voy a creer cuando lo oiga. Le propongo un café el sábado en la plaza de Tesistán, temprano, que a las seis tengo a Comadre."
+  }
+ ],
+ "s15": [
+  {
+   "de": "s15",
+   "texto": "Oye, tu carta me hizo reír y luego me dejó pensando. ¿Cómo que la fe en la mesa antes que el pan? Yo primero necesito el pan."
+  },
+  {
+   "de": "s16",
+   "texto": "Es que si no como primero, la oración se me alarga. Ya me pasó. ¿Y tú, café con tu mamá a las siete y media aunque sea domingo?"
+  },
+  {
+   "de": "s15",
+   "texto": "Disciplina o miedo a que se enfríe, las dos. Leí que enseñas señas a jóvenes sordos los sábados. Eso me tocó el corazón, en serio."
+  },
+  {
+   "de": "s16",
+   "texto": "Aprendí a puro error, la verdad. Y con un dedo menos, imagínate. Pero me entienden."
+  },
+  {
+   "de": "s15",
+   "texto": "Jajaja, no manches. Mi papá se ríe igual de sus propias señas. Campana, mi perra, es sorda y entiende veinte. Tú y ella se van a llevar bien."
+  },
+  {
+   "de": "s16",
+   "texto": "¿Campana? Qué buen nombre. Mi perro se llama Canelo y solo entiende una seña: la del pan."
+  },
+  {
+   "de": "s15",
+   "texto": "Canelo y Campana, ya tenemos equipo. ¿Y tu abuela de verdad pregunta por la novia cada domingo?"
+  },
+  {
+   "de": "s16",
+   "texto": "Cada domingo. A veces dos veces. Le digo que voy a paso lento y me contesta que lento pero seguro. ¿Y tú cómo le haces con tu familia?"
+  },
+  {
+   "de": "s15",
+   "texto": "Yo soy la intérprete oficial de la casa: banco, doctor, comida. A veces platico en señas con la boca llena. Dicen que es mi superpoder."
+  },
+  {
+   "de": "s15",
+   "texto": "Oye, y si un domingo después del culto nos tomamos un café en el centro. Conozco un lugar con mesas largas, de esas que tú haces."
+  },
+  {
+   "de": "s16",
+   "texto": "Me late. ¿El domingo que entra? Y si quieres llevo a Canelo y tú a Campana, aunque se hagan los sordos."
+  },
+  {
+   "de": "s15",
+   "texto": "Trato. Pero el café lo pago yo, que tú ya pagaste el diezmo 😄"
+  }
+ ],
+ "s21": [
+  {
+   "de": "s22",
+   "texto": "Lo del pan trenzado que desaparece antes de enfriarse me dejó pensando. ¿Es amenaza o advertencia?"
+  },
+  {
+   "de": "s21",
+   "texto": "Es dato duro. Si lo dejas solo, no responde por sí mismo"
+  },
+  {
+   "de": "s21",
+   "texto": "Y lo de tu tía abuela que todos creían muerta, ¿cómo la encontraste?"
+  },
+  {
+   "de": "s22",
+   "texto": "En un acta de matrimonio de 1938. Llevaba tres meses buscando un apellido mal escrito"
+  },
+  {
+   "de": "s22",
+   "texto": "Le puse una nota al pie y lloré un poco, no lo niego"
+  },
+  {
+   "de": "s21",
+   "texto": "Nota al pie y todo. Eso sí es romance"
+  },
+  {
+   "de": "s21",
+   "texto": "Yo le pongo nombre a las muelas de mis pacientes. La de hoy se llamaba Doña Gertrudis"
+  },
+  {
+   "de": "s22",
+   "texto": "Doña Gertrudis. Espero que se haya portado bien"
+  },
+  {
+   "de": "s21",
+   "texto": "Regular. Se resistió al final, como toda señora de carácter 😄"
+  },
+  {
+   "de": "s22",
+   "texto": "Pregunta seria: ¿los treinta y un primos son todos de mensajes o también llegan a la mesa?"
+  },
+  {
+   "de": "s21",
+   "texto": "Los domingos caen tres o cuatro. Los otros veintisiete mandan audios"
+  },
+  {
+   "de": "s22",
+   "texto": "Los dos vamos al culto el domingo. ¿Café después, en algún lugar del centro? Conozco uno tranquilo"
+  },
+  {
+   "de": "s21",
+   "texto": "Me late, pero temprano, que a las diez ya ando con la tía Estela"
+  }
+ ],
+ "s27": [
+  {
+   "de": "s27",
+   "texto": "Me quedé pensando en lo del pan de plátano cuando estás triste. ¿Es receta de familia o improvisación?"
+  },
+  {
+   "de": "s28",
+   "texto": "De mi mamá, con variación mía: si estoy muy triste le pongo más plátano. No falla."
+  },
+  {
+   "de": "s27",
+   "texto": "Anotado: el pan de plátano es termómetro emocional. Yo corrijo letreros en voz alta, así que imagínate si te veo en la calle."
+  },
+  {
+   "de": "s28",
+   "texto": "Jaja, entonces no puedo escribir mal ni en los mensajes. ¿Cuál fue el último letrero que corregiste?"
+  },
+  {
+   "de": "s27",
+   "texto": "Uno que decía 'agua potable' con B. Casi me bajo de la bici a dar clase de ortografía."
+  },
+  {
+   "de": "s28",
+   "texto": "Eso explica lo de la investigación del agua. ¿Fue muy pesado el cierre?"
+  },
+  {
+   "de": "s27",
+   "texto": "Sí, dormí mal varias semanas, pero valió la pena. ¿Y tú con 60 casos? Yo con una hoja de cálculo ya quiero llorar."
+  },
+  {
+   "de": "s28",
+   "texto": "Con lista y café. Y con la carta de un señor que salió libre después de cuatro años; esa me recuerda por qué sigo."
+  },
+  {
+   "de": "s27",
+   "texto": "Me gustó eso. ¿La traes en la mochila?"
+  },
+  {
+   "de": "s27",
+   "texto": "Yo también tengo un recorte de periódico con un presupuesto aprobado. Somos ñoños, ¿no?"
+  },
+  {
+   "de": "s28",
+   "texto": "Un poco. ¿Coincidimos el domingo? Museo a mediodía y luego un café en el parque, si te late."
+  },
+  {
+   "de": "s27",
+   "texto": "Me late. Yo pedaleo con la bici buena. ¿Tú también llegas en bici?"
+  },
+  {
+   "de": "s28",
+   "texto": "Sí, con el saco doblado en la mochila. Nos vemos en la entrada del museo a las doce, ¿te parece?"
+  }
+ ],
+ "s33": [
+  {
+   "de": "s34",
+   "texto": "Aurora, leí tu carta dos veces. Lo de disculparte con la Luna me dejó pensando."
+  },
+  {
+   "de": "s33",
+   "texto": "Jaja es que se lo merece. Cuando hay nubes le pido perdón y le prometo que otro día 🌙"
+  },
+  {
+   "de": "s33",
+   "texto": "¿Tú hablas con las máquinas, según vi en tu carta?"
+  },
+  {
+   "de": "s34",
+   "texto": "Con los relojes sí. Les digo «ya vas, ya vas» cuando se atoran. Llevo once en pueblos de Jalisco."
+  },
+  {
+   "de": "s33",
+   "texto": "Once relojes y todos dan la hora. Yo con Saturno tengo suficiente, aunque a veces se me nubla el asunto."
+  },
+  {
+   "de": "s34",
+   "texto": "¿Y el coche? Plutón. Me dio risa eso de que ya no cuenta como coche."
+  },
+  {
+   "de": "s33",
+   "texto": "Es viejito pero cumplidor. Le hablo igual que tú a los tuyos. ¿Vas cada domingo al tianguis?"
+  },
+  {
+   "de": "s34",
+   "texto": "Casi. Voy por jitomate y gorditas, y de paso busco libros viejos. Las novelas policiacas me duran poco: le atino al culpable como en la página 50."
+  },
+  {
+   "de": "s33",
+   "texto": "Ay, yo también le atino y luego me enojo conmigo misma. Mi domingo es museo con mi hija o librería si hay fila larga."
+  },
+  {
+   "de": "s34",
+   "texto": "Propongo algo: un domingo de tianguis y luego café. Yo llevo las gorditas, tú llevas la queja de la Luna."
+  },
+  {
+   "de": "s33",
+   "texto": "Trato hecho. ¿Te late el próximo domingo a media mañana? Ahí te digo si hay nubes o no."
+  },
+  {
+   "de": "s34",
+   "texto": "Me late. Y si hay nubes, igual nos sentamos a verlas ☕"
+  }
+ ],
+ "s37": [
+  {
+   "de": "s37",
+   "texto": "Oye, tu carta me dejó pensando. ¿En serio haces máscaras y vestidos de quinceañera con la misma máquina?"
+  },
+  {
+   "de": "s38",
+   "texto": "La misma. Un día coso tul y al siguiente refuerzo una máscara. Mi tía dice que es el mismo oficio: puro aguantar tela."
+  },
+  {
+   "de": "s37",
+   "texto": "Jaja, y yo aguantando niños de cinco años que creen que soy luchadora. Uno me vio un moretón y ya anda de chismoso."
+  },
+  {
+   "de": "s37",
+   "texto": "Le dije que me caí en el recreo. Nadie me cree, pero la maestra de al lado sí me cubre."
+  },
+  {
+   "de": "s38",
+   "texto": "Guardar secretos es mi especialidad. Llevo seiscientas máscaras y ni una cara revelada."
+  },
+  {
+   "de": "s37",
+   "texto": "Seiscientas. Y yo que apenas me sé el nombre de mis alumnos cuando regresan de vacaciones."
+  },
+  {
+   "de": "s38",
+   "texto": "Pero te acuerdas de sus caras, ¿no? Eso es lo que importa. Yo también me acuerdo de cada máscara que hice."
+  },
+  {
+   "de": "s38",
+   "texto": "La más difícil fue una de terciopelo negro que me quedó chueca tres veces. Casi lloro."
+  },
+  {
+   "de": "s37",
+   "texto": "Ahí sí te entiendo. Yo lloro en los festivales del kínder y no precisamente de tristeza."
+  },
+  {
+   "de": "s38",
+   "texto": "Llorar en festivales es mi deporte también. ¿Y si un domingo nos vemos en el mercado, café de olla en mano, y me cuentas cómo le haces con los chismosos?"
+  },
+  {
+   "de": "s37",
+   "texto": "Va. Pero sin subirme a nada alto, que ya me enteré de lo de las alturas 😅"
+  },
+  {
+   "de": "s38",
+   "texto": "Trato. Yo llevo los tacos y tú me enseñas a no llorar en público."
+  }
+ ],
+ "s43": [
+  {
+   "de": "s44",
+   "texto": "Tu carta me dejó pensando en Don Quijote reclamando desayuno antes que el sol. ¿Él manda o negocia?"
+  },
+  {
+   "de": "s43",
+   "texto": "Manda, pero con dignidad. Si no le sirvo a las cinco y media, me mira como si yo fuera la que llegó tarde a la vida."
+  },
+  {
+   "de": "s44",
+   "texto": "Eso me suena. Mi perro hace lo mismo, solo que él empuja la mano y ya. Por cierto, once gallinas con nombre de escritora: ¿quién es la más problemática?"
+  },
+  {
+   "de": "s43",
+   "texto": "Sor Juana. Se escapa al tejado y luego finge que la estaba esperando. ¿Y tus águilas? ¿Alguna se queda con ganas de volver?"
+  },
+  {
+   "de": "s44",
+   "texto": "Una lechuza coja se queda. Las demás se van cuando ya pueden. La última vez lloré detrás de la camioneta, sin público."
+  },
+  {
+   "de": "s43",
+   "texto": "Eso es ternura en lo pequeño, aunque no lo parezca. Yo también lloro con las cebollas, pero por razones menos nobles."
+  },
+  {
+   "de": "s44",
+   "texto": "Yo dejé la publicidad a los 27 y mi papá todavía lo cuenta como si me hubiera ido a vivir a la luna. ¿Tu familia cómo tomó lo del refugio?"
+  },
+  {
+   "de": "s43",
+   "texto": "Mi papá apenas vuelve a hablar. Dice que cambié una oficina por puro polvo."
+  },
+  {
+   "de": "s43",
+   "texto": "Le contesto que el polvo al menos da jitomates."
+  },
+  {
+   "de": "s44",
+   "texto": "Buen argumento. Yo a mi tía le digo que las aves no pagan renta, y ella me contesta que tampoco lavan trastes."
+  },
+  {
+   "de": "s43",
+   "texto": "Jaja, me cae bien tu tía. Oye, ¿el domingo siempre es tan temprano o es que las aves no entienden de fin de semana?"
+  },
+  {
+   "de": "s44",
+   "texto": "Las aves no, pero yo tampoco. Cinco y media sin alarma ya es vicio. ¿Tú también despiertas antes del sol?"
+  },
+  {
+   "de": "s43",
+   "texto": "Sí, pero por Don Quijote. ¿Te late conocernos un miércoles en el tianguis? Hay comida, sombra y gallinas de vecinas. Nada de sermón."
+  }
+ ],
+ "s53": [
+  {
+   "de": "s53",
+   "texto": "Ya leí tu carta y me quedé con lo del paraguas. ¿O sea que predices tormentas y te mojas igual?"
+  },
+  {
+   "de": "s54",
+   "texto": "Así mero. Mis hermanas dicen que soy la meteoróloga más empapada de Zapopan."
+  },
+  {
+   "de": "s54",
+   "texto": "Y tú, ¿catorce partidos perdidos y luego campeonato? Eso no se cuenta así nomás."
+  },
+  {
+   "de": "s53",
+   "texto": "Es que las niñas aprendieron a perder sin dejar de correr. Yo solo gritaba desde la banda y llevaba el termo de agua."
+  },
+  {
+   "de": "s54",
+   "texto": "Me gusta eso. ¿Y Tiro Libre aguanta los gritos o se esconde?"
+  },
+  {
+   "de": "s53",
+   "texto": "Se pone en la banca conmigo. Es más seria que yo."
+  },
+  {
+   "de": "s53",
+   "texto": "Oye, ¿y tus gatos se llevan bien con las visitas o hay que negociar?"
+  },
+  {
+   "de": "s54",
+   "texto": "Cirro se duerme en la silla de cualquiera. Cúmulo es el que hace entrevista."
+  },
+  {
+   "de": "s54",
+   "texto": "Pregunta seria: ¿la birria la haces de res o de chivo? Porque eso define muchas cosas."
+  },
+  {
+   "de": "s53",
+   "texto": "De res, con su consomé aparte. Y si me apuras, hasta la tortilla."
+  },
+  {
+   "de": "s54",
+   "texto": "Uy. Entonces sí hay que conocernos."
+  },
+  {
+   "de": "s53",
+   "texto": "¿Te late un café de olla en un lugar público el sábado? Yo llevo el termo y tú el pronóstico."
+  },
+  {
+   "de": "s54",
+   "texto": "Me late. Pero si digo que no llueve, ¿me prestas paraguas?"
+  }
+ ],
+ "s59": [
+  {
+   "de": "s59",
+   "texto": "Leí tu carta. Prometes repintar letreros chuecos sin berrinche; eso ya es más de lo que muchos aguantan."
+  },
+  {
+   "de": "s60",
+   "texto": "Y tú prometes decirme la verdad en caliente. Me late, pero avísame si la verdad viene con cinta métrica."
+  },
+  {
+   "de": "s59",
+   "texto": "Jaja, la cinta métrica solo sale cuando alguien pone una rampa que más bien es tobogán para valientes."
+  },
+  {
+   "de": "s60",
+   "texto": "Entonces ya sé a quién llamar cuando me encarguen un letrero en pared inclinada. ¿Tú corriges o solo señalas con cara de inspectora?"
+  },
+  {
+   "de": "s59",
+   "texto": "Corrijo, señalo y luego mando foto al arquitecto responsable. Soy muy divertida en obra."
+  },
+  {
+   "de": "s60",
+   "texto": "Prometo no llamarte inspiradora. Mejor te digo 'oye, esta rampa está chueca' y ya."
+  },
+  {
+   "de": "s59",
+   "texto": "Con eso ya vas ganando puntos. ¿Y tú qué haces cuando un letrero te queda chueco? ¿Lo repintas en ayunas o desayunas primero?"
+  },
+  {
+   "de": "s60",
+   "texto": "En ayunas, si no, la mano tiembla y las letras bailan."
+  },
+  {
+   "de": "s60",
+   "texto": "Un día pinté 'tacos' y parecía 'tocos'. Mi papá se rió toda la tarde."
+  },
+  {
+   "de": "s59",
+   "texto": "Jajaja. Mi equipo también se ríe cuando fallo una bandeja, pero luego me la pasan. ¿Juegas básquet en serio o nomás a gritar?"
+  },
+  {
+   "de": "s60",
+   "texto": "Nomás a gritar. Fallo más de lo que encesto, pero grito cada punto como si fuera final. ¿Tú sí eres capitana de verdad, no?"
+  },
+  {
+   "de": "s59",
+   "texto": "Capitana y con discusión de defensa en zona incluida. Un domingo cualquiera te invito a la cancha y luego a una fonda. ¿Te animas a que te corrija la postura?"
+  }
+ ]
+}

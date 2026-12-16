@@ -1,0 +1,26 @@
+/* Cupido Algorítmico · el buzón de prueba y el panel de quien revisa — RLR · Ricardo López Reyero · _k='EYE' · 181218 */
+.rev { padding-top: 34px; padding-bottom: 60px; }
+.rev h1 { margin: 6px 0 10px; }
+.rev-aviso { background: var(--ambar-suave); border: 1px solid #f0dcb8; border-radius: 14px; padding: 14px 18px; max-width: 900px; }
+.rev-pasos { max-width: 900px; padding-left: 22px; line-height: 1.6; }
+.rev-pasos li { margin: 8px 0; }
+.rev #rev-busca { width: min(420px, 100%); padding: 12px 14px; border: 1px solid #ddd3cc; border-radius: 12px; font: inherit; background: #fff; }
+.rev-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+.rev-ficha { padding: 0; margin: 0; overflow: hidden; display: flex; flex-direction: column; }
+.rev-ficha[hidden] { display: none; }
+.rev-ficha img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #efe8e3; }
+.rev-datos { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.rev-datos h3, .rev-datos p { margin: 0; }
+.rev-estado { color: var(--gris); font-size: 14px; }
+.rev-datos dl { margin: auto 0 0; display: grid; gap: 2px; font-size: 14px; }
+.rev-datos dt { color: var(--gris); font-size: 13px; } .rev-datos dd { margin: 0 0 4px; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.rev-datos code { user-select: all; font-size: 14px; }
+.rev-buzon { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.rev-lista { display: grid; gap: 6px; max-height: 78vh; overflow: auto; }
+.rev-lista a { display: block; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #eee5df; color: inherit; text-decoration: none; font-size: 14px; }
+.rev-lista a span { display: block; color: var(--gris); font-size: 12.5px; margin-top: 2px; } .rev-lista a b { font-weight: 500; } .rev-lista a.nuevo b { font-weight: 700; }
+.rev-lista a.on { border-color: var(--rosa); background: var(--rosa-suave, #fbeef1); }
+.rev-leer { min-width: 0; } .rev-leer h2 { margin: 0 0 10px; font-size: 20px; }
+.rev-carta { width: 100%; height: 78vh; border: 1px solid #eee5df; border-radius: 14px; background: #fff; }
+.rev-texto { white-space: pre-wrap; background: #fff; border: 1px solid #eee5df; border-radius: 14px; padding: 18px; font: inherit; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .rev-rejilla, .rev-buzon { grid-template-columns: minmax(0, 1fr); } .rev-lista { max-height: 34vh; } }

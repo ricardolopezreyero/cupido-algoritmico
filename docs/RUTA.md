@@ -77,7 +77,7 @@ Todo lo que falta para pasar del demo a **un millón de personas buscando pareja
 - [x] **Enlace mágico por correo** (hecho; ver arriba).
 - [x] **Correos (4 oct 2026):** remitente `cupido@capitaltorreon.com` (dominio verificado en Resend). Plantilla única en `src/correos.js` y ocho correos: enlace para entrar, bienvenida, entraste al matching, coincidencia nueva, puerta abierta, mensaje nuevo (solo si no está en línea, máximo uno por hora por charla), te compartió parte de su perfil, recordatorio de cuestionario a los 2 días (cron diario 16:00 UTC, una sola vez). Registro en tabla `correos`; la persona puede apagar los avisos en Privacidad y pausa (los de acceso siempre llegan). Admin: `POST /api/admin/correos/muestra {para}` manda la serie completa.
 - [ ] **Proteger el admin** con Cloudflare Access (código al correo, sin escribir login) y roles: operación del matching ≠ moderación de artículos.
-- [ ] **Separar el pool demo del real.** Las cuentas reales ya nacen en `pool = real` y "Reiniciar demo" las respeta, pero el motor todavía las cruza con las 20 personas ficticias (útil para probar; hay que apagarlo antes de abrir).
+- [x] **Separar el mundo de verdad del inventado.** Una persona real nunca se cruza con alguien ficticio, ni de la demo ni de la gente sintética (`aparte`, `src/datos.js`; lo vigila `scripts/pruebas-sinteticos.mjs`).
 
 ### Privacidad y datos sensibles
 - [x] **Aviso de privacidad y consentimiento expreso** (16 dic 2026): dos casillas obligatorias y vacías al registrarse, con el aviso corto a la vista. Se confirma con el enlace o el código del correo, y queda constancia de qué texto se aceptó, cuándo y cómo ([LEGAL.md](LEGAL.md)).

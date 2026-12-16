@@ -11,6 +11,7 @@ import { mandar, armar, correoA } from './correos.js';
 import { abrirCharla, borrarCharlasDe } from './charla.js';
 import { SUAVES, ELEMENTO } from '../public/js/elementos.js';
 import { estaVetado, limpiarEllaDe } from './ella.js';
+import { claveDeRevision, esSintetica } from './revision.js';
 import { leerAceptacion, registrarAceptacion, faltaAceptar, heredarBloqueos, VERSION, FALTA } from './legal.js';
 
 export const _RLR = 'Ricardo López Reyero';
@@ -141,20 +142,21 @@ export async function pedirEnlace(env, req, url, correoCrudo, pistaCruda = null,
   const acepta = leerAceptacion(aceptaCruda); if (!acepta) return FALTA;
   const ip = req.headers.get('cf-connecting-ip') || '';
   const ipHash = ip ? await hash(ip + _k) : null;
+  const existe = await env.DB.prepare(`SELECT id, pool FROM personas WHERE correo = ?`).bind(correo).first(), revision = esSintetica(existe); // una cuenta de revisión entra con su código fijo, aunque ya no le toquen más correos
   const n = await env.DB.prepare(`SELECT
       (SELECT COUNT(*) FROM enlaces WHERE correo = ? AND creado > datetime('now', '-1 hour')) AS porCorreo,
       (SELECT COUNT(*) FROM enlaces WHERE ip_hash = ? AND creado > datetime('now', '-1 hour')) AS porIp`).bind(correo, ipHash).first();
-  if (n.porCorreo >= 4 || n.porIp >= 12) return { ok: false, error: 'Ya te mandamos varios enlaces. Revisa tu correo (y el spam) o espera un rato.' };
+  if (n.porCorreo >= 4 || n.porIp >= 12) return revision ? { ok: true, correo, revision } : { ok: false, error: 'Ya te mandamos varios enlaces. Revisa tu correo (y el spam) o espera un rato.' };
   // Una cuenta retirada para siempre no recibe enlace. La respuesta es la misma de siempre: nadie averigua aquí quién fue retirado.
   if (await estaVetado(env, correo)) { await anotar(env, 'acceso', 'Una cuenta retirada intentó entrar', await hash(correo)); return { ok: true, correo }; }
   const token = aleatorio(28), codigo = codigoNuevo();
   await env.DB.prepare(`INSERT INTO enlaces (token, correo, ip_hash, codigo, acepto) VALUES (?, ?, ?, ?, ?)`).bind(token, correo, ipHash, codigo, acepta.en ? JSON.stringify(acepta) : null).run();
   const enlace = new URL(`/entrar/${token}`, url).href;
-  const existe = await env.DB.prepare(`SELECT id FROM personas WHERE correo = ?`).bind(correo).first();
   // quien ya tiene cuenta recibe su enlace con su nombre y lo que le espera adentro
   const c = await armar(env, existe ? await persona(env, existe.id) : null, existe ? 'enlace' : 'bienvenida', { enlace, minutos: MIN_ENLACE, codigo, acepta: !!acepta.en, ...(existe ? {} : { pista: pistaLimpia(pistaCruda) }) });
   const mandado = await mandar(env, { persona: existe?.id || null, para: correo, tipo: existe ? 'enlace' : 'bienvenida', asunto: c.asunto, contenido: c.contenido });
   await anotar(env, 'acceso', existe ? 'Alguien pidió su enlace para entrar' : 'Alguien pidió crear su cuenta', await hash(correo));
+  if (revision) return { ok: true, correo, revision };
   if (mandado === 'sin_remitente') {
     // Solo en desarrollo local se enseña el enlace en pantalla; en producción sin llave no se entra por correo
     if (['localhost', '127.0.0.1'].includes(url.hostname)) return { ok: true, correo, enlace, sinCorreo: true };
@@ -169,6 +171,10 @@ export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor =
   const correo = normalizar(correoCrudo), codigo = String(codigoCrudo || '').replace(/\D/g, '');
   const NO = { ok: false, error: 'Ese código no coincide. Revísalo: son los ocho números del último correo que te mandamos.' };
   if (!correoValido(correo) || codigo.length !== 8) return NO;
+  // Las cuentas sintéticas que le prestamos a quien nos revisa traen un código fijo: es su contraseña (src/revision.js)
+  const fija = await claveDeRevision(env, correo, codigo);
+  if (fija === 'tope') return { ok: false, error: 'Demasiados intentos con esta cuenta por hoy. Entra con el botón del panel de revisión.' };
+  if (fija) { await anotar(env, 'acceso', 'Entraron a una cuenta de revisión', 'con su código'); return { ok: true, sesion: await crearSesion(env, fija, false), nueva: false, completo: true, falta: false }; }
   const dia = (await env.DB.prepare(`SELECT COALESCE(SUM(intentos), 0) AS n FROM enlaces WHERE correo = ? AND creado > datetime('now', '-1 day')`).bind(correo).first()).n;
   if (dia >= INTENTOS_DIA) return { ok: false, error: 'Demasiados intentos con este correo. Por hoy entra abriendo el enlace del correo.' };
   const e = await env.DB.prepare(`SELECT token, codigo, intentos FROM enlaces WHERE correo = ? AND usado IS NULL AND creado > datetime('now', ?) ORDER BY creado DESC, rowid DESC LIMIT 1`).bind(correo, `-${MIN_ENLACE} minutes`).first();

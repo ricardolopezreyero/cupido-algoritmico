@@ -30,6 +30,7 @@ import { mediosDe } from './medios.js';
 import { senalesPara } from './ella.js';
 import { razonesPersona } from '../public/js/motor.js';
 import { avance } from '../public/js/preguntas.js';
+import { alBuzon, esBuzon } from './revision.js';
 import { plantilla, revisar, esc, TONOS, TOPE_CORREO, LIMITE_GMAIL, p, sec, lista, cita, cifras, burbujas, pasos, ficha, chips, aviso } from './correo-diseno.js';
 export { plantilla };
 
@@ -98,7 +99,7 @@ const esHoraDeSilencio = () => { const h = (new Date().getUTCHours() + 18) % 24;
 /* ── envío + registro ────────────────────────────────────────────────────── */
 export async function mandar(env, { persona: pid = null, para, tipo, clave = null, asunto, contenido, cadaMinutos = 0 }) {
   if (!para) return null;
-  if (!env.CORREO_SIMULADO && (!env.RESEND_KEY || !env.FROM_EMAIL)) { console.warn('Sin RESEND_KEY/FROM_EMAIL'); return 'sin_remitente'; }
+  if (!env.CORREO_SIMULADO && !esBuzon(para) && (!env.RESEND_KEY || !env.FROM_EMAIL)) { console.warn('Sin RESEND_KEY/FROM_EMAIL'); return 'sin_remitente'; }
   if (cadaMinutos > 0 && pid) {
     const ya = await env.DB.prepare(`SELECT 1 AS v FROM correos WHERE persona = ? AND tipo = ? AND (clave = ? OR ? IS NULL) AND creado > datetime('now', ?)`).bind(pid, tipo, clave, clave, `-${cadaMinutos} minutes`).first();
     if (ya) return 'reciente';
@@ -106,6 +107,12 @@ export async function mandar(env, { persona: pid = null, para, tipo, clave = nul
   const { html, text, peso } = plantilla(env, contenido);
   // Gmail corta lo que pasa de 102 KB. Ningún correo debería acercarse; si alguno crece, que se sepa antes de que alguien lo reciba cortado.
   if (peso > TOPE_CORREO) await anotar(env, 'sistema', 'Un correo salió más pesado de lo debido', `${tipo} · ${(peso / 1024).toFixed(1)} KB`);
+  // La gente sintética tiene su buzón aquí mismo: lo suyo se entrega sin salir a internet, menos los enlaces para entrar, que sí hacen todo el viaje
+  if (esBuzon(para) && !(env.BUZON_INTERNET && !env.CORREO_SIMULADO && ['enlace', 'prueba'].includes(tipo))) {
+    const entro = await alBuzon(env, para, { de: env.FROM_EMAIL || 'Cupido Algorítmico', asunto, html, texto: text, medio: 'interno' });
+    await env.DB.prepare(`INSERT INTO correos (persona, correo, tipo, clave, asunto, resend_id, estado) VALUES (?, ?, ?, ?, ?, NULL, ?)`).bind(pid, para, tipo, clave, asunto, entro ? 'buzón' : 'error buzón').run();
+    return entro ? 'buzón' : null;
+  }
   // En desarrollo (CORREO_SIMULADO en .dev.vars) el correo se arma y se registra, pero no sale: sirve para probar todo el camino sin escribirle a nadie
   if (env.CORREO_SIMULADO) { await env.DB.prepare(`INSERT INTO correos (persona, correo, tipo, clave, asunto, resend_id, estado) VALUES (?, ?, ?, ?, ?, NULL, 'simulado')`).bind(pid, para, tipo, clave, asunto).run(); return 'simulado'; }
   // la baja con un clic, como la piden los buzones (Gmail, Apple): mejora que el correo llegue a la bandeja y no al spam

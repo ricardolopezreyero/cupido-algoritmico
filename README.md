@@ -16,7 +16,7 @@ Te registras, respondes 43 preguntas una sola vez, y no pasa nada más. No hay s
 |---|---|
 | **Entrar** · `/entrar` | Sin contraseñas. Con tu correo te mandamos un enlace mágico (vale 20 minutos, un solo uso); si no tienes cuenta, se crea con ese correo. O la **cuenta demo a un clic** (`/demo`): entras al tablero de Diego, una persona ficticia, con el interruptor "cuenta demo" encendido que no se apaga: si lo tocas, te invita a crear tu cuenta. |
 | **Tablero de la persona** · `/persona` | Menú lateral: inicio con camino y logros, coincidencias de 90 % hacia arriba, aceptaciones, avisos, lo que más pesa, sus respuestas por categoría, privacidad, pausa y cerrar sesión. |
-| **Panel administrativo** · `/admin` | Cifras, matriz 10 × 10, vetos explicados, el cálculo de cada par en las dos direcciones, puertas, corrida del matching por fases, laboratorio de pesos, artículos y bitácora en vivo. |
+| **Panel administrativo** · `/admin` | Cifras, matriz completa, vetos explicados, el cálculo de cada par en las dos direcciones, puertas, corrida del matching por fases, laboratorio de pesos, artículos y bitácora en vivo. |
 | **Artículos** · `/articulos` | Cualquiera publica sin crear cuenta. |
 | **Compartir** · `/compartir` | Todo para hablar de Cupido: 325 frases en la medida de Instagram, Facebook, TikTok y YouTube (entre ellas, 50 «verdades incómodas» con su fuente), la cuenta completa en orden de publicación, 154 videos verticales (sin audio o con música), mensajes de WhatsApp, código para páginas, la marca y los paquetes para bajarlo todo. La misma sección vive en el tablero, con la liga personal. |
 | **Cuestionario** · `/cuestionario` | Las 43 preguntas conectadas a tu cuenta: autoguardado y el motor te cruza al terminar. |
@@ -69,6 +69,7 @@ Detalle completo, incluida la revisión de lo sexual y lo espiritual: **[MODELO.
 - `public/js/preguntas.js` — el cuestionario v2 (fuente única de verdad).
 - `public/js/motor.js` — el motor de compatibilidad v2 (lo usan el servidor y el navegador).
 - `src/` — Worker de Cloudflare: API, base de datos D1, puertas, avisos, artículos.
+- `seed/sinteticos/` — 60 personas sintéticas de Guadalajara (30 parejas que solo coinciden entre sí). Detalle en `docs/SINTETICOS.md`.
 - `public/` — landing, panel de personas, panel admin, cuestionario, editor de artículos.
 - `seed/` — las 20 personas ficticias (respuestas estructuradas + textos) y los artículos iniciales.
 - `scripts/probar-motor.mjs` — imprime la matriz 10 × 10 y el detalle de cualquier par.

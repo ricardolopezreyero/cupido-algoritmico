@@ -83,7 +83,7 @@
     <section class="tarjeta entrar-demo">
       <span class="chip ambar">Demo · datos ficticios</span>
       <h2>Ver la cuenta demo</h2>
-      <p class="sub">Entras al tablero de Diego, una de las 20 personas ficticias. Ves sus coincidencias arriba del 90 %, una puerta abierta con su carta, y una coincidencia que espera su respuesta. Así se vería el tuyo.</p>
+      <p class="sub">Entras al tablero de Diego, una de las personas ficticias. Ves sus coincidencias arriba del 90 %, una puerta abierta con su carta, y una coincidencia que espera su respuesta. Así se vería el tuyo.</p>
       <a class="boton boton-oscuro" href="/demo" id="btn-demo">Entrar al demo, sin registro →</a>
       <p class="nota-entrar">Un clic. Sin correo, sin cuenta.</p>
     </section>
@@ -119,14 +119,14 @@ $('#f-correo').onsubmit = async (e) => {
     let pista = null; try { const L = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); if (L.genero && L.hecho && Date.now() - Date.parse(L.fecha) < 3600000) pista = { genero: L.genero, busca: L.busca || [] }; } catch {}
     const r = await api('/api/entrar', { correo, pista, acepto });
     await legal.recordar(correo);
-    $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2>
-      <p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y entras directo.</p>
+    $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">${r.revision ? '🔑' : '📬'}</div><h2>${r.revision ? 'Escribe tu código' : 'Revisa tu correo'}</h2>
+      <p>${r.revision ? `<b>${esc(r.correo)}</b> es una cuenta de revisión. Su código de ocho números está en el panel que te dimos.<br><span lang="en">This is a review account: type the 8-digit code from your panel.</span>` : `Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y entras directo.`}</p>
       <form id="f-codigo" class="codigo-caja" novalidate>
-        <label for="codigo"><b>¿El enlace abrió en otro lado?</b> Pasa con la app instalada en el teléfono. Escribe aquí el código de ocho números que viene en ese mismo correo:</label>
+        <label for="codigo">${r.revision ? '<b>Código de acceso · Access code</b>' : '<b>¿El enlace abrió en otro lado?</b> Pasa con la app instalada en el teléfono. Escribe aquí el código de ocho números que viene en ese mismo correo:'}</label>
         <div class="codigo-fila"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="9" placeholder="0000 0000" aria-label="Código de ocho números"><button class="boton" type="submit" id="btn-codigo">Entrar</button></div>
         <p class="nota-entrar" id="codigo-msg" style="text-align:left;margin:8px 0 0" aria-live="polite"></p>
       </form>
-      <p class="nota-entrar">¿No llega? Revisa el spam. El enlace y el código valen 20 minutos.</p>
+      ${r.revision ? '' : '<p class="nota-entrar">¿No llega? Revisa el spam. El enlace y el código valen 20 minutos.</p>'}
       ${r.sinCorreo ? `<div class="tarjeta" style="margin-top:14px;padding:14px;background:var(--ambar-suave);border-color:#f0dcb8"><b>Modo desarrollo</b>: no hay llave de correo, así que aquí está tu enlace:<br><a href="${esc(r.enlace)}">${esc(r.enlace)}</a></div>` : ''}
       <p style="margin-top:18px"><button class="enlace" id="otra-vez">Usar otro correo</button></p></div>`;
     $('#otra-vez').onclick = () => location.replace('/entrar');

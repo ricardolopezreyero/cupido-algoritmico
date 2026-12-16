@@ -25,13 +25,14 @@ import { espacioDe, empezarSubida, subirParte, subirVista, terminarSubida, cance
 import { quienGtm, verGtm, marcarTarea, DOMINIOS_CASA } from './gtm.js';
 import { guardarPostulacion, avisoPostulacion, aQuienAvisar } from './ceo.js';
 import { listarCandidatos, moverCandidato, agregarCandidato } from './candidatos.js';
+import { paginaBuzon, paginaPanel, recibirCorreo, esSintetica } from './revision.js';
 import { faltaAceptar, registrarAceptacion, leerAceptacion, FALTA, misDatos, borrarCuenta, pedirDerecho, limpiarLoViejo, QUE_PIDE } from './legal.js';
 import { avisoDerecho, avisoBorrada, avisoRenovacion } from './legal-correos.js';
 import { mandar as correoSuelto } from './correos.js';   // un correo que no sale del catálogo: el aviso a quien administra
 import { esHombre, esAdmin, ponerControl, cerrarPuerta, bloquear, desbloquear, agregarEvitar, quitarEvitar, seguridadAdmin, accionAdmin } from './ella.js';
 export { CharlaViva } from './viva.js'; // el objeto durable de la charla en vivo (debe exportarse desde el módulo principal)
 import { cruzarTodos, UMBRAL } from '../public/js/motor.js';
-import { personas } from './datos.js';
+import { personas, aparte, ficticia } from './datos.js';
 import MANIFIESTO from '../MANIFIESTO.md';
 import README from '../README.md';
 import PREGUNTAS from '../PREGUNTAS.md';
@@ -88,6 +89,8 @@ export default {
     const reales = (await env.DB.prepare(`SELECT id FROM personas WHERE pool = 'real' AND correo IS NOT NULL AND completo = 1`).all()).results;
     for (const f of reales) { const P = await persona(env, f.id); let aj = {}; try { aj = JSON.parse(P.ajustes || '{}'); } catch {} const rev = aj.precio_revisado ? Date.parse(aj.precio_revisado) : Date.parse(P.creada + 'Z'); if (Date.now() - rev >= REVISION_DIAS * 86400000) await correoA(env, P, 'revision', {}, { cadaMinutos: 60 * 24 * (REVISION_DIAS - 1) }); }
   },
+  // Lo que llega a alias@cupido.capitaltorreon.com: el buzón de cada persona sintética (src/revision.js)
+  async email(mensaje, env) { await asegurar(env); await recibirCorreo(mensaje, env); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const ruta = url.pathname.replace(/\/$/, '') || '/';
@@ -122,8 +125,10 @@ export default {
         const r = await entrarRevision(env, x[1]);
         if (!r) return irA('/entrar?error=inválido', url);
         await recalcularTodo(env, { soloId: r.persona, avisar: true, motivo: 'revisión' });
-        return irA('/persona', url, cookieSesion(r.sesion, url));
+        return irA(url.searchParams.get('ir') === 'buzon' ? '/buzon' : '/persona', url, cookieSesion(r.sesion, url));
       }
+      if ((x = ruta.match(/^\/revision\/panel\/([a-z0-9]{20,40})$/))) return await paginaPanel(env, x[1]); // el panel de quien nos revisa: las 60 personas sintéticas
+      if (ruta === '/buzon') { const q = await quien(env, req); return esSintetica(q?.P) ? await paginaBuzon(env, q.P, url) : irA(q ? '/persona' : '/entrar', url); }
       if ((x = ruta.match(/^\/entrar\/([a-z0-9]{20,40})$/))) {
         const inv = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cupido_inv=([a-z0-9]{5,12})/)?.[1] || null;
         const r = await canjearEnlace(env, x[1], inv, paginaDe(req));
@@ -523,8 +528,8 @@ async function api(req, env, ctx, url) {
     // Pesos base alternos: vista previa, no guarda nada
     const b = await leerJson(req);
     const base = Object.fromEntries(Object.entries(b.base || {}).map(([k, v]) => [k, Math.max(0, Math.min(40, Number(v) || 0))]));
-    const act = (await personas(env)).filter((p) => p.estado === 'activa' && p.completo && (admin || p.pool === 'demo'));   // sin cuenta administradora, solo la demo
-    const pares = cruzarTodos(act, { base });
+    const act = (await personas(env)).filter((p) => p.estado === 'activa' && p.completo && (admin || ficticia(p)));   // sin cuenta administradora, solo la gente inventada
+    const de = new Map(act.map((p) => [p.id, p])), pares = cruzarTodos(act, { base }).filter((p) => !aparte(de.get(p.a), de.get(p.b)));
     return json({ pares: pares.map((p) => ({ a: p.a, b: p.b, pct: p.pct, sinVeto: p.sinVeto, veto: p.veto })), arriba: pares.filter((p) => p.pct >= UMBRAL).length });
   }
   if (ruta === '/api/admin/articulos' && metodo === 'GET') {

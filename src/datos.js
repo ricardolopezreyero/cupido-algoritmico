@@ -22,6 +22,7 @@ import { ESQUEMA_GTM } from './gtm.js';
 import { ESQUEMA_DICTADO } from './dictado.js';
 import { ESQUEMA_VOCES, misVoces, vocesPara } from './voces.js';
 import { ESQUEMA_ELLA, filtroElla, ajustesDe, manda, control, senalesPara, vistaElla } from './ella.js';
+import { ESQUEMA_REVISION } from './revision.js';
 import { ESQUEMA_LEGAL, MIGRAR_LEGAL } from './legal.js';
 
 export const _RLR = 'Ricardo López Reyero';
@@ -72,6 +73,7 @@ const ESQUEMA = [
   ...ESQUEMA_DICTADO,
   ...ESQUEMA_VOCES,
   ...ESQUEMA_LEGAL,
+  ...ESQUEMA_REVISION,
   `CREATE INDEX IF NOT EXISTS idx_pares_pct ON pares(pct)`,
   `CREATE INDEX IF NOT EXISTS idx_avisos_persona ON avisos(persona, leido)`,
   `CREATE INDEX IF NOT EXISTS idx_articulos_estado ON articulos(estado, creado)`,
@@ -123,8 +125,12 @@ export async function personas(env, { soloActivas = false } = {}) {
 }
 export async function persona(env, id) { return fila(await env.DB.prepare(`SELECT * FROM personas WHERE id = ?`).bind(id).first()); }
 const clave = (x, y) => (x < y ? [x, y] : [y, x]);
+// Hay dos mundos y nunca se tocan: el de las personas de verdad y el de la gente inventada (la demo, la sintética que le
+// prestamos a quien nos revisa y las cuentas de revisión de antes). A una persona real jamás le aparece alguien que no existe.
+export const deVerdad = (P) => P.pool === 'real' && P.origen !== 'revision';
+export const ficticia = (P) => P.pool === 'demo' || P.pool === 'sintetico';
 // En la bitácora, quién le dijo que sí o que no a quién solo se escribe si los dos son ficticios: «nadie se entera de un no» también vale para el equipo
-const quienes = (P, O, flecha, pct) => (P.pool === 'demo' && O.pool === 'demo' ? `${P.nombre} ${flecha} ${O.nombre} (${pct} %)` : `${pct} %`);
+const quienes = (P, O, flecha, pct) => (ficticia(P) && ficticia(O) ? `${P.nombre} ${flecha} ${O.nombre} (${pct} %)` : `${pct} %`);
 
 /* ── siembra del demo ─────────────────────────────────────────────────────── */
 async function sembrarDemo(env) {
@@ -189,10 +195,9 @@ async function guardarPares(env, lista) {
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
 }
 
-// Las cuentas de revisión (origen 'revision': las que se le dan a Meta para que vea cómo funciona Cupido) son de nuestro
-// equipo y nunca se cruzan con una persona real: solo entre ellas y con el demo. Así nadie de fuera ve a alguien de verdad.
-const deRevision = (P) => P.origen === 'revision';
-const aparte = (A, B) => (deRevision(A) && B.pool === 'real' && !deRevision(B)) || (deRevision(B) && A.pool === 'real' && !deRevision(A));
+// ¿Este par no debe existir? Nunca se cruza alguien de verdad con alguien inventado. Y lo que un visitante crea al azar en la
+// demo (origen 'cuestionario') no se le aparece a la gente sintética: quien nos revisa ve siempre las mismas parejas.
+export const aparte = (A, B) => deVerdad(A) !== deVerdad(B) || (A.pool !== B.pool && [A, B].some((x) => x.pool === 'demo' && x.origen === 'cuestionario') && [A, B].some((x) => x.pool === 'sintetico'));
 // Cruza todo lo que corresponda. Si `soloId`, solo los pares de esa persona.
 export async function recalcularTodo(env, { soloId = null, avisar = true, motivo = 'cambio' } = {}) {
   const todas = await personas(env, { soloActivas: true });
@@ -386,7 +391,7 @@ export async function vistaPersona(env, P) {
 
   const miAlbum = await albumDe(env, P.id, { mio: true });
   return {
-    persona: { id: P.id, nombre: P.nombre, nombreCorto: P.nombre === 'Sin nombre' ? '' : P.nombre.split(' ')[0], edad: P.edad, ciudad: etiqueta('ciudad', P.r.ciudad), genero: P.genero, color: P.color, pool: P.pool, estado: P.estado, completo: !!P.completo, avance: avance(P.r), origen: P.origen, correo: P.pool === 'real' ? P.correo || null : null },
+    persona: { id: P.id, nombre: P.nombre, nombreCorto: P.nombre === 'Sin nombre' ? '' : P.nombre.split(' ')[0], edad: P.edad, ciudad: etiqueta('ciudad', P.r.ciudad), genero: P.genero, color: P.color, pool: P.pool, estado: P.estado, completo: !!P.completo, avance: avance(P.r), origen: P.origen, correo: P.pool === 'demo' ? null : P.correo || null },
     pool: { delOtroLado: delOtroLado.length, compatibles: pares.filter((x) => !x.veto).length, evaluados: pares.length },
     coincidencias, masCerca,
     dejanFuera: Object.values(dejanFuera),
@@ -419,7 +424,7 @@ export async function codigoDe(env, P) {
    ═══════════════════════════════════════════════════════════════════════════ */
 // El panel se puede ver sin sesión, pero entonces solo enseña el mundo de la demo: las personas ficticias, sus cruces y sus puertas.
 // Las cuentas de verdad (nombres, respuestas, coincidencias) piden una cuenta administradora. `admin` lo decide quien llama.
-const soloDemo = (admin) => (p) => admin || p.pool === 'demo';
+const soloDemo = (admin) => (p) => admin || ficticia(p);
 // Lo íntimo de una persona de verdad no se enseña en el panel, tampoco a una cuenta administradora: solo lo lee el motor.
 // Es lo que se le promete antes de contestar. Las personas ficticias de la demo sí se ven completas, para enseñar cómo funciona.
 const INTIMAS = new Set(PARTES.filter((p) => ELEMENTO.intimidad.q.includes(p.n)).map((p) => p.id));
@@ -454,13 +459,13 @@ export async function vistaAdmin(env, admin = false) {
   });
   const dolorosos = pares.filter((p) => p.veto).sort((x, y) => y.sin_veto - x.sin_veto).slice(0, 8).map((p) => {
     const det = JSON.parse(p.detalle);
-    return { a: p.a, b: p.b, nombreA: nom(p.a), nombreB: nom(p.b), sinVeto: p.sin_veto, vetos: det.vetos.map((v) => vetoTxt(v, porId.get(p.a)?.pool === 'demo' && porId.get(p.b)?.pool === 'demo')) };
+    return { a: p.a, b: p.b, nombreA: nom(p.a), nombreB: nom(p.b), sinVeto: p.sin_veto, vetos: det.vetos.map((v) => vetoTxt(v, ficticia(porId.get(p.a)) && ficticia(porId.get(p.b)))) };
   });
   const filasPersonas = todas.map((P) => {
     const mis = pares.filter((x) => x.a === P.id || x.b === P.id);
     const arriba = mis.filter((x) => x.pct >= UMBRAL).map((x) => x.pct).sort((a, b) => b - a);
     const { w } = pesos(P);
-    return { id: P.id, nombre: P.nombre, edad: P.edad, ciudad: etiqueta('ciudad', P.r.ciudad), genero: P.genero, color: P.color, origen: P.origen, estado: P.estado, completo: !!P.completo,
+    return { id: P.id, nombre: P.nombre, edad: P.edad, ciudad: etiqueta('ciudad', P.r.ciudad), genero: P.genero, color: P.color, pool: P.pool, origen: P.origen, estado: P.estado, completo: !!P.completo,
       fe: etiqueta('fe', P.r.fe), hijos: etiqueta('hijos', P.r.hijos), coincidencias: arriba, mejorBajo: Math.max(0, ...mis.filter((x) => x.pct < UMBRAL && !x.veto).map((x) => x.pct)),
       vetados: mis.filter((x) => x.veto).length, q: calidad(P), pesoSexual: Math.round(w.intimidad * 100), pesoEspiritual: Math.round(w.espiritual * 100), avance: avance(P.r).pct };
   });
@@ -510,7 +515,7 @@ export async function detallePersona(env, id, admin = false) {
   const nombres = new Map((await env.DB.prepare(`SELECT id, nombre, color, pool FROM personas`).all()).results.filter(soloDemo(admin)).map((p) => [p.id, p]));
   const pares = (await env.DB.prepare(`SELECT a, b, pct, sin_veto, veto, detalle FROM pares WHERE a = ? OR b = ? ORDER BY pct DESC, sin_veto DESC`).bind(id, id).all()).results.filter((x) => nombres.has(x.a) && nombres.has(x.b));
   return {
-    id: P.id, nombre: P.nombre, edad: P.edad, genero: P.genero, color: P.color, bio: P.bio, origen: P.origen, estado: P.estado,
+    id: P.id, nombre: P.nombre, edad: P.edad, genero: P.genero, color: P.color, bio: P.bio, pool: P.pool, origen: P.origen, estado: P.estado,
     vida: (() => { try { return JSON.parse(P.vida || 'null'); } catch { return null; } })(),
     respuestas: P.pool === 'demo' ? P.r : sinLoIntimo(P.r), reservadas: P.pool === 'demo' ? [] : ELEMENTO.intimidad.q,
     lectura: P.l, avance: avance(P.r), pesos: pesosReservados(P), q: calidad(P),
@@ -539,7 +544,7 @@ export async function correrFase(env, fase, admin = false) {
   const pares = [];
   for (let i = 0; i < activas.length; i++) for (let j = i + 1; j < activas.length; j++) {
     const [A, B] = activas[i].id < activas[j].id ? [activas[i], activas[j]] : [activas[j], activas[i]];
-    if (esCandidato(A, B)) pares.push(cruzar(A, B));
+    if (esCandidato(A, B) && !aparte(A, B)) pares.push(cruzar(A, B));
   }
   if (fase === 2) {
     const tipos = {};

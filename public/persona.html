@@ -125,6 +125,7 @@ async function tablero() {
   tomarVoces(); dictarTodo(document.body, { api, avisar });
   V.ajustes = { ...(V.ajustes || {}), ...aplicarEstilo(V.ajustes || (() => { try { return JSON.parse(localStorage.getItem('cupido.estilo') || '{}'); } catch { return {}; } })()) };
   const ds = $('#demo-switch'); ds.hidden = !V.sesion.demo; ds.onclick = abrirModalCuenta;
+  if (V.persona.pool === 'sintetico') document.body.insertAdjacentHTML('afterbegin', `<div class="cinta-sintetica"><span>🧪 <b>Persona sintética</b> de nuestro equipo, con fotos hechas con IA. No se cruza con nadie real.</span><a href="/buzon">Ver su buzón</a></div>`);
   contarVisita();
   ir(location.hash.slice(1) || 'inicio');
   escucharCharlas();

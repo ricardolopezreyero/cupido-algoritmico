@@ -370,7 +370,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em
 .duo { display: inline-flex; }
 .duo .avatar { border: 2px solid #fff; }
 .duo .avatar + .avatar { margin-left: -10px; }
-.matriz-caja { overflow-x: auto; }
+.matriz-caja { overflow: auto; max-height: 78vh; }
+.matriz tbody th, .matriz thead th:first-child { position: sticky; left: 0; z-index: 3; background: var(--blanco); } .matriz thead th { position: sticky; top: 0; z-index: 3; background: var(--blanco); } .matriz thead th:first-child { z-index: 4; }
 .matriz { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
 .matriz th { font: 600 12px var(--sans); color: var(--tinta-2); padding: 4px; white-space: nowrap; }
 .matriz th.col { writing-mode: vertical-rl; transform: rotate(180deg); height: 110px; text-align: left; }
@@ -1946,3 +1947,7 @@ html[data-priv~="fotos"] .pase-texto, html[data-priv~="fotos"] .al-dicen > div {
 .ley-indice { columns: 2; column-gap: 28px; font-size: 14.5px; padding-left: 20px !important; margin: 20px 0 0 !important; } @media (max-width: 560px) { .ley-indice { columns: 1; } }
 .ley-tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; margin: 8px 0 16px; } .ley-tabla th, .ley-tabla td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--linea); } .ley-tabla th { color: var(--tinta); }
 @media (max-width: 560px) { .ley-tabla thead { display: none; } .ley-tabla tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--linea); } .ley-tabla td { display: block; border: 0; padding: 2px 0; } }
+
+/* La cinta de las cuentas sintéticas: quien revisa (y cualquiera de la casa) sabe siempre que esta persona no existe · RLR */
+.cinta-sintetica { display: flex; gap: 6px 16px; align-items: center; justify-content: center; flex-wrap: wrap; background: var(--ambar-suave); border-bottom: 1px solid #f0dcb8; padding: 8px 16px; font-size: 13.5px; color: #6b4a1e; text-align: center; }
+.cinta-sintetica a { color: #8a5a12; font-weight: 600; }

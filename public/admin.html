@@ -31,7 +31,7 @@
     <a class="marca" href="/"><span class="corazon">💘</span><b>Cupido Algorítmico</b></a>
     <nav id="nav">
       <a href="#resumen" data-s="resumen"><span class="ico">📊</span>Resumen</a>
-      <a href="#matriz" data-s="matriz"><span class="ico">🧮</span>Matriz 10 × 10</a>
+      <a href="#matriz" data-s="matriz"><span class="ico">🧮</span>Matriz</a>
       <a href="#coincidencias" data-s="coincidencias"><span class="ico">💘</span>Coincidencias</a>
       <a href="#personas" data-s="personas"><span class="ico">👥</span>Personas</a>
       <a href="#puertas" data-s="puertas"><span class="ico">🚪</span>Puertas</a>
@@ -199,7 +199,7 @@ const SECCIONES = {
         <td data-l="≥ ${D.motor.umbral} %">${p.coincidencias.length ? p.coincidencias.map((n) => `<span class="chip">${n}</span>`).join(' ') : '<span class="chip gris">silencio</span>'}</td>
         <td data-l="Más cerca">${p.mejorBajo || '—'}</td><td data-l="Claridad" title="Qué tan bien lo conoce el algoritmo (calidad Q ${p.q})">${Math.round(((p.q - 0.85) / 0.15) * 100)} %</td>
         <td data-l="Peso íntimo · fe">${p.pesoSexual} % · ${p.pesoEspiritual} %</td>
-        <td data-l="Panel"><a class="enlace" href="/persona?id=${p.id}">Ver su panel</a></td></tr>`).join('')}
+        <td data-l="Panel">${p.pool === 'demo' ? `<a class="enlace" href="/persona?id=${p.id}">Ver su panel</a>` : `<a class="enlace" href="#" data-persona="${p.id}">Ver su ficha</a>`}</td></tr>`).join('')}
       </tbody></table></section>`;
   },
 
@@ -498,8 +498,9 @@ async function verPersona(id) {
   const w = Object.entries(p.pesos.w).sort((a, b) => b[1] - a[1]);
   abrirCajon(`
     <div style="display:flex;gap:14px;align-items:center">${avatar(p.nombre, p.color, 'xl')}<div><h2 style="margin:0;font-size:28px">${esc(p.nombre)}</h2>
-      <div style="color:var(--gris)">${p.edad || '—'} años · ${esc(etiqueta('ciudad', r.ciudad))} · ${p.origen === 'demo' ? 'persona ficticia del demo' : 'llegó por el cuestionario'}</div>
-      <div class="acciones" style="margin-top:8px"><a class="boton boton-chico" href="/persona?id=${p.id}">Ver su panel</a><button class="boton boton-claro boton-chico" id="btn-estado">${p.estado === 'pausada' ? 'Reactivar' : 'Pausar perfil'}</button></div></div></div>
+      <div style="color:var(--gris)">${p.edad || '—'} años · ${esc(etiqueta('ciudad', r.ciudad))} · ${p.pool === 'sintetico' ? 'persona sintética: texto nuestro, fotos hechas con IA' : p.origen === 'demo' ? 'persona ficticia del demo' : 'llegó por el cuestionario'}</div>
+      <div class="acciones" style="margin-top:8px">${p.pool === 'demo' ? `<a class="boton boton-chico" href="/persona?id=${p.id}">Ver su panel</a>` : ''}<button class="boton boton-claro boton-chico" id="btn-estado">${p.estado === 'pausada' ? 'Reactivar' : 'Pausar perfil'}</button></div></div></div>
+    ${p.pool === 'sintetico' ? `<img src="/img/sinteticos/${p.id}.jpg" width="480" height="270" alt="Foto hecha con IA de ${esc(p.nombre)}, una persona sintética" style="width:100%;max-width:480px;height:auto;border-radius:14px;margin-top:16px;display:block">` : ''}
     ${p.bio ? `<p style="margin:16px 0 0;color:var(--tinta-2)">${esc(p.bio)}</p>` : ''}
     ${p.vida && Object.keys(p.vida).length ? `<div class="tarjeta" style="margin-top:16px"><h3 style="margin:0 0 8px">Cómo se ve a sí misma hoy</h3><div class="barras">${AREAS_VIDA.filter((a) => p.vida[a.id] != null).map((a) => `<div class="barra-fila" style="grid-template-columns:130px 1fr 44px"><span>${a.i} ${a.n}</span><div class="pista"><div class="relleno" style="width:${p.vida[a.id]}%"></div></div><b>${p.vida[a.id]} %</b></div>`).join('')}</div></div>` : ''}
     <div class="rejilla-2" style="margin-top:16px">
