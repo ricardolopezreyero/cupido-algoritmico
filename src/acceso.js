@@ -11,6 +11,7 @@ import { mandar, armar, correoA } from './correos.js';
 import { abrirCharla, borrarCharlasDe } from './charla.js';
 import { SUAVES, ELEMENTO } from '../public/js/elementos.js';
 import { estaVetado, limpiarEllaDe } from './ella.js';
+import { leerAceptacion, registrarAceptacion, faltaAceptar, heredarBloqueos, VERSION, FALTA } from './legal.js';
 
 export const _RLR = 'Ricardo López Reyero';
 const _k = 'EYE', _rev = 181218;
@@ -133,9 +134,11 @@ async function limpiarDemo(env) {
 // Solo se toma la voz (tres textos fijos). El nombre no: todavía no sabemos que ese correo sea suyo.
 const pistaLimpia = (x) => (x && typeof x === 'object' && ['mujer', 'hombre'].includes(x.genero)
   ? { genero: x.genero, busca: (Array.isArray(x.busca) ? x.busca : []).filter((b) => typeof b === 'string' && /^[a-z]{3,12}$/.test(b)).slice(0, 4) } : null);
-export async function pedirEnlace(env, req, url, correoCrudo, pistaCruda = null) {
+export async function pedirEnlace(env, req, url, correoCrudo, pistaCruda = null, aceptaCruda = null) {
   const correo = normalizar(correoCrudo);
   if (!correoValido(correo)) return { ok: false, error: 'Ese correo no se ve bien. Revísalo.' };
+  // Sin las dos casillas no hay enlace ni se guarda el correo. Quien dice que ya las marcó antes («ya») recibe su enlace, y si no consta se le piden al entrar
+  const acepta = leerAceptacion(aceptaCruda); if (!acepta) return FALTA;
   const ip = req.headers.get('cf-connecting-ip') || '';
   const ipHash = ip ? await hash(ip + _k) : null;
   const n = await env.DB.prepare(`SELECT
@@ -145,11 +148,11 @@ export async function pedirEnlace(env, req, url, correoCrudo, pistaCruda = null)
   // Una cuenta retirada para siempre no recibe enlace. La respuesta es la misma de siempre: nadie averigua aquí quién fue retirado.
   if (await estaVetado(env, correo)) { await anotar(env, 'acceso', 'Una cuenta retirada intentó entrar', await hash(correo)); return { ok: true, correo }; }
   const token = aleatorio(28), codigo = codigoNuevo();
-  await env.DB.prepare(`INSERT INTO enlaces (token, correo, ip_hash, codigo) VALUES (?, ?, ?, ?)`).bind(token, correo, ipHash, codigo).run();
+  await env.DB.prepare(`INSERT INTO enlaces (token, correo, ip_hash, codigo, acepto) VALUES (?, ?, ?, ?, ?)`).bind(token, correo, ipHash, codigo, acepta.en ? JSON.stringify(acepta) : null).run();
   const enlace = new URL(`/entrar/${token}`, url).href;
   const existe = await env.DB.prepare(`SELECT id FROM personas WHERE correo = ?`).bind(correo).first();
   // quien ya tiene cuenta recibe su enlace con su nombre y lo que le espera adentro
-  const c = await armar(env, existe ? await persona(env, existe.id) : null, existe ? 'enlace' : 'bienvenida', { enlace, minutos: MIN_ENLACE, codigo, ...(existe ? {} : { pista: pistaLimpia(pistaCruda) }) });
+  const c = await armar(env, existe ? await persona(env, existe.id) : null, existe ? 'enlace' : 'bienvenida', { enlace, minutos: MIN_ENLACE, codigo, acepta: !!acepta.en, ...(existe ? {} : { pista: pistaLimpia(pistaCruda) }) });
   const mandado = await mandar(env, { persona: existe?.id || null, para: correo, tipo: existe ? 'enlace' : 'bienvenida', asunto: c.asunto, contenido: c.contenido });
   await anotar(env, 'acceso', existe ? 'Alguien pidió su enlace para entrar' : 'Alguien pidió crear su cuenta', await hash(correo));
   if (mandado === 'sin_remitente') {
@@ -173,7 +176,7 @@ export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor =
   if (e.intentos >= INTENTOS_CODIGO) return { ok: false, error: 'Ese código ya no sirve: hubo demasiados intentos. Pide un enlace nuevo.' };
   let igual = e.codigo.length === codigo.length ? 0 : 1; for (let i = 0; i < 8; i++) igual |= e.codigo.charCodeAt(i) ^ codigo.charCodeAt(i); // se compara completo, sin atajos
   if (igual !== 0) { await env.DB.prepare(`UPDATE enlaces SET intentos = intentos + 1 WHERE token = ?`).bind(e.token).run(); await anotar(env, 'acceso', 'Un código de entrada no coincidió', await hash(correo)); return NO; }
-  const r = await canjearEnlace(env, e.token, invitadoPor, pagina);
+  const r = await canjearEnlace(env, e.token, invitadoPor, pagina, 'código del correo');
   return r.ok ? r : { ok: false, error: 'Ese código ya venció. Pide un enlace nuevo.' };
 }
 
@@ -187,7 +190,7 @@ export const paginaDe = (req) => {
   return { pagina: p, anuncio: c.match(/(?:^|;\s*)cupido_anu=([a-z0-9-]{2,60})/)?.[1] || null };
 };
 
-export async function canjearEnlace(env, token, invitadoPor = null, pagina = null) {
+export async function canjearEnlace(env, token, invitadoPor = null, pagina = null, medio = 'enlace del correo') {
   if (!/^[a-z0-9]{20,40}$/.test(String(token))) return { ok: false, motivo: 'inválido' };
   const e = await env.DB.prepare(`SELECT * FROM enlaces WHERE token = ?`).bind(token).first();
   if (!e) return { ok: false, motivo: 'inválido' };
@@ -210,9 +213,13 @@ export async function canjearEnlace(env, token, invitadoPor = null, pagina = nul
       const total = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM personas WHERE invitado_por = ?`).bind(quien).first()).n;
       await correoA(env, await persona(env, quien), 'invitado', { total }); // a quien invitó: alguien llegó por ti
     }
+    await heredarBloqueos(env, e.correo, id); // si ya había borrado una cuenta con este correo, quien lo bloqueó sigue sin cruzarse con esta persona
     await anotar(env, 'acceso', 'Se creó una cuenta nueva', await hash(e.correo));
     P = await env.DB.prepare(`SELECT * FROM personas WHERE id = ?`).bind(id).first();
   } else await anotar(env, 'acceso', 'Alguien entró con su enlace', P.nombre);
+  // Marcó las casillas al pedir el enlace y lo confirmó abriendo lo que llegó a su correo: ahí queda su aceptación
+  let marca = null; try { marca = JSON.parse(e.acepto || 'null'); } catch {}
+  if (marca?.v === VERSION && P.acepto !== VERSION) { await registrarAceptacion(env, P, { marcado: marca.en, medio, ipHash: e.ip_hash }); P.acepto = VERSION; }
   if (pagina?.pagina) {
     let aj = {}; try { aj = JSON.parse(P.ajustes || '{}'); } catch {}
     const nom = pagina.pagina[0].toUpperCase() + pagina.pagina.slice(1);
@@ -223,7 +230,7 @@ export async function canjearEnlace(env, token, invitadoPor = null, pagina = nul
     }
   }
   const sesion = await crearSesion(env, P.id, false);
-  return { ok: true, sesion, nueva, completo: !!P.completo };
+  return { ok: true, sesion, nueva, completo: !!P.completo, falta: faltaAceptar(P, null) };
 }
 
 /* el correo vive en src/correos.js */

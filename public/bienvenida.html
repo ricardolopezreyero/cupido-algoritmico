@@ -178,9 +178,9 @@ function pasos() {
 
     { id: 'regla', eyebrow: 'La regla de la casa',
       t: T('Aquí <em>mandas tú</em>.', 'Aquí <em>manda ella</em>. Y eso te conviene.', 'Aquí <em>manda ella</em>.'),
-      p: T('Cupido está hecho para que tú encuentres a la persona correcta con seguridad, a gusto y en control. Todo lo de la derecha ya es tuyo desde hoy, sin pedirlo. Y hay dos cosas más que puedes dejar listas ahora:',
+      p: T('Cupido está hecho para que tú encuentres a la persona correcta con calma, a gusto y en control. Todo lo de la derecha ya es tuyo desde hoy, sin pedirlo. Y hay dos cosas más que puedes dejar listas ahora:',
         'Un lugar donde ellas se sienten seguras es el único donde una mujer seria contesta en serio, se queda y se deja conocer. Eso es lo que viniste a buscar. A cambio, al entrar aceptas tres cosas. Tócalas para aceptarlas:',
-        'Cupido está hecho para que una mujer encuentre a la persona correcta, segura y en control. Si ella bloquea a un hombre, queda bloqueado; si diez mujeres distintas bloquean al mismo, queda fuera para siempre. Y cualquiera puede cerrar una puerta cuando quiera, sin dar explicaciones. Al seguir, aceptas esta regla.'),
+        'Cupido está hecho para que una mujer encuentre a la persona correcta, a gusto y en control. Si ella bloquea a un hombre, queda bloqueado; si diez mujeres distintas bloquean al mismo, queda fuera para siempre. Y cualquiera puede cerrar una puerta cuando quiera, sin dar explicaciones. Al seguir, aceptas esta regla.'),
       extra: v === 'ella' ? `<div class="bv-ajustes"><button type="button" class="bv-int ${yo.discreta ? 'on' : ''}" id="int-discreta" aria-pressed="${yo.discreta}"><i></i><span><b>🌙 Modo discreta</b><small>Él no ve si estás en línea, cuándo entraste ni si ya leíste.</small></span></button>
         <details class="bv-evitar"><summary>🚫 Hay alguien con quien no quiero cruzarme</summary><div><p>El correo de un ex, de alguien del trabajo, de un familiar. El motor no los cruza contigo, y nadie se entera de que lo pusiste.</p>${real ? '<div class="fila"><input type="email" id="ev-correo" placeholder="su@correo.com" maxlength="254" autocomplete="off"><button type="button" class="boton boton-chico" id="ev-ok">Agregar</button></div><p class="bv-mini" id="ev-res"></p>' : '<p class="bv-mini">Se guarda con tu cuenta. Lo encuentras en tu tablero, en «Aquí mando yo».</p>'}</div></details></div>` : '',
       demo: v === 'ella' ? `<div class="bv-ella" id="bv-ella">${[['🖼️', 'Tu foto, tu voz y tu video: los enseñas tú, cuando quieras'], ['📎', 'Él no te manda fotos ni archivos hasta que tú lo permites'], ['📞', 'No puede llamarte hasta que tú lo autorizas'], ['✋', 'Cinco mensajes sin respuesta, y a él le toca esperar'], ['🚪', 'Cierras la puerta cuando quieras, sin dar motivo'], ['⛔', 'Si bloqueas, queda bloqueado']].map(([i, t]) => `<div class="bv-poder"><span>${i}</span>${t}</div>`).join('')}<div class="ella-contador" id="bv-diez"></div><p class="bv-puerta-txt" id="bv-diez-txt">Diez mujeres distintas.</p></div>`
@@ -190,7 +190,7 @@ function pasos() {
       listo: () => v !== 'el' || acepto.every(Boolean), falta: 'Toca las tres para seguir' },
 
     { id: 'limpio', eyebrow: 'La palabra de la casa', t: 'Aquí no hay publicidad. <em>Ni una. Ni la habrá.</em>',
-      p: 'No vendemos tu atención, nadie paga por aparecer primero y tus respuestas no se venden ni se comparten: lo íntimo solo lo lee el motor. Cupido es gratis en 2026 y 2027 y se sostiene con apoyos voluntarios. Nada de lo que se paga compra una ventaja.',
+      p: 'No vendemos tu atención, nadie paga por aparecer primero y tus respuestas no se venden: lo íntimo lo usa el motor para buscarte pareja, y otra persona solo lo ve si tú lo compartes. Cupido es gratis en 2026 y 2027 y se sostiene con apoyos voluntarios. Nada de lo que se paga compra una ventaja.',
       demo: tachados(['📣 Anuncios', '🚀 Pagar por aparecer primero', '🛒 Tus respuestas en venta'], 'Solo tú, tu verdad y quien cruce el 90 % contigo'),
       nota: 'Si algún día ves un anuncio aquí, algo salió muy mal. Avísanos.' },
 

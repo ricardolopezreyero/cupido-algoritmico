@@ -177,7 +177,7 @@ Es la forma estándar de los sistemas de recomendación recíproca: si para uno 
 
 ## Privacidad
 
-- Las respuestas nunca son públicas ni navegables. Lo íntimo solo lo lee el motor.
+- Las respuestas nunca son públicas ni navegables. Lo íntimo lo usa el motor; otra persona solo lo ve si su dueño lo comparte.
 - Antes de la puerta: porcentaje y razones en voz respetuosa. Después de la puerta: carta y, paso a paso, lo demás.
 - Derecho a pausar, editar (recalcula) y borrar todo.
 

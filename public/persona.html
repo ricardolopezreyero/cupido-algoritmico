@@ -76,6 +76,7 @@
     <p class="sub">Con tu correo creamos tu cuenta y te mandamos un enlace para entrar. Sin contraseña. Luego respondes tus 43 preguntas y el motor te cruza.</p>
     <form id="mc-form" novalidate>
       <div class="campo"><label for="mc-correo">Tu correo</label><input id="mc-correo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" maxlength="254"></div>
+      <div id="mc-legal"></div>
       <div class="acciones"><button class="boton" type="submit" id="mc-btn">Crear mi cuenta →</button><button class="boton boton-fantasma" type="button" id="mc-seguir">Seguir en el demo</button></div>
       <p class="nota-entrar" style="text-align:left">El enlace vale 20 minutos y se usa una sola vez.</p>
     </form>
@@ -86,6 +87,7 @@
 <script type="module">
 // RLR · tablero de la persona
 import { $, $$, esc, api, avisar, avatar, anillo, animarAnillos, hace, pronto } from '/js/ui.js';
+import { montarLegal } from '/js/legal.js';
 import { PREGUNTAS, BLOQUES, etiqueta, PARTE, aplica } from '/js/preguntas.js';
 import { AREAS_VIDA, leerVida } from '/js/vida.js';
 import { ELEMENTOS, ELEMENTO, SUAVES, esIntima } from '/js/elementos.js';
@@ -176,13 +178,16 @@ function abrirModalCuenta() {
 const cerrarModalCuenta = () => $('#modal-cuenta').classList.remove('on');
 $('#mc-cerrar').onclick = cerrarModalCuenta; $('#mc-seguir').onclick = cerrarModalCuenta;
 $('#modal-cuenta').onclick = (e) => { if (e.target.id === 'modal-cuenta') cerrarModalCuenta(); };
+const legalCuenta = montarLegal($('#mc-legal'), $('#mc-correo'));
 $('#mc-form').onsubmit = async (e) => {
   e.preventDefault();
   const correo = $('#mc-correo').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) { avisar('Ese correo no se ve bien. Revísalo.'); return; }
+  const acepto = await legalCuenta.listo(); if (!acepto) return;
   const b = $('#mc-btn'); b.disabled = true; b.textContent = 'Mandando…';
   try {
-    const r = await api('/api/entrar', { correo });
+    const r = await api('/api/entrar', { correo, acepto });
+    await legalCuenta.recordar(correo);
     $('#mc-form').hidden = true;
     const l = $('#mc-listo'); l.hidden = false;
     l.innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2><p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Al abrirlo entras a tu propia cuenta y esta sesión demo se cierra.</p>
@@ -624,6 +629,14 @@ const SECCIONES = {
         ${DEMO() ? `<p class="sub">Esta es la <b>cuenta demo</b>: datos ficticios que cualquiera puede ver. Para tener tu propio tablero, crea tu cuenta con tu correo.</p><button class="boton" id="crear-cuenta">Crear mi cuenta</button>`
           : `<p class="sub">Sin contraseña. Cada vez que entres te mandamos un enlace a tu correo; vale 20 minutos y se usa una sola vez.</p><div class="acceso-correo"><span>✉️</span><b>${esc(V.sesion.correo || '')}</b></div>
           <p style="margin:12px 0 0"><a class="boton boton-claro boton-chico" href="#correos">✉️ Elegir de qué me avisan por correo</a></p>`}</section>
+      <section class="tarjeta" id="mis-datos"><h2>Tus datos son tuyos</h2>
+        <p class="sub">Lo que aceptaste, en cristiano: <a href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a> · <a href="/terminos" target="_blank" rel="noopener">Términos y condiciones</a>. Cupido no revisa antecedentes penales: <a href="/terminos#seguridad" target="_blank" rel="noopener">cuídate al conocer a alguien</a>.</p>
+        ${DEMO() ? '<p class="sub">Con tu cuenta, desde aquí te llevas una copia de todo lo tuyo o la borras cuando quieras.</p>' : `
+        <label class="legal-si" style="margin:0 0 14px"><input type="checkbox" id="sw-mejora" ${V.ajustes?.mejora === false ? '' : 'checked'}><span><b>Ayudar a mejorar el motor con mis datos anonimizados.</b> Sin tu nombre, tu correo, tus fotos ni nada que te señale. Si lo apagas, no cambia nada en tu cuenta ni en tus coincidencias.</span></label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="boton boton-claro boton-chico" href="/api/yo/datos" download>⬇ Llevarme mis datos</a><button class="boton boton-fantasma boton-chico" id="btn-borrar">Borrar mi cuenta</button></div>
+        <form id="f-borrar" class="legal-borrar" hidden novalidate><p><b>Se borra de verdad y no se puede deshacer.</b> Se van tus respuestas, tus fotos, tus videos, tu voz y tus mensajes, y tus puertas abiertas se cierran. Si solo quieres un descanso, arriba puedes pausar tu perfil.</p>
+          <div class="campo"><label for="borrar-correo">Para confirmar, escribe tu correo</label><input id="borrar-correo" type="email" autocomplete="off" inputmode="email" maxlength="254"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="boton boton-chico" type="submit" id="borrar-si">Borrar mi cuenta para siempre</button><button class="boton boton-claro boton-chico" type="button" id="borrar-no">Mejor no</button></div></form>`}</section>
       <section class="tarjeta"><h2>Cerrar sesión</h2><p class="sub">Olvida tu sesión en este dispositivo. ${DEMO() ? 'El demo siempre está a un clic en la puerta de entrada.' : 'Para volver, pide un enlace nuevo con tu correo.'}</p>
         <button class="boton boton-oscuro" id="btn-salir">⏻ Cerrar sesión</button></section>`;
   },
@@ -673,6 +686,14 @@ const DESPUES = {
   },
   privacidad() {
     $('#btn-salir').onclick = () => $('#salir').click();
+    const me = $('#sw-mejora'); if (me) me.onchange = async () => { try { const r = await api('/api/yo/ajustes', { mejora: me.checked }); V.ajustes = r.ajustes; avisar(me.checked ? 'Gracias: ayudas a que el motor aprenda' : 'Listo: tus datos quedan fuera de la mejora del motor'); } catch (e) { me.checked = !me.checked; avisar(e.message); } };
+    const fb = $('#f-borrar'); if (fb) {
+      $('#btn-borrar').onclick = () => { fb.hidden = false; $('#borrar-correo').focus(); };
+      $('#borrar-no').onclick = () => { fb.hidden = true; };
+      fb.onsubmit = async (e) => { e.preventDefault(); const b = $('#borrar-si'); b.disabled = true; b.textContent = 'Borrando…';
+        try { await api('/api/yo/borrar', { correo: $('#borrar-correo').value }); try { for (const k of Object.keys(localStorage)) if (k.startsWith('cupido.')) localStorage.removeItem(k); } catch {} location.replace('/entrar?borrada=1'); }
+        catch (err) { b.disabled = false; b.textContent = 'Borrar mi cuenta para siempre'; avisar(err.message, 6000); } };
+    }
     const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta;
     $('#btn-pausa').onclick = async (e) => {
       e.target.disabled = true;
@@ -1405,7 +1426,7 @@ async function pintarPrograma() {
         <div class="montos" data-tipo="fondo">${[99, 299, 999].map((m) => `<button type="button" class="boton boton-claro boton-chico" data-monto="${m}">${pesos(m)}</button>`).join('')}<input type="number" id="monto-fondo" min="${d.minimo}" max="100000" placeholder="otra cantidad" style="max-width:150px"></div>
         <label class="campo" style="margin:10px 0 0"><small>¿Cómo quieres aparecer en la lista de agradecimiento? (opcional, solo tu nombre de pila)</small><input id="nombre-apoyo" maxlength="40" placeholder="${esc(V.persona.nombreCorto || 'Anónimo')}" data-priv="nombre"></label>
         <p class="nota-entrar" style="text-align:left">${d.pagos ? 'Pago seguro con tarjeta. Devoluciones sin preguntas en 15 días.' : 'Los pagos se activan pronto; mientras, lo que más ayuda es compartir.'}</p></section>
-      <section class="tarjeta" style="margin-top:0"><h2>Socio fundador</h2><p class="sub">Cada mes, lo que quieras, cancelable en un clic. Los socios fundadores aparecen con un ✦ en la lista de agradecimiento y reciben cada año el informe de en qué se gastó cada peso.</p>
+      <section class="tarjeta" style="margin-top:0"><h2>Socio fundador</h2><p class="sub"><b>Es un cobro automático: cada mes, el mismo día en que empiezas, por la cantidad que elijas, hasta que lo canceles.</b> Se cancela aquí, en un clic y en el momento, y te avisamos antes de cada cobro. Es un agradecimiento: no da acciones ni parte de la empresa. Los socios fundadores aparecen con un ✦ en la lista de agradecimiento y reciben cada año el informe de en qué se gastó cada peso.</p>
         ${socioHoy ? `<p style="margin:0 0 10px"><b>✦ Eres Socio fundador con ${pesos(socioHoy.monto)} al mes</b>${socioHoy.desde ? `, desde el ${diaApoyo(socioHoy.desde)}` : ''}.${socioHoy.estado === 'past_due' ? ' Tu banco no dejó pasar el último cobro; se vuelve a intentar solo.' : socioHoy.sigue ? ` El siguiente cobro es el ${diaApoyo(socioHoy.sigue)}.` : ''}</p>
         <button type="button" class="boton boton-claro boton-chico" id="baja-socio" data-id="${esc(socioHoy.id)}">Dejar de ser socio</button>
         <p class="nota-entrar" style="text-align:left">Un clic y no se te cobra nada más. No cambia nada en tu cuenta.</p>`
@@ -1861,7 +1882,7 @@ function seccionElla() {
     <section class="tarjeta corona"><h2>La regla</h2>
       <ol class="regla"><li><b>Si ella bloquea, queda bloqueado.</b> Al instante y sin explicaciones.</li><li><b>Si ${L.veto} mujeres distintas bloquean al mismo hombre, queda fuera para siempre.</b></li><li><b>Ella puede decir que sí y después dejar de decirlo.</b> Cerrar la puerta nunca necesita un motivo.</li></ol>
       <p class="sub" style="margin:10px 0 0">Cuando respondas la primera pregunta de tu cuestionario, esta sección se acomoda a ti.</p></section>${evitar}${cita}`;
-  if (mando) return cabeza('Aquí mando yo', 'Cupido está hecho para que tú encuentres a la persona correcta: segura, cómoda y en control.', `<a class="boton boton-claro" href="/ella">Leer las reglas completas</a>`) + `
+  if (mando) return cabeza('Aquí mando yo', 'Cupido está hecho para que tú encuentres a la persona correcta: con calma, a gusto y en control.', `<a class="boton boton-claro" href="/ella">Leer las reglas completas</a>`) + `
     <section class="tarjeta corona"><h2>La regla de la casa</h2>
       <ol class="regla"><li><b>Si tú bloqueas, queda bloqueado.</b> Al instante, sin dar explicaciones.</li><li><b>Si ${L.veto} mujeres distintas bloquean al mismo hombre, queda fuera para siempre.</b></li><li><b>Puedes decir que sí y después dejar de decirlo.</b> Cerrar la puerta nunca necesita un motivo.</li></ol></section>
     <section class="tarjeta"><h2>Antes de que alguien sepa de ti</h2><p class="sub">Dos interruptores que valen para todas tus coincidencias.</p>
@@ -1924,7 +1945,7 @@ function reglasUnaVez() {
   const velo = document.createElement('div'); velo.className = 'modal-velo on';
   velo.innerHTML = `<div class="modal claro" role="dialog"><p class="eyebrow" style="margin:0 0 6px">Las reglas de la casa</p>
     <h2>${mando ? 'Aquí mandas tú.' : 'Aquí manda ella.'}</h2>
-    <p class="sub">${mando ? 'Cupido está hecho para que tú encuentres a la persona correcta: segura, cómoda y en control. Así funciona por dentro:' : 'Cupido está hecho para que ella encuentre a la persona correcta, segura y en control. Un lugar así es el único donde una mujer seria contesta en serio.'}</p>
+    <p class="sub">${mando ? 'Cupido está hecho para que tú encuentres a la persona correcta: con calma, a gusto y en control. Así funciona por dentro:' : 'Cupido está hecho para que ella encuentre a la persona correcta, a gusto y en control. Un lugar así es el único donde una mujer seria contesta en serio.'}</p>
     <ol class="regla"><li><b>Si ${mando ? 'tú bloqueas' : 'ella bloquea'}, queda bloqueado.</b></li><li><b>Si ${L.veto} mujeres distintas bloquean al mismo hombre, queda fuera para siempre.</b></li><li><b>${mando ? 'Puedes' : 'Ella puede'} decir que sí y después dejar de decirlo.</b></li></ol>
     ${hombre ? `<p class="sub" style="margin-top:10px">También: no mandas fotos ni archivos hasta que ella lo permite, y después de ${L.insistencia} mensajes sin respuesta te toca esperar. Que una charla no funcione no es un bloqueo: cualquiera de los dos puede cerrar la puerta sin castigo.</p>` : ''}
     <div class="acciones" style="margin-top:14px"><button class="boton" id="rg-ok">${hombre ? 'Acepto las reglas' : mando ? 'Ver todo lo que yo decido' : 'Entendido'}</button>${hombre ? '<button class="boton boton-fantasma" id="rg-salir">Cerrar sesión</button>' : '<button class="boton boton-fantasma" id="rg-luego">Entendido</button>'}</div></div>`;

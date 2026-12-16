@@ -236,7 +236,7 @@ async function inicio() {
     <div class="navega" style="justify-content:center">
       <button class="boton" id="empezar" style="margin-left:0">${hechas >= PREGUNTAS.length ? 'Revisar mis respuestas →' : empezado ? 'Seguir donde iba →' : 'Empezar →'}</button>
     </div>
-    <p class="nota-entrar">Sin publicidad, nunca. Lo íntimo solo lo lee el motor.</p>
+    <p class="nota-entrar">Sin publicidad, nunca. Lo íntimo solo lo ve otra persona si tú lo compartes. <a href="/privacidad" target="_blank" rel="noopener">Aviso de privacidad</a></p>
   </div>`;
   $('#empezar').onclick = () => {
     nombre = $('#nombre').value.trim();

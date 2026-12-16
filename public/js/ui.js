@@ -10,6 +10,8 @@ export async function api(ruta, datos) {
   const r = await fetch(ruta, datos === undefined ? { headers: { accept: 'application/json' } } : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos) });
   let j = null;
   try { j = await r.json(); } catch { /* sin cuerpo */ }
+  // La cuenta todavía no acepta la versión vigente de los Términos y el Aviso: se le piden una vez y regresa a donde estaba
+  if (r.status === 403 && j?.falta === 'acepto' && location.pathname !== '/aceptar') location.replace(`/aceptar?luego=${encodeURIComponent(location.pathname + location.search)}`);
   if (!r.ok) throw Object.assign(new Error(j?.error || 'Algo falló'), { datos: j, status: r.status });
   try { window.__cupidoAprender?.(j); } catch { /* la privacidad en pantalla nunca rompe una respuesta */ }
   return j;

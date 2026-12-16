@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antes de seguir · Cupido Algorítmico</title>
+<meta name="description" content="Dos casillas y sigues.">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<link rel="canonical" href="https://cupido.capitaltorreon.com/aceptar">
+<meta property="og:title" content="Antes de seguir · Cupido Algorítmico">
+<meta property="og:description" content="Dos casillas y sigues.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cupido Algorítmico">
+<meta property="og:url" content="https://cupido.capitaltorreon.com/aceptar">
+<meta property="og:image" content="https://cupido.capitaltorreon.com/img/compartir/liga.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf7f4">
+<link rel="apple-touch-icon" href="/app/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cupido.css">
+</head>
+<body data-author="RLR">
+<!-- Cupido Algorítmico · Antes de seguir · RLR · Ricardo López Reyero -->
+<header class="barra"><div class="envoltura barra-in">
+  <a class="marca" href="/"><span class="corazon">💘</span><b>Cupido Algorítmico</b></a>
+  <nav class="menu"><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a></nav>
+</div></header>
+
+<main class="envoltura entrar">
+  <section class="tarjeta entrar-correo" style="max-width:560px;margin:34px auto 0">
+    <p class="eyebrow">Una sola vez</p>
+    <h1 style="font-size:30px;margin:0 0 8px">Dos casillas y sigues.</h1>
+    <p class="sub">Pusimos por escrito cómo cuidamos tus datos y las reglas de la casa. Necesitamos tu sí para seguir usando tus respuestas.</p>
+    <form id="f-aceptar" novalidate>
+      <div id="legal"></div>
+      <button class="boton" type="submit" id="btn-aceptar">Aceptar y seguir →</button>
+    </form>
+    <p class="nota-entrar" style="text-align:left;margin-top:18px">¿No estás de acuerdo? <a href="/api/yo/datos" download>Llévate tus datos</a>, <button class="enlace" type="button" id="salir">cierra tu sesión</button> o <button class="enlace" type="button" id="ver-borrar">borra tu cuenta</button>.</p>
+    <form id="f-borrar" class="legal-borrar" hidden novalidate><p><b>Se borra de verdad y no se puede deshacer.</b> Se va todo lo tuyo y tus puertas abiertas se cierran.</p>
+      <div class="campo"><label for="borrar-correo">Para confirmar, escribe tu correo</label><input id="borrar-correo" type="email" autocomplete="off" inputmode="email" maxlength="254"></div>
+      <button class="boton boton-chico" type="submit" id="borrar-si">Borrar mi cuenta para siempre</button></form>
+  </section>
+</main>
+<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca</span><span><a href="/">Inicio</a> · <a href="/bienvenida">Cómo funciona</a> · <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span></div></footer>
+
+<script type="module">
+// RLR · aceptar la versión vigente: solo la ve quien ya tenía cuenta, o todos una vez cuando el texto cambia
+import { $, api, avisar } from '/js/ui.js';
+import { montarLegal } from '/js/legal.js';
+const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
+const pide = new URLSearchParams(location.search).get('luego') || '/persona';
+const luego = /^\/(?![/\\])/.test(pide) && !pide.startsWith('/aceptar') ? pide : '/persona'; // solo a páginas de la casa
+const legal = montarLegal($('#legal'));
+$('#f-aceptar').onsubmit = async (e) => {
+  e.preventDefault(); const acepto = await legal.listo(); if (!acepto) return;
+  const b = $('#btn-aceptar'); b.disabled = true;
+  try { await api('/api/yo/aceptar', { acepto }); location.replace(luego); }
+  catch (err) { if (err.status === 401) return location.replace('/entrar'); avisar(err.message); b.disabled = false; }
+};
+$('#salir').onclick = async () => { try { await api('/api/salir', {}); } catch {} location.replace('/entrar'); };
+$('#ver-borrar').onclick = () => { $('#f-borrar').hidden = false; $('#borrar-correo').focus(); };
+$('#f-borrar').onsubmit = async (e) => {
+  e.preventDefault(); const b = $('#borrar-si'); b.disabled = true;
+  try { await api('/api/yo/borrar', { correo: $('#borrar-correo').value }); location.replace('/entrar?borrada=1'); } catch (err) { b.disabled = false; avisar(err.message, 6000); }
+};
+</script>
+</body>
+</html>

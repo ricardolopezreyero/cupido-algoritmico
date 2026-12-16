@@ -1928,3 +1928,21 @@ html[data-app] .bv-pie { padding-bottom: calc(10px + env(safe-area-inset-bottom)
 html[data-priv~="fotos"] .pase img, html[data-priv~="fotos"] .pase video { filter: blur(44px); }
 html[data-priv~="fotos"] .pase-texto, html[data-priv~="fotos"] .al-dicen > div { filter: blur(8px); }
 /* fin del álbum · RLR */
+
+/* ── lo legal: las dos casillas del registro y las páginas /privacidad, /terminos y /aceptar ── RLR */
+.legal { margin: 0 0 16px; }
+.legal-si { display: flex; gap: 11px; align-items: flex-start; padding: 7px 0; font-size: 14.5px; line-height: 1.45; color: var(--tinta-2); cursor: pointer; text-align: left; font-weight: 400; }
+.legal-si input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--rosa); cursor: pointer; }
+.legal-si.falta { color: var(--rosa-osc); } .legal-si.falta input { outline: 2px solid var(--rosa); outline-offset: 2px; border-radius: 4px; }
+.legal-falta { margin: 4px 0 8px; font-size: 14px; font-weight: 600; color: var(--rosa-osc); }
+.legal-corto { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--gris); text-align: left; }
+.legal-ya { margin: 0 0 16px; font-size: 13.5px; color: var(--gris); text-align: left; }
+.legal-borrar { margin-top: 16px; padding: 16px; border: 1px solid var(--rosa-linea); border-radius: var(--radio-chico); background: var(--rosa-suave); } .legal-borrar p { margin: 0 0 12px; font-size: 14.5px; }
+.ley { max-width: 760px; margin: 0 auto; padding: 34px 20px 60px; font-size: 16.5px; line-height: 1.7; color: var(--tinta-2); }
+.ley h1 { font-size: clamp(30px, 6vw, 42px); margin: 0 0 10px; } .ley h2 { font-size: 24px; margin: 44px 0 10px; scroll-margin-top: 80px; } .ley h3 { font-size: 18px; margin: 24px 0 6px; }
+.ley p { margin: 0 0 13px; } .ley ul, .ley ol { margin: 0 0 14px; padding-left: 22px; } .ley li { margin: 0 0 7px; } .ley b { color: var(--tinta); }
+.ley-corto { background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 20px 22px; margin: 22px 0 0; } .ley-corto h2 { margin: 0 0 8px; } .ley-corto ul { margin: 0; }
+.ley-fuerte { border-left: 4px solid var(--rosa); background: var(--rosa-suave); padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 14px 0; }
+.ley-indice { columns: 2; column-gap: 28px; font-size: 14.5px; padding-left: 20px !important; margin: 20px 0 0 !important; } @media (max-width: 560px) { .ley-indice { columns: 1; } }
+.ley-tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; margin: 8px 0 16px; } .ley-tabla th, .ley-tabla td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--linea); } .ley-tabla th { color: var(--tinta); }
+@media (max-width: 560px) { .ley-tabla thead { display: none; } .ley-tabla tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--linea); } .ley-tabla td { display: block; border: 0; padding: 2px 0; } }

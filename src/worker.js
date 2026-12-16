@@ -25,6 +25,8 @@ import { espacioDe, empezarSubida, subirParte, subirVista, terminarSubida, cance
 import { quienGtm, verGtm, marcarTarea, DOMINIOS_CASA } from './gtm.js';
 import { guardarPostulacion, avisoPostulacion, aQuienAvisar } from './ceo.js';
 import { listarCandidatos, moverCandidato, agregarCandidato } from './candidatos.js';
+import { faltaAceptar, registrarAceptacion, leerAceptacion, FALTA, misDatos, borrarCuenta, pedirDerecho, limpiarLoViejo, QUE_PIDE } from './legal.js';
+import { avisoDerecho, avisoBorrada, avisoRenovacion } from './legal-correos.js';
 import { mandar as correoSuelto } from './correos.js';   // un correo que no sale del catálogo: el aviso a quien administra
 import { esHombre, esAdmin, ponerControl, cerrarPuerta, bloquear, desbloquear, agregarEvitar, quitarEvitar, seguridadAdmin, accionAdmin } from './ella.js';
 export { CharlaViva } from './viva.js'; // el objeto durable de la charla en vivo (debe exportarse desde el módulo principal)
@@ -47,6 +49,8 @@ const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(dat
 const error = (msg, status = 400) => json({ error: msg }, status);
 const irA = (ruta, url, cookie) => new Response(null, { status: 302, headers: { location: new URL(ruta, url).href, 'cache-control': 'no-store', ...(cookie ? { 'set-cookie': cookie } : {}) } });
 
+// La red de donde llega una solicitud, como huella: sirve de prueba y de tope, nunca se guarda la dirección
+async function huellaRed(req) { const ip = req.headers.get('cf-connecting-ip'); if (!ip) return null; const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + _k)); return [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join(''); }
 async function leerJson(req, max = 250_000) {
   const txt = await req.text();
   if (txt.length > max) throw new Error('Demasiado grande');
@@ -76,6 +80,9 @@ export default {
     }
     await hitosDelDia(env); // aniversarios de las charlas
     await limpiarSubidas(env); // lo que se quedó a medias no ocupa espacio
+    try { await limpiarLoViejo(env); } catch (e) { console.error('limpieza', e); } // enlaces, sesiones y bitácora que ya no hacen falta
+    // Socio fundador: entre cinco y ocho días antes de cada cobro se avisa cuánto y cuándo, y cómo cancelarlo (Ley Federal de Protección al Consumidor, 76 Bis)
+    try { for (const s of (await env.DB.prepare(`SELECT s.*, p.correo AS para FROM suscripciones s JOIN personas p ON p.id = s.persona WHERE s.estado IN ('active', 'trialing') AND s.cancela_al_final = 0 AND p.correo IS NOT NULL AND s.periodo_fin > datetime('now', '+5 days') AND s.periodo_fin <= datetime('now', '+8 days')`).all()).results) await correoSuelto(env, { persona: s.persona, para: s.para, clave: `${s.id}:${String(s.periodo_fin).slice(0, 10)}`, cadaMinutos: 60 * 24 * 20, ...avisoRenovacion(env, s) }); } catch (e) { console.error('renovaciones', e); }
     await correosDelDia(env); // coincidencias sin responder, planes de mañana y, los domingos, «Tu semana en Cupido»
     // precio justo: cada 180 días, ¿sigue igual tu situación? (junto con lo que cambia: ciudad, trabajo, hijos)
     const reales = (await env.DB.prepare(`SELECT id FROM personas WHERE pool = 'real' AND correo IS NOT NULL AND completo = 1`).all()).results;
@@ -121,12 +128,13 @@ export default {
         const inv = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cupido_inv=([a-z0-9]{5,12})/)?.[1] || null;
         const r = await canjearEnlace(env, x[1], inv, paginaDe(req));
         if (!r.ok) return irA(`/entrar?error=${r.motivo}`, url);
-        return irA(r.completo ? '/persona' : r.nueva ? '/bienvenida?luego=cuestionario' : '/cuestionario', url, cookieSesion(r.sesion, url));
+        return irA(adonde(r), url, cookieSesion(r.sesion, url));
       }
       if (ruta === '/persona' || ruta === '/cuestionario') {
         // Sin sesión no hay tablero ni cuestionario: a la puerta de entrada. Y sin el recorrido completo, tampoco (no se puede saltar).
         const q = await quien(env, req);
         if (!q) return irA(`/entrar${ruta === '/cuestionario' ? '?luego=cuestionario' : ''}`, url);
+        if (faltaAceptar(q.P, q.sesion)) return irA(`/aceptar?luego=${encodeURIComponent(ruta)}`, url); // cuenta de antes, o texto nuevo: se acepta una vez
         if (!q.sesion.demo) { let aj = {}; try { aj = JSON.parse(q.P.ajustes || '{}'); } catch {}
           if (!aj.bienvenida) {
             // El recorrido pasa una sola vez por computadora: si aquí ya lo terminó otra cuenta (galleta cupido_rec), esta entra directo
@@ -148,6 +156,11 @@ export default {
   },
 };
 
+// A dónde va quien acaba de entrar. Si todavía no acepta la versión vigente, primero a /aceptar
+const adonde = (r) => { const d = r.completo ? '/persona' : r.nueva ? '/bienvenida?luego=cuestionario' : '/cuestionario'; return r.falta ? `/aceptar?luego=${encodeURIComponent(d)}` : d; };
+// Lo que toca datos de una cuenta: sin aceptación no se lee ni se escribe. Salir, aceptar, llevarse sus datos y borrar la cuenta se puede siempre
+const PIDE_ACEPTAR = /^\/api\/(yo|puerta|charla|ella|subida|album|medio|voces|avisos|cuestionario|apoyar)(\/|$)/, SIN_ACEPTAR = new Set(['/api/yo/aceptar', '/api/yo/datos', '/api/yo/borrar']);
+
 async function api(req, env, ctx, url) {
   const ruta = url.pathname.replace(/\/$/, '');
   const m = (re) => ruta.match(re);
@@ -157,7 +170,7 @@ async function api(req, env, ctx, url) {
   /* ── Acceso: correo (enlace mágico) o demo ─────────────────────────────── */
   if (ruta === '/api/entrar' && metodo === 'POST') {
     const b = await leerJson(req, 2000);
-    const r = await pedirEnlace(env, req, url, b.correo, b.pista);
+    const r = await pedirEnlace(env, req, url, b.correo, b.pista, b.acepto);
     return json(r, r.ok ? 200 : 422);
   }
   // Entrar con el código del correo (para la app instalada en iPhone y para cuando el enlace abre en otro navegador)
@@ -166,7 +179,7 @@ async function api(req, env, ctx, url) {
     const inv = (req.headers.get('cookie') || '').match(/(?:^|;\s*)cupido_inv=([a-z0-9]{5,12})/)?.[1] || null;
     const r = await canjearCodigo(env, b.correo, b.codigo, inv, paginaDe(req));
     if (!r.ok) return json({ ok: false, error: r.error }, 422);
-    return json({ ok: true, ir: r.completo ? '/persona' : r.nueva ? '/bienvenida?luego=cuestionario' : '/cuestionario' }, 200, { 'set-cookie': cookieSesion(r.sesion, url) });
+    return json({ ok: true, ir: adonde(r) }, 200, { 'set-cookie': cookieSesion(r.sesion, url) });
   }
   if (ruta === '/api/demo' && metodo === 'POST') {
     const b = await leerJson(req, 2000);
@@ -196,6 +209,36 @@ async function api(req, env, ctx, url) {
   /* ── La persona (siempre desde su sesión; nunca por id) ────────────────── */
   const yo = await quien(env, req);
   const sinSesion = () => error('Sin sesión. Entra de nuevo.', 401);
+  /* ── Lo legal: aceptar, llevarse sus datos, borrar la cuenta y pedir por escrito (src/legal.js) ── */
+  if (yo && faltaAceptar(yo.P, yo.sesion) && PIDE_ACEPTAR.test(ruta) && !SIN_ACEPTAR.has(ruta)) return json({ error: 'Antes de seguir, acepta los Términos y el Aviso de privacidad.', falta: 'acepto' }, 403);
+  if (ruta === '/api/yo/aceptar' && metodo === 'POST') {
+    if (!yo) return sinSesion();
+    const a = leerAceptacion((await leerJson(req, 1000)).acepto); if (!a?.en) return json(FALTA, 422);
+    if (faltaAceptar(yo.P, yo.sesion)) { await registrarAceptacion(env, yo.P, { marcado: a.en, medio: 'sesión iniciada', ipHash: await huellaRed(req) }); await anotar(env, 'acceso', 'Alguien aceptó los Términos y el Aviso de privacidad'); }
+    return json({ ok: true });
+  }
+  if (ruta === '/api/yo/datos' && metodo === 'GET') {
+    if (!yo) return sinSesion();
+    if (yo.sesion.demo) return error('La cuenta demo es ficticia: no hay datos que llevarse.', 403);
+    return new Response(JSON.stringify(await misDatos(env, yo.P, url.origin), null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-disposition': `attachment; filename="Mis datos de Cupido ${new Date().toISOString().slice(0, 10)}.json"` } });
+  }
+  if (ruta === '/api/yo/borrar' && metodo === 'POST') {
+    if (!yo) return sinSesion();
+    if (yo.sesion.demo || yo.P.pool !== 'real' || yo.P.origen === 'revision') return error('Esta cuenta es de muestra y no se borra desde aquí.', 403);
+    const b = await leerJson(req, 1000);
+    if (String(b.correo || '').trim().toLowerCase() !== yo.P.correo) return error('Escribe el correo de tu cuenta, tal cual, para confirmar.', 422);
+    const P = yo.P, para = P.correo;
+    const r = await borrarCuenta(env, P, { cerrarPuerta: (otra) => cerrarPuerta(env, P, otra), cancelarSubida: (id) => cancelarSubida(env, P, id), bajaSocio: (id) => dejarDeSerSocio(env, P, id) });
+    if (r.error) return error(r.error, r.status);
+    await anotar(env, 'acceso', 'Alguien borró su cuenta');
+    ctx.waitUntil((async () => { await correoSuelto(env, { para, ...avisoBorrada(env) }); await env.DB.prepare(`DELETE FROM correos WHERE correo = ?`).bind(para).run(); })().catch((e) => console.error('aviso de cuenta borrada', e.message)));
+    return json({ ok: true }, 200, { 'set-cookie': cookieSesion('', url, true) });
+  }
+  if (ruta === '/api/derechos' && metodo === 'POST') {
+    const r = await pedirDerecho(env, await leerJson(req, 12_000), await huellaRed(req));
+    if (r.fila) ctx.waitUntil((async () => { for (const c of avisoDerecho(env, r.fila, QUE_PIDE[r.fila.que], await aQuienAvisar(env))) await correoSuelto(env, c); })().catch((e) => console.error('aviso de derechos', e.message)));
+    return json(r.ok ? { ok: true, folio: r.folio } : { error: r.error }, r.ok ? 200 : 422);
+  }
   if (ruta === '/api/yo' && metodo === 'GET') {
     if (!yo) return sinSesion();
     return json({ ...(await vistaPersona(env, yo.P)), sesion: yo.sesion });
@@ -224,6 +267,7 @@ async function api(req, env, ctx, url) {
     const COLORES = ['rosa', 'vino', 'azul', 'verde'], TIPOS = ['clasica', 'editorial', 'moderna', 'calida'];
     let previo = {}; try { previo = JSON.parse(yo.P.ajustes || '{}'); } catch {}
     const aj = { ...previo, color: COLORES.includes(b.color) ? b.color : previo.color || 'rosa', tipo: TIPOS.includes(b.tipo) ? b.tipo : previo.tipo || 'clasica', bienvenida: b.bienvenida === true || !!previo.bienvenida, avisos_correo: typeof b.avisos_correo === 'boolean' ? b.avisos_correo : previo.avisos_correo !== false };
+    if (typeof b.mejora === 'boolean') aj.mejora = b.mejora; // «usar mis datos anonimizados para mejorar el motor»: encendido de inicio; quien lo apaga queda fuera de cualquier estudio
     if (Number.isInteger(b.bienvenida_paso)) aj.bienvenida_paso = Math.max(0, Math.min(9, b.bienvenida_paso)); // dónde se quedó en el recorrido
     // Aquí manda ella: las reglas de la casa se aceptan una vez; el modo discreta y «decido primero» son de ella
     if (b.reglas === true && !previo.reglas) { aj.reglas = new Date().toISOString(); await anotar(env, 'ella', esHombre(yo.P) ? 'Un hombre aceptó las reglas de la casa' : 'Alguien leyó las reglas de la casa', ''); }

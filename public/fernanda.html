@@ -174,16 +174,17 @@
       <p class="pg-sub">Fernanda no está en apps de citas, donde todo se decide por una foto en dos segundos. Está en Cupido Algorítmico, donde 43 preguntas miden lo que una foto no puede: valores, planes de vida y forma de amar.</p>
       <ol class="pg-pasos" style="text-align:left">
         <li><b>Contestas las 43 preguntas</b><span>Una sola vez, con calma y con la verdad: tu vida, tus valores, tu forma de amar y lo que sueñas.</span></li>
-        <li><b>El motor los compara</b><span>Lo que tú eres y buscas, frente a lo que ella es y busca. Nadie navega perfiles y tus respuestas íntimas solo las lee el motor.</span></li>
+        <li><b>El motor los compara</b><span>Lo que tú eres y buscas, frente a lo que ella es y busca. Nadie navega perfiles y lo íntimo solo lo ve otra persona si tú lo compartes.</span></li>
         <li><b>Si pasan de 90 %, se conocen</b><span>Les avisamos a los dos, y la charla se abre solo si ella también dice que sí. Aquí manda ella.</span></li>
       </ol>
 
       <div class="pg-forma" id="tarjeta-correo">
         <h2>¿Y si eres tú?</h2>
         <p class="sub">Solo hay una forma de saberlo. Entra con tu correo, sin contraseña, y contesta las 43 preguntas. Es gratis y sin anuncios.</p>
-        <ul class="fz-sellos"><li>🔒 Sin contraseña</li><li>🤫 Tus respuestas solo las lee el motor</li><li>👑 Aquí manda ella</li></ul>
+        <ul class="fz-sellos"><li>🔒 Sin contraseña</li><li>🤫 Tus respuestas no se publican</li><li>👑 Aquí manda ella</li></ul>
         <form id="f-correo" novalidate>
           <div class="campo"><label for="correo">Tu correo</label><input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required maxlength="254"></div>
+          <div id="legal"></div>
           <button class="boton" type="submit" id="btn-correo">Quiero saber si soy yo →</button>
           <p class="nota-entrar">Te cuesta un rato de honestidad. Lo que está en juego vale mucho más.</p>
         </form>
@@ -199,7 +200,7 @@
         <details><summary>¿Fernanda es real?</summary><p>Sí. Es una mujer real de 38 años que vive en la Ciudad de México. Lo único que cambia son sus apellidos y las fotos, para cuidarla hasta que ella diga que sí.</p></details>
         <details><summary>¿Por qué las fotos son de un twin digital?</summary><p>Porque aquí nadie se elige por una foto en dos segundos. El twin se parece a ella y protege su identidad. Si coinciden arriba del 90 % y los dos dicen que sí, se conocen de verdad.</p></details>
         <details><summary>¿Cuánto cuesta?</summary><p>Nada. Cupido es gratis en 2026 y 2027, sin anuncios. Nadie te pide tarjeta.</p></details>
-        <details><summary>¿Quién ve mis respuestas?</summary><p>Tus respuestas íntimas solo las lee el motor. Nadie navega perfiles: a ella solo le llega un aviso si los dos pasan del 90 %.</p></details>
+        <details><summary>¿Quién ve mis respuestas?</summary><p>El motor las usa para compararlos; otra persona solo las ve si tú se las compartes. Nadie navega perfiles: a ella solo le llega un aviso si los dos pasan del 90 %.</p></details>
         <details><summary>¿Y si al final no soy yo?</summary><p>Tus 43 respuestas no se desperdician: el motor te compara también con las demás personas de Cupido y te avisa si aparece alguien arriba del 90 % para ti.</p></details>
         <details><summary>¿Qué tengo que hacer?</summary><p>Dejar tu correo, ver un recorrido corto de cómo funciona Cupido y contestar las 43 preguntas con calma y con la verdad. Lo demás lo hace el motor.</p></details>
       </div>
@@ -227,7 +228,7 @@
   </div>
 </main>
 
-<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca</span><span><a href="/">Qué es Cupido</a> · <a href="/bienvenida">Cómo funciona</a></span></div></footer>
+<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca</span><span><a href="/">Qué es Cupido</a> · <a href="/bienvenida">Cómo funciona</a> · <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span></div></footer>
 
 <div class="fz-caja" id="fz-caja" hidden role="dialog" aria-modal="true" aria-label="Foto en grande">
   <div class="fz-caja-in">
@@ -255,6 +256,7 @@
 // RLR · la página de Fernanda: el mismo formulario de entrada de Cupido (enlace + código, sin contraseña),
 // y una marca para saber que quien entra vino por ella
 import { $, esc, api, avisar } from '/js/ui.js';
+import { montarLegal } from '/js/legal.js';
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 const PAGINA = 'fernanda';
 // si llegó por un anuncio, se recuerda cuál (utm_content) durante 30 días; nada más
@@ -273,14 +275,17 @@ $('#comp-mas').onclick = async () => {
   catch { msg.textContent = ligaAmigo; }
 };
 const marcar = () => { document.cookie = `cupido_pag=${PAGINA}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
+const legal = montarLegal($('#legal'), $('#correo'));
 $('#f-correo').onsubmit = async (e) => {
   e.preventDefault();
   const correo = $('#correo').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) { avisar('Ese correo no se ve bien. Revísalo.'); $('#correo').focus(); return; }
+  const acepto = await legal.listo(); if (!acepto) return;
   const b = $('#btn-correo'); b.disabled = true; b.textContent = 'Mandando…';
   marcar();
   try {
-    const r = await api('/api/entrar', { correo });
+    const r = await api('/api/entrar', { correo, acepto });
+    await legal.recordar(correo);
     $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2>
       <p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y empiezas: primero un recorrido corto de cómo funciona Cupido y luego las 43 preguntas.</p>
       <form id="f-codigo" class="codigo-caja" novalidate>

@@ -8,7 +8,7 @@
 
 Te registras, respondes 43 preguntas una sola vez, y no pasa nada más. No hay swipes, no hay fotos como moneda de cambio, no hay conversaciones forzadas. Si algún día el algoritmo encuentra a alguien con quien tu compatibilidad supera el **90 %**, les avisamos a los dos al mismo tiempo — pero **la puerta no se abre hasta que los dos digan que sí**. Si nunca pasa, nunca te molestamos.
 
-**La regla de la casa: aquí manda ella.** Cupido está hecho para que una mujer encuentre a la persona correcta, segura y en control. Si ella bloquea, queda bloqueado; si diez mujeres distintas bloquean al mismo hombre, queda fuera para siempre. Completa en [docs/ELLA.md](docs/ELLA.md) y en [cupido.capitaltorreon.com/ella](https://cupido.capitaltorreon.com/ella).
+**La regla de la casa: aquí manda ella.** Cupido está hecho para que una mujer encuentre a la persona correcta, a gusto y en control. Si ella bloquea, queda bloqueado; si diez mujeres distintas bloquean al mismo hombre, queda fuera para siempre. Completa en [docs/ELLA.md](docs/ELLA.md) y en [cupido.capitaltorreon.com/ella](https://cupido.capitaltorreon.com/ella).
 
 ## El demo
 
@@ -59,6 +59,7 @@ Detalle completo, incluida la revisión de lo sexual y lo espiritual: **[MODELO.
 - [`docs/COMPARTIR.md`](docs/COMPARTIR.md) — **Compartir**: 325 frases en la medida de cada red, la serie «Verdades incómodas» con sus fuentes, el orden de publicación, 154 videos cortos con música o sin ella, el taller, WhatsApp, el código para páginas, la marca, y cómo se pintan las piezas y se fabrican los videos.
 - [`docs/GTM.md`](docs/GTM.md) — **El go-to-market**: qué trae `/gtm`, quién entra, dónde se edita el plan y la lista, y las reglas para tocarla.
 - [`docs/APP.md`](docs/APP.md) — **Cupido como app**: cómo se instala en cada equipo, qué guarda y qué no, pantalla completa y el código para entrar desde el iPhone.
+- [`docs/LEGAL.md`](docs/LEGAL.md) — **Aviso de privacidad y términos**: cómo se aceptan, cómo se cambia un texto, qué pasa al borrar una cuenta y cómo se atiende una solicitud.
 - [`docs/PANTALLA.md`](docs/PANTALLA.md) — **Privacidad en pantalla**: nombres y fotos borrosos con un toque, para grabar sin enseñar de quién es.
 - [`docs/SONIDOS.md`](docs/SONIDOS.md) — **El sonido**: un toque lo apaga, qué calla y qué no, las cuatro familias y los 26 sonidos.
 - [`docs/PAGOS.md`](docs/PAGOS.md) — **El libro de cobros**: cómo se anota cada peso una sola vez (aviso de Stripe, lectura cada pocos minutos y conciliación diaria), qué ve cada quien y cómo se prueba.

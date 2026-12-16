@@ -147,6 +147,8 @@ const charlaUrl = (env, O) => `${BASE(env)}/persona#charlas/${O?.id || ''}`;
 const FUERTES_MUESTRA = [{ dim: 'Conflicto y reparación', pct: 97, txt: 'Cuando algo les molesta, los dos se calman y lo hablan pronto' }, { dim: 'Proyecto de familia', pct: 94, txt: 'En hijos van en la misma dirección' }, { dim: 'Visión de vida', pct: 93, txt: 'Se imaginan su vida en el mismo tipo de lugar' }];
 const filasDeRazones = (fuertes) => (fuertes || []).map((f) => ({ ico: ICO_DIM[f.dim] || '💗', txt: `<b>${esc(f.txt)}</b>`, sub: `${esc(f.dim)} · ${f.pct} %` }));
 // El código de ocho números, por si el enlace abre en otro lado (la app del iPhone, el navegador de adentro del correo)
+// Quien abre el enlace confirma lo que marcó al pedirlo. Va pegado al botón, no en la letra chica: si alguien más escribió tu correo, aquí te enteras antes de entrar
+const alEntrar = (env) => p(`Al entrar con este enlace o con el código confirmas que tienes 18 años o más, que aceptas los <a href="${BASE(env)}/terminos" style="color:#b23349">Términos</a> y el <a href="${BASE(env)}/privacidad" style="color:#b23349">Aviso de privacidad</a>, y que nos das tu consentimiento expreso para usar tus respuestas, también las sensibles, para buscarte pareja. Si tú no lo pediste, no lo abras: sin eso no se crea ninguna cuenta.`);
 const bloqueCodigo = (codigo, minutos) => (codigo ? [aviso('🔢', `<b>¿El enlace abrió en otro lado?</b> Pasa con la app instalada en el teléfono. Escribe este código donde pediste entrar:<br><span style="display:inline-block;margin:8px 0 4px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:3px;color:#211d24;white-space:nowrap">${esc(String(codigo).slice(0, 4))}&nbsp;${esc(String(codigo).slice(4))}</span><br><span style="font-size:14px;color:#6b6672">Vale ${minutos} minutos, igual que el enlace. Nadie de Cupido te lo va a pedir nunca.</span>`, 'sol')] : []);
 const candado = (minutos) => aviso('🔒', `<b>Este enlace abre tu cuenta: no reenvíes este correo.</b> Vale ${minutos} minutos y se usa una sola vez. Si tú no lo pediste, ignóralo: nadie puede entrar sin él.`, 'gris');
 const DISCRETO = (env, h = '') => ({ asunto: 'Tienes novedades en Cupido', contenido: { tono: 'sereno', figura: { tipo: 'emoji', v: '💌' }, eyebrow: 'Cupido', titulo: 'Tienes novedades.', sub: 'Entra a verlas cuando tengas un momento a solas.', vista: 'Entra a verlas cuando tengas un momento.',
@@ -156,7 +158,7 @@ export const CORREOS = {
   enlace: { cat: 'acceso', cuando: 'Cada vez que alguien pide entrar con su correo. Si ya tiene cuenta, le dice lo que le espera adentro.',
     muestra: () => ({ enlace: 'https://cupido.capitaltorreon.com/entrar/muestra', minutos: 20, codigo: '48391275', espera: { sinLeer: 3, esperan: 1, abiertas: 1 } }),
     prepara: async (env, P) => (!P?.id || discreto(P) ? {} : P.completo ? { espera: await resumenSemana(env, P) } : { av: avance(P.r || {}).pct }),
-    arma: (env, { P, enlace, minutos, codigo, espera, av }) => {
+    arma: (env, { P, enlace, minutos, codigo, espera, av, acepta }) => {
       const filas = [
         espera?.sinLeer ? { ico: '💬', txt: `<b>${cuantos(espera.sinLeer, 'mensaje', 'mensajes')}</b> sin leer` } : null,
         espera?.esperan ? { ico: '💘', txt: `<b>${cuantos(espera.esperan, 'coincidencia espera', 'coincidencias esperan')}</b> tu respuesta` } : null,
@@ -167,7 +169,7 @@ export const CORREOS = {
         contenido: { tono: 'noche', figura: { tipo: 'emoji', v: '🔑' }, eyebrow: 'Tu llave', titulo: nom(P) ? `Pásale, ${esc(nom(P))}.` : 'Pásale.', sub: 'Un toque y estás en tu tablero. Sin contraseña: tu correo es tu llave.', vista: `Un toque y estás adentro. Vale ${minutos} minutos y se usa una sola vez.`,
           cuerpo: [p('Aquí está el enlace que pediste. Ábrelo en el mismo teléfono o computadora donde quieres entrar.')],
           boton: { txt: 'Entrar a mi tablero', url: enlace, sub: `Vale ${minutos} minutos · se usa una sola vez` },
-          despues: [...bloqueCodigo(codigo, minutos), ...(filas.length ? [sec('Lo que te espera adentro'), lista(filas)] : []), candado(minutos)],
+          despues: [...(acepta ? [alEntrar(env)] : []), ...bloqueCodigo(codigo, minutos), ...(filas.length ? [sec('Lo que te espera adentro'), lista(filas)] : []), candado(minutos)],
           nota: `Si el botón no abre, copia esta liga en tu navegador:<br><span style="word-break:break-all">${esc(enlace)}</span>` } };
     } },
   /* ── la serie de bienvenida: tres correos, y cada uno le habla a quien lo lee ──
@@ -176,7 +178,7 @@ export const CORREOS = {
      3 · llegada:    dos mañanas después, una sola vez
      A ella se le dice lo que controla; a él, por qué aquí no compite y cómo llegar completo. */
   bienvenida: { cat: 'acceso', cuando: 'Bienvenida 1 de 3. La primera vez que alguien pide entrar con un correo nuevo; lleva la llave. Si en el recorrido ya dijo quién es, le habla a ella o a él; si no, a cualquiera.', muestra: () => ({ enlace: 'https://cupido.capitaltorreon.com/entrar/muestra', minutos: 20, codigo: '48391275' }),
-    arma: (env, { P, pista, enlace, minutos, codigo }) => {
+    arma: (env, { P, pista, enlace, minutos, codigo, acepta = true }) => {
       const v = vozDe(pista || P);
       return { asunto: porVoz(v, 'Aquí mandas tú: tu cuenta de Cupido está lista', 'Aquí no compites por atención: tu cuenta de Cupido está lista', 'Qué gusto: tu cuenta de Cupido está lista'),
         contenido: { tono: 'amor', figura: { tipo: 'emoji', v: porVoz(v, '👑', '🏹', '💘') }, eyebrow: 'Bienvenida · 1 de 3',
@@ -197,7 +199,7 @@ export const CORREOS = {
             cita('Tú pon la verdad. Nosotros ponemos la lógica. El amor lo ponen ustedes dos.'),
           ],
           boton: { txt: 'Entrar y empezar', url: enlace, sub: 'Sin contraseña: tu correo es tu llave' },
-          despues: [...bloqueCodigo(codigo, minutos), candado(minutos)],
+          despues: [...(acepta ? [alEntrar(env)] : []), ...bloqueCodigo(codigo, minutos), candado(minutos)],
           nota: 'Este es el primero de tres correos de bienvenida. El segundo llega cuando termines tus 43 preguntas; el tercero, dos días después. De ahí en adelante solo te escribimos cuando pase algo tuyo, y lo que no quieras recibir lo apagas en tu tablero, en «Mis correos».' } };
     } },
   matching: { cat: 'busqueda', reenvio: true, cuando: 'Bienvenida 2 de 3. Al terminar el cuestionario: el motor ya cruzó a la persona. A ella le dice que su filtro quedó encendido; a él, que el motor ya busca por él. A los dos, qué les falta subir.', muestra: () => ({ pares: 21, nuevas: 0, tengo: { foto: true, voz: false, video: false } }),
@@ -390,14 +392,15 @@ export const CORREOS = {
         boton: { txt: 'Ir a mi tablero', url: tablero(env) }, segunda: { txt: 'Releer las reglas de la casa', url: `${BASE(env)}/ella` } } }) },
   retirada: { cat: 'acceso', cuando: 'Cuando diez mujeres distintas bloquean a alguien, o el equipo lo decide tras un reporte.', muestra: () => ({}),
     arma: (env, { P }) => ({ asunto: 'Tu cuenta de Cupido Algorítmico fue retirada',
-      contenido: { tono: 'noche', firma: 'equipo', promesas: false, eyebrow: 'Las reglas de la casa', titulo: 'Tu cuenta fue retirada.', sub: 'Es una decisión definitiva.', vista: 'Tu cuenta ya no está en Cupido. Es una decisión definitiva.',
+      contenido: { tono: 'noche', firma: 'equipo', promesas: false, eyebrow: 'Las reglas de la casa', titulo: 'Tu cuenta fue retirada.', sub: 'Ya no puede volver a entrar.', vista: 'Tu cuenta ya no está en Cupido.',
         cuerpo: [
           p(`${hola(P)} Tu cuenta ya no está en Cupido Algorítmico y no puede volver a entrar.`),
           p('Al entrar aceptaste la regla de la casa: aquí manda ella. Cuando diez mujeres distintas bloquean a la misma persona, o cuando un reporte lo amerita, esa cuenta queda fuera para siempre. Bloquear no es lo mismo que dejar de hablar: es lo que alguien hace cuando la hicieron sentir incómoda.'),
           p('No vamos a decirte quién ni cuándo: eso las protege a ellas. Tus puertas se cerraron y tus respuestas dejaron de cruzarse con nadie.'),
+          p(`Si crees que fue un error, puedes <a href="${BASE(env)}/privacidad#ejercer" style="color:#b23349">pedir que una persona lo revise</a>.`),
         ],
         boton: { txt: 'Leer la regla de la casa', url: `${BASE(env)}/ella` },
-        nota: 'Si quieres que borremos tus datos por completo, responde a este correo y lo hacemos.', pieCuenta: 'Te llegó porque tenías una cuenta en Cupido Algorítmico.', pie: 'Cupido Algorítmico existe para que ella encuentre a la persona correcta, segura y en control.' } }) },
+        nota: 'Si quieres que borremos tus datos por completo, pídelo desde el Aviso de privacidad, en cupido.capitaltorreon.com/privacidad.', pieCuenta: 'Te llegó porque tenías una cuenta en Cupido Algorítmico.', pie: 'Cupido Algorítmico existe para que ella encuentre a la persona correcta, a gusto y en control.' } }) },
   reporte_recibido: { cat: 'cuidado', cuando: 'Al instante, a quien reporta a alguien.', muestra: (P) => ({ O: laOtra(P) }),
     arma: (env, { P, O }) => ({ asunto: 'Recibimos tu reporte',
       contenido: { tono: 'calma', figura: { tipo: 'emoji', v: '🛡️' }, firma: 'equipo', eyebrow: 'Seguridad', titulo: 'Recibimos tu reporte.', sub: 'Gracias por decirlo. Hiciste bien.', vista: 'Ya no lo vas a volver a ver, y una persona lo va a leer.',

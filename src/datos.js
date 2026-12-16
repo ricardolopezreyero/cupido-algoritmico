@@ -22,6 +22,7 @@ import { ESQUEMA_GTM } from './gtm.js';
 import { ESQUEMA_DICTADO } from './dictado.js';
 import { ESQUEMA_VOCES, misVoces, vocesPara } from './voces.js';
 import { ESQUEMA_ELLA, filtroElla, ajustesDe, manda, control, senalesPara, vistaElla } from './ella.js';
+import { ESQUEMA_LEGAL, MIGRAR_LEGAL } from './legal.js';
 
 export const _RLR = 'Ricardo López Reyero';
 const _k = 'EYE', _rev = 181218;
@@ -70,6 +71,7 @@ const ESQUEMA = [
   ...ESQUEMA_GTM,
   ...ESQUEMA_DICTADO,
   ...ESQUEMA_VOCES,
+  ...ESQUEMA_LEGAL,
   `CREATE INDEX IF NOT EXISTS idx_pares_pct ON pares(pct)`,
   `CREATE INDEX IF NOT EXISTS idx_avisos_persona ON avisos(persona, leido)`,
   `CREATE INDEX IF NOT EXISTS idx_articulos_estado ON articulos(estado, creado)`,
@@ -98,6 +100,7 @@ export async function asegurar(env) {
   for (const q of MIGRAR_PAGOS) { try { await env.DB.prepare(q).run(); } catch { /* ya existe */ } }
   // la última vez que una cuenta de verdad abrió Cupido: de aquí salen los «usuarios al mes» del go-to-market (la escribe acceso.js)
   try { await env.DB.prepare(`ALTER TABLE personas ADD COLUMN visita TEXT`).run(); } catch { /* ya existe */ }
+  for (const q of MIGRAR_LEGAL) { try { await env.DB.prepare(q).run(); } catch { /* ya existe */ } }
   await sembrarPrograma(env);
   await env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_personas_correo ON personas(correo)`).run();
   const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM personas`).first();
@@ -120,6 +123,8 @@ export async function personas(env, { soloActivas = false } = {}) {
 }
 export async function persona(env, id) { return fila(await env.DB.prepare(`SELECT * FROM personas WHERE id = ?`).bind(id).first()); }
 const clave = (x, y) => (x < y ? [x, y] : [y, x]);
+// En la bitácora, quién le dijo que sí o que no a quién solo se escribe si los dos son ficticios: «nadie se entera de un no» también vale para el equipo
+const quienes = (P, O, flecha, pct) => (P.pool === 'demo' && O.pool === 'demo' ? `${P.nombre} ${flecha} ${O.nombre} (${pct} %)` : `${pct} %`);
 
 /* ── siembra del demo ─────────────────────────────────────────────────────── */
 async function sembrarDemo(env) {
@@ -299,11 +304,11 @@ export async function decidir(env, yo, otra, decision) {
     await env.DB.prepare(`UPDATE puertas SET estado = 'abierta', abierta = datetime('now') WHERE a = ? AND b = ?`).bind(a, b).run();
     await avisarApertura(env, a, b);
     await abrirCharla(env, a, b); // nace la charla, con el hola automático de cada uno
-    await anotar(env, 'puerta', 'Se abrió una puerta', `${P.nombre} ↔ ${O.nombre} (${p.pct} %)`);
+    await anotar(env, 'puerta', 'Se abrió una puerta', quienes(P, O, '↔', p.pct));
     return { estado: 'abierta' };
   }
   // Nunca se le dice a nadie que el otro dijo que no
-  await anotar(env, 'puerta', decision === 'si' ? 'Alguien dijo que sí' : 'Alguien prefirió no abrir', `${P.nombre} → ${O.nombre} (${p.pct} %)`);
+  await anotar(env, 'puerta', decision === 'si' ? 'Alguien dijo que sí' : 'Alguien prefirió no abrir', quienes(P, O, '→', p.pct));
   return { estado: 'cerrada', miDecision: decision };
 }
 

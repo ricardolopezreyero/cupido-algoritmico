@@ -115,7 +115,7 @@ export function layout({ titulo, descripcion = '', cuerpo, url = '', activo = ''
 <!-- RLR · Ricardo López Reyero -->
 ${barra(activo)}
 ${cuerpo}
-<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · demo</span><span><a href="/">Inicio</a> · <a href="/articulos">Artículos</a> · <a href="/entrar">Entrar</a> · <a href="/demo">Demo</a> · <a href="/compartir">Compartir</a> · <a href="/admin">Admin</a></span></div></footer>
+<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · demo</span><span><a href="/">Inicio</a> · <a href="/articulos">Artículos</a> · <a href="/entrar">Entrar</a> · <a href="/demo">Demo</a> · <a href="/compartir">Compartir</a> · <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/admin">Admin</a></span></div></footer>
 <script type="module" src="/js/app.js"></script>
 </body></html>`;
 }

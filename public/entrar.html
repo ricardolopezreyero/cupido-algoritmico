@@ -74,6 +74,7 @@
       <p class="sub">Si ya tienes cuenta, entras. Si no, la creamos con ese correo. Nunca te pediremos una contraseña.</p>
       <form id="f-correo" novalidate>
         <div class="campo"><label for="correo">Tu correo</label><input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required maxlength="254"></div>
+        <div id="legal"></div>
         <button class="boton" type="submit" id="btn-correo">Mandarme mi enlace →</button>
         <p class="nota-entrar">El enlace vale 20 minutos y se usa una sola vez.</p>
       </form>
@@ -88,31 +89,36 @@
     </section>
   </div>
 
-  <p class="nota-privada" style="max-width:720px;margin:26px auto 0">🔒 <span>Nadie navega perfiles. Tus respuestas íntimas solo las lee el motor. Solo te avisamos arriba del 90 % y la puerta se abre con dos síes.</span></p>
+  <p class="nota-privada" style="max-width:720px;margin:26px auto 0">🔒 <span>Nadie navega perfiles. Lo íntimo lo usa el motor para buscarte pareja; otra persona solo lo ve si tú lo compartes. Solo te avisamos arriba del 90 % y la puerta se abre con dos síes.</span></p>
 </main>
 
-<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca · proyecto abierto · <a href="https://github.com/ricardolopezreyero/cupido-algoritmico">GitHub</a></span><span><a href="/">Inicio</a> · <a href="/programa">El programa</a> · <a href="/articulos">Artículos</a> · <a href="/compartir">Compartir</a> · <a href="/admin">Admin</a></span></div></footer>
+<footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca · proyecto abierto · <a href="https://github.com/ricardolopezreyero/cupido-algoritmico">GitHub</a></span><span><a href="/">Inicio</a> · <a href="/programa">El programa</a> · <a href="/articulos">Artículos</a> · <a href="/compartir">Compartir</a> · <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/admin">Admin</a></span></div></footer>
 
 <script type="module">
 // RLR · entrar
 import { $, esc, api, avisar } from '/js/ui.js';
 import { botonInstalar } from '/js/app.js';
+import { montarLegal } from '/js/legal.js';
 botonInstalar($('#app-instalar'), { clase: 'enlace', texto: 'Llevar Cupido como app en mi teléfono o mi computadora' });
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 const q = new URLSearchParams(location.search);
 const ERRORES = { vencido: 'Ese enlace ya venció (valen 20 minutos). Pide uno nuevo con tu correo.', usado: 'Ese enlace ya se usó. Pide uno nuevo con tu correo.', 'inválido': 'Ese enlace no es válido. Pide uno nuevo con tu correo.' };
 if (q.get('error')) { $('#aviso-arriba').innerHTML = `<span class="chip ambar">Enlace</span> ${esc(ERRORES[q.get('error')] || ERRORES['inválido'])}`; $('#correo').focus(); }
+else if (q.get('borrada')) $('#aviso-arriba').textContent = 'Tu cuenta quedó borrada. Te mandamos un último correo para confirmarlo.';
 else if (q.get('luego') === 'cuestionario') $('#aviso-arriba').textContent = 'Para responder tu cuestionario primero entra con tu correo: así tus respuestas quedan en tu cuenta.';
 
+const legal = montarLegal($('#legal'), $('#correo'));
 $('#f-correo').onsubmit = async (e) => {
   e.preventDefault();
   const correo = $('#correo').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) { avisar('Ese correo no se ve bien. Revísalo.'); $('#correo').focus(); return; }
+  const acepto = await legal.listo(); if (!acepto) return;
   const b = $('#btn-correo'); b.disabled = true; b.textContent = 'Mandando…';
   try {
     // quien acaba de hacer el recorrido en esta computadora ya dijo quién es: su correo de bienvenida le habla a ella o a él
     let pista = null; try { const L = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); if (L.genero && L.hecho && Date.now() - Date.parse(L.fecha) < 3600000) pista = { genero: L.genero, busca: L.busca || [] }; } catch {}
-    const r = await api('/api/entrar', { correo, pista });
+    const r = await api('/api/entrar', { correo, pista, acepto });
+    await legal.recordar(correo);
     $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2>
       <p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y entras directo.</p>
       <form id="f-codigo" class="codigo-caja" novalidate>
