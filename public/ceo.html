@@ -174,8 +174,11 @@
 <footer class="pie"><div class="envoltura"><span>💘 Cupido Algorítmico · sin publicidad, nunca</span><span><a href="/">Inicio</a> · <a href="/ella">Aquí manda ella</a> · <a href="/compartir">Compartir</a></span></div></footer>
 
 <script type="module">
+import { avisar } from '/js/ui.js';
+import { dictarTodo } from '/js/dictar.js';
 // RLR · Dirección: los rasgos, lo que hay que saber y poder hacer, y el envío de la prueba
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
+dictarTodo(document.body, { avisar });
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // [el rasgo, el titular, lo que significa aquí, en qué se nota]

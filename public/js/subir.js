@@ -21,9 +21,9 @@ export const TASA_AUDIO = 256000;   // bits por segundo
 export const TASA_VIDEO = 8000000;
 export const mimeDeGrabacion = (tipo) => (tipo === 'audio' ? ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'] : ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'])
   .find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
-export function grabadora(stream, tipo) {
+export function grabadora(stream, tipo, tasa = TASA_AUDIO) {
   const mime = mimeDeGrabacion(tipo);
-  const op = { audioBitsPerSecond: TASA_AUDIO, ...(tipo === 'video' ? { videoBitsPerSecond: TASA_VIDEO } : {}), ...(mime ? { mimeType: mime } : {}) };
+  const op = { audioBitsPerSecond: tasa, ...(tipo === 'video' ? { videoBitsPerSecond: TASA_VIDEO } : {}), ...(mime ? { mimeType: mime } : {}) };
   try { return new MediaRecorder(stream, op); } catch { return new MediaRecorder(stream, mime ? { mimeType: mime } : {}); }
 }
 

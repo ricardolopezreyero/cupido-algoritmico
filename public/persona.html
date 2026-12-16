@@ -90,7 +90,8 @@ import { PREGUNTAS, BLOQUES, etiqueta, PARTE, aplica } from '/js/preguntas.js';
 import { AREAS_VIDA, leerVida } from '/js/vida.js';
 import { ELEMENTOS, ELEMENTO, SUAVES, esIntima } from '/js/elementos.js';
 import { boveda, secreto, relleno, cerrarZonas } from '/js/intimo.js';
-import { dictable, puedeDictar } from '/js/dictar.js';
+import { dictable, puedeDictar, dictarTodo } from '/js/dictar.js';
+import { cargarVoces, oir, cuantasVoces, borrarTodas, modoActual } from '/js/voces.js';
 import { tocar, precargar, interruptor, callar, ajustes as ajustesSonido } from '/js/sonido.js';
 import { interruptorPrivado, oculto } from '/js/privado.js';
 import { botonInstalar, botonCompleta, insignia } from '/js/app.js';
@@ -118,6 +119,7 @@ async function tablero() {
   // la cuenta demo también pasa por el recorrido la primera vez en este dispositivo (no se puede saltar)
   if (V.sesion.demo) { let b = {}; try { b = JSON.parse(localStorage.getItem('cupido.bienvenida.demo') || '{}'); } catch {} if (!b.hecho && !/(?:^|;\s*)cupido_rec=1/.test(document.cookie)) { salirA('/bienvenida'); return; } }
   document.title = `${V.persona.nombreCorto || 'Mi tablero'} · Cupido Algorítmico`;
+  tomarVoces(); dictarTodo(document.body, { api, avisar });
   V.ajustes = { ...(V.ajustes || {}), ...aplicarEstilo(V.ajustes || (() => { try { return JSON.parse(localStorage.getItem('cupido.estilo') || '{}'); } catch { return {}; } })()) };
   const ds = $('#demo-switch'); ds.hidden = !V.sesion.demo; ds.onclick = abrirModalCuenta;
   contarVisita();
@@ -500,7 +502,7 @@ const SECCIONES = {
           const respuestas = vals.length ? vals.map((pt) => {
             const v = r[pt.id], k = PARTE[pt.id]?.k;
             const txt = k === 'range' ? `${v[0]} a ${v[1]} años` : k === 'text' ? esc(v) : esc(etiqueta(pt.id, v));
-            return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>`;
+            return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>${k === 'text' ? `<div data-voces="${pt.id}" data-solo-lista></div>` : ''}`;
           }).join('') : '<div class="vacio">Sin responder</div>';
           return esIntima(p.n) ? { abierta: pintada(respuestas), cerrada: pintada(relleno(2)) } : pintada(respuestas);
         }).reduce((s, x, i, todas) => {
@@ -514,7 +516,7 @@ const SECCIONES = {
     }).join('');
     return cabeza('Mis respuestas', `Las 43 preguntas en sus 10 categorías, en el orden del cuestionario. Avance total: ${V.persona.avance.pct} %.`,
       DEMO() ? `<button class="boton boton-claro" id="crear-cuenta">Responder el mío</button>` : `<a class="boton boton-claro" href="/cuestionario">Editar cuestionario</a>`) +
-      `<p class="seccion-sub">🏹 Lo íntimo lo revisa el algoritmo. 🔐 Tú tienes el control: otra persona solo ve la parte que tú le compartas.</p>${bloques}`;
+      `<p class="seccion-sub">🏹 Lo íntimo lo revisa el algoritmo. 🔐 Tú tienes el control: otra persona solo ve la parte que tú le compartas.</p>${DEMO() ? '' : `<details class="tarjeta bloque-resp voz-ajustes" style="padding:0 18px"><summary><span class="n">🎤</span>Tu voz al dictar</summary><p class="sub" style="margin:0 0 10px">Qué pasa con cada audio nuevo. Los que ya tienes se cambian uno por uno, debajo de su respuesta.</p><div data-voz-ajuste></div><p style="margin:12px 0 16px"><button type="button" class="enlace" id="voces-borrar" ${cuantasVoces() ? '' : 'hidden'}>Borrar todos mis audios</button></p></details>`}${bloques}`;
   },
 
   vida() {
@@ -657,7 +659,8 @@ const DESPUES = {
   inicio() { const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta;
     const ok = $('#descubre-ok'); if (ok) ok.onclick = () => { USO.vistas[ok.dataset.s] = 1; guardarUso(); tocar('toque'); ir('inicio'); }; },
   avisos: marcarLeidos,
-  respuestas() { const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta; },
+  respuestas() { const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta;
+    const b = $('#voces-borrar'); if (b) b.onclick = async () => { if (!confirm('¿Borrar todos los audios de tus respuestas? No se pueden recuperar. Tus textos se quedan.')) return; try { await borrarTodas(); b.hidden = true; avisar('Listo: ya no queda ningún audio. Tus textos siguen aquí.'); } catch (e) { avisar(e.message); } }; },
   medios() {
     const c = $('#crear-cuenta'); if (c) c.onclick = abrirModalCuenta;
     $$('[data-subir]').forEach((i) => i.onchange = () => i.files[0] && subirMedio(i.dataset.subir, i.files[0]));
@@ -744,11 +747,11 @@ function vistaCharla(otra) {
             <label class="ch-h sec" title="Video en su calidad original">🎬<input type="file" accept="video/*" data-adj="video" multiple hidden></label>
             <label class="ch-h sec" title="Audio en su calidad original (MP3, M4A, WAV, FLAC…)">🎵<input type="file" accept="audio/*,.flac,.wav,.m4a,.mp3,.aac,.ogg,.opus" data-adj="audio" multiple hidden></label>
             <button type="button" class="ch-h" id="ch-voz" title="Nota de voz">🎤</button>
-            <button type="button" class="ch-h sec" id="ch-dictar" title="Dictar (se escribe lo que digas)">🗣️</button>
+            <button type="button" class="ch-h" id="ch-dictar" title="Dictar (se escribe lo que digas)" aria-label="Dictar: se escribe lo que digas">🗣️</button>
             <label class="ch-h sec" title="Archivo">📎<input type="file" data-adj="archivo" hidden></label>
-            <button type="button" class="ch-h ch-mas" data-mas title="Más: fotos, video, audio, dictado y archivos" aria-label="Más formas de mandar algo">＋</button>
+            <button type="button" class="ch-h ch-mas" data-mas title="Más: fotos, video, audio y archivos" aria-label="Más formas de mandar algo">＋</button>
           </div>
-          <textarea id="ch-texto" rows="1" maxlength="2000" placeholder="Escribe…" autocomplete="off" enterkeyhint="send"></textarea>
+          <textarea id="ch-texto" data-sin-dictar rows="1" maxlength="2000" placeholder="Escribe…" autocomplete="off" enterkeyhint="send"></textarea>
           <button class="boton boton-chico ch-enviar" type="submit" aria-label="Enviar">➤</button>
         </form>
         <p class="ch-seguro">🔒 Solo ustedes dos leen esto. Sin perfiles públicos. Cualquiera de los dos puede cerrar la puerta cuando quiera.</p>
@@ -821,7 +824,7 @@ function mostrarEscribiendo(on) {
   if (on) CH.escribiendoTimer = setTimeout(() => mostrarEscribiendo(false), 5000);
 }
 const cercaDelFinal = (caja) => caja.scrollHeight - caja.scrollTop - caja.clientHeight < 140;
-function cerrarPaneles() { const p = $('#ch-panel'); if (p) { p.hidden = true; p.innerHTML = ''; } $$('.ch-h.on').forEach((b) => b.classList.remove('on')); }
+function cerrarPaneles() { const p = $('#ch-panel'); if (p) { p.hidden = true; p.innerHTML = ''; } $$('.ch-h.on:not(#ch-dictar)').forEach((b) => b.classList.remove('on')); }
 function abrirPanel(cual, boton) {
   const p = $('#ch-panel');
   if (!p.hidden && p.dataset.cual === cual) { cerrarPaneles(); return; }
@@ -1029,12 +1032,15 @@ async function engancharCharla(otra) {
   zona.ondragover = (e) => { e.preventDefault(); zona.classList.add('arrastra'); };
   zona.ondragleave = () => zona.classList.remove('arrastra');
   zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove('arrastra'); const f = e.dataTransfer?.files?.[0]; if (f) subirAdjunto(/^image\//.test(f.type) ? 'foto' : 'archivo', f); };
+  let dicta = null, ponerVozCh = () => {}; const vozCh = { nota: null, on: false }; // dictar en la charla; si quiere, su voz va con el mensaje
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (dicta?.activo()) { await dicta.parar(); return; } // mandar mientras se dicta primero termina el dictado: así se lee antes de mandarlo
     const texto = txt.value.trim(); if (!texto) return;
     if (subidoDeTono(texto) && !(await pausaAmable(texto))) { txt.focus(); return; }
     txt.value = ''; txt.style.height = 'auto'; cerrarPaneles(); try { localStorage.removeItem(borradorK(otra)); } catch {}
-    try { await mandar({ tipo: 'texto', texto }); } catch { txt.value = texto; }
+    const voz = vozCh.on ? vozCh.nota : null; ponerVozCh(null);
+    try { await mandar({ tipo: 'texto', texto }); if (voz) await subirAdjunto('voz', voz); } catch { txt.value = texto; }
     txt.focus();
   };
   $$('[data-adj]').forEach((i) => i.onchange = async (e) => { const lista = [...e.target.files].slice(0, 10); e.target.value = ''; for (const f of lista) await subirAdjunto(i.dataset.adj, f); });
@@ -1043,10 +1049,16 @@ async function engancharCharla(otra) {
   $$('[data-panel]').forEach((b) => b.onclick = () => abrirPanel(b.dataset.panel, b));
   $('#ch-voz').onclick = () => { if (CH.datos?.ella && !CH.datos.ella.puedoMedios) { avisarCandado(); return; } notaDeVoz($('#ch-voz')); };
   { // dictar en la charla: el texto aparece en la caja y se manda con Enter
-    const bd = $('#ch-dictar'); const ctl = dictable(txt, { pulir: false, api, avisar, alCambiar: () => txt.dispatchEvent(new Event('input')) });
-    const barra = txt.nextElementSibling; if (barra?.classList.contains('dictar-barra')) barra.hidden = true;
-    bd.onclick = () => { if (!puedeDictar()) { avisar('Tu navegador no tiene dictado. Prueba en Chrome, Edge o Safari.'); return; } barra?.querySelector('[data-d="mic"]')?.click(); bd.classList.toggle('on', !!barra?.querySelector('[data-d="mic"].on')); };
-    txt.addEventListener('input', () => bd.classList.toggle('on', !!barra?.querySelector('[data-d="mic"].on')));
+    const bd = $('#ch-dictar');
+    dicta = dictable(txt, { pulir: false, api, avisar, alCambiar: () => txt.dispatchEvent(new Event('input')), alEstado: (on) => bd.classList.toggle('on', on),
+      alAudio: (blob, seg) => { if (CH.datos?.ella && !CH.datos.ella.puedoMedios) return; const nota = new File([blob], 'Nota de voz', { type: blob.type }); nota.duracion = Math.round(seg); ponerVozCh(nota); } });
+    dicta.barra.classList.add('en-charla'); $('#ch-form').before(dicta.barra);
+    const ficha = document.createElement('button'); ficha.type = 'button'; ficha.className = 'dictar-btn voz-ficha'; ficha.hidden = true; dicta.barra.appendChild(ficha);
+    ponerVozCh = (nota) => { vozCh.nota = nota; vozCh.on = !!nota && modoActual() === 'compartir'; pintarFicha(); };
+    const pintarFicha = () => { ficha.hidden = !vozCh.nota; ficha.classList.toggle('lleva', vozCh.on); ficha.setAttribute('aria-pressed', String(vozCh.on)); if (vozCh.nota) ficha.textContent = vozCh.on ? `🎧 Va con tu voz · ${duracionTxt(vozCh.nota.duracion)}` : '🎧 Mandar también mi voz'; };
+    ficha.onclick = () => { vozCh.on = !vozCh.on; pintarFicha(); };
+    txt.addEventListener('input', () => { if (!txt.value.trim()) { dicta.barra.querySelector('.dictar-estado').textContent = ''; if (vozCh.nota) ponerVozCh(null); } });
+    bd.onclick = () => { if (!puedeDictar()) { avisar('Este navegador no deja usar el micrófono. Ábrelo en Chrome o Safari.'); return; } dicta.alternar(); };
   }
   /* ── subir y bajar sin pausas ──────────────────────────────────────────────
      · La página anterior se pide ANTES de que haga falta (en cuanto se pinta la que está): al subir ya está en memoria.
@@ -1305,7 +1317,7 @@ async function verPerfilCompartido() {
     const permitidas = new Set(p.elementos.flatMap((e) => ELEMENTO[e]?.q || []));
     cont2.innerHTML = `<h3 style="margin:18px 0 6px">Las respuestas de ${esc(p.otra.nombre)}</h3>` + p.elementos.map((eid) => {
       const e = ELEMENTO[eid];
-      return `<details class="tarjeta bloque-resp" style="padding:0 14px;margin:8px 0" open><summary><span class="n">${e.i}</span>${esc(e.n)}</summary>${((h) => (eid === 'intimidad' ? boveda(h, relleno(4)) : h))(renderRespuestas(p.respuestas, (q) => permitidas.has(q.n) && e.q.includes(q.n), false))}</details>`;
+      return `<details class="tarjeta bloque-resp" style="padding:0 14px;margin:8px 0" open><summary><span class="n">${e.i}</span>${esc(e.n)}</summary>${((h) => (eid === 'intimidad' ? boveda(h, relleno(4)) : h))(renderRespuestas(p.respuestas, (q) => permitidas.has(q.n) && e.q.includes(q.n), false, p.voces))}</details>`;
     }).join('');
   } catch (e) { cont2.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; }
 }
@@ -1318,7 +1330,7 @@ function abrirCompartir() {
     <h2>Compartir mi perfil con ${esc(d.otra.nombre)}</h2>
     <p class="sub">${primeraVez ? 'Te proponemos empezar por los seis elementos que casi nadie considera delicados. Los cuatro sensibles los liberas después, cuando ya haya confianza.' : (d.ella?.puedeTodo ? 'Libera lo que quieras. Lo que compartas lo puedes guardar de nuevo cuando quieras.' : 'Libera lo que quieras, a tu ritmo.')}</p>
     <div class="elementos elegir">${ELEMENTOS.map((e) => `<label class="elemento ${mios.has(e.id) ? 'on ya' : ''} ${e.suave ? '' : 'sensible'}"><input type="checkbox" value="${e.id}" ${mios.has(e.id) ? 'checked disabled' : primeraVez && e.suave ? 'checked' : ''}><span>${e.i}</span>${esc(e.n)}${e.suave ? '' : ' <small>sensible</small>'}</label>`).join('')}</div>
-    <p class="nota-entrar" style="text-align:left">Solo ${esc(d.otra.nombre)} verá lo que liberes, y solo mientras la puerta siga abierta. Si compartes «Intimidad», incluye todo lo que contestaste ahí, también lo que escribiste con tus palabras.</p>
+    <p class="nota-entrar" style="text-align:left">Solo ${esc(d.otra.nombre)} verá lo que liberes, y solo mientras la puerta siga abierta. Si compartes «Intimidad», incluye todo lo que contestaste ahí, también lo que escribiste con tus palabras.${cuantasVoces() ? ` Los audios que marcaste «Que se escuche» se oyen junto a su respuesta${d.ella?.mando && !d.ella?.controles?.mis_medios ? `, en cuanto le enciendas tu voz en 👑` : ''}.` : ''}</p>
     <div class="acciones"><button class="boton" id="mc2-ok">Confirmar y compartir</button><button class="boton boton-fantasma" id="mc2-no">Todavía no</button></div></div>`;
   document.body.appendChild(velo);
   const cerrar = () => velo.remove();
@@ -1333,14 +1345,14 @@ function abrirCompartir() {
   };
 }
 // Respuestas en formato de lectura (mías o las que me compartieron)
-function renderRespuestas(r, filtro = () => true, editable = false) {
+function renderRespuestas(r, filtro = () => true, editable = false, voces = []) {
   const lleno = (v) => v != null && v !== '' && !(Array.isArray(v) && !v.length);
   return PREGUNTAS.filter(filtro).map((p) => {
     const vals = p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid, rl]) => ({ id: rid, l: rl })) : [pt]).filter((pt) => lleno(r[pt.id]));
     return `<div class="preg"><b>${p.n}. ${esc(p.t)}</b>${vals.length ? vals.map((pt) => {
       const v = r[pt.id], k = PARTE[pt.id]?.k;
       const txt = k === 'range' ? `${v[0]} a ${v[1]} años` : k === 'text' ? esc(v) : esc(etiqueta(pt.id, v));
-      return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>`;
+      return `<div>${pt.l ? `<span style="color:var(--gris)">${esc(pt.l)}:</span> ` : ''}${txt}</div>${k === 'text' ? oir(voces.filter((x) => x.campo === pt.id), 'En su voz') : ''}`;
     }).join('') : '<div class="vacio">Sin responder</div>'}${editable ? `<a class="enlace" style="font-size:13px" href="/cuestionario?p=${p.n}">Editar</a>` : ''}</div>`;
   }).join('');
 }
@@ -1646,11 +1658,11 @@ function panelChispa(p) {
       <div class="mazos">${MAZOS.map((m) => { const quedan = m.cartas.filter(([id]) => !usadas.has(id)).length, ok = abre(m.tono); return `<button type="button" class="mazo ${ok ? '' : 'candado'}" data-mazo="${m.id}" ${quedan ? '' : 'disabled'}><span>${ok ? m.i : '🔒'}</span><div><b>${esc(m.n)}</b><small>${ok ? `${esc(m.d)} · ${quedan ? `quedan ${quedan}` : 'ya salieron todas'}` : 'Se abre cuando los dos elijan coqueteo.'}</small></div></button>`; }).join('')}</div>
       <div id="chispa-carta"></div></div>
     <div class="chispa-cuerpo" data-c="detalles" hidden><p class="chispa-nota">Decir algo sin tener que encontrar las palabras.</p>
-      <input type="text" id="det-nota" maxlength="${NOTA_MAX}" placeholder="Unas palabras para acompañarlo (opcional)" autocomplete="off">
+      <input type="text" data-dictar id="det-nota" maxlength="${NOTA_MAX}" placeholder="Unas palabras para acompañarlo (opcional)" autocomplete="off">
       <div class="detalles-rejilla">${DETALLES.map((d) => { const ok = abre(d.tono); return `<button type="button" class="det ${ok ? '' : 'candado'}" data-det="${d.id}" title="${ok ? esc(d.n) : 'Se abre cuando los dos elijan coqueteo'}"><span>${d.i}</span>${esc(d.n)}${ok ? '' : ' <i>🔒</i>'}</button>`; }).join('')}</div></div>
     <div class="chispa-cuerpo" data-c="invitar" hidden><p class="chispa-nota">Proponle verse. ${n} tendrá tres respuestas listas: sí, otro día, o seguir platicando aquí. <b>Decir que no también es fácil.</b></p>
       <div class="planes">${PLANES.map(([id, i, nn], k) => `<button type="button" class="plan ${k === 0 ? 'on' : ''}" data-plan="${id}">${i} ${esc(nn)}</button>`).join('')}</div>
-      <input type="text" id="cita-que" maxlength="60" placeholder="¿Qué propones?" hidden>
+      <input type="text" data-dictar id="cita-que" maxlength="60" placeholder="¿Qué propones?" hidden>
       <div class="cita-campos"><input type="text" id="cita-donde-c" maxlength="80" placeholder="¿Dónde? (opcional)"><input type="datetime-local" id="cita-cuando-c"></div>
       <div class="carta-acc"><button type="button" class="boton boton-chico" id="cita-mandar-c">Mandar la invitación</button></div></div>`;
   $$('.ch-tabs button', p).forEach((b) => b.onclick = () => { $$('.ch-tabs button', p).forEach((x) => x.classList.toggle('on', x === b)); $$('.chispa-cuerpo', p).forEach((c) => c.hidden = c.dataset.c !== b.dataset.t); });
@@ -1700,10 +1712,11 @@ async function abrirAlbum() {
   } catch (e) { $('#album', h.cuerpo).innerHTML = `<p class="vacio">${esc(e.message)}</p>`; }
 }
 // Su carta, frase por frase: tocar una frase es empezar a platicar de ella
-function abrirSuCarta() {
+async function abrirSuCarta() {
   const o = CH.datos?.otra; if (!o) return;
+  const voces = await api(`/api/voces/de/${encodeURIComponent(CH.otra)}`).then((r) => r.lista, () => []), suVoz = (c) => oir(voces.filter((v) => v.campo === c), 'En su voz');
   const frases = (t) => (String(t || '').match(/[^.!?…\n]+[.!?…]*["»”)]?\s*|\n+/g) || []).map((f) => (/^\n+$/.test(f) ? '<br><br>' : f.trim().length < 6 ? esc(f) : `<span class="frase" data-frase="${esc(f.trim())}">${esc(f)}</span>`)).join('');
-  const h = abrirHoja(`La carta de ${esc(o.nombre)}`, `${o.carta ? `<p class="chispa-nota" style="margin-top:0">Toca una frase para decirle algo sobre ella.</p><div class="carta">${frases(o.carta)}</div>` : '<p class="vacio">Todavía no hay carta.</p>'}${o.malinterpretan ? `<p class="entender"><b>Lo que le gustaría que entendieras desde el día uno:</b> ${frases(o.malinterpretan)}</p>` : ''}${o.martes ? `<h3 style="margin:16px 0 6px">Su martes ideal dentro de 10 años</h3><p style="color:var(--tinta-2)">${frases(o.martes)}</p>` : ''}`);
+  const h = abrirHoja(`La carta de ${esc(o.nombre)}`, `${o.carta ? `<p class="chispa-nota" style="margin-top:0">Toca una frase para decirle algo sobre ella.</p><div class="carta">${frases(o.carta)}</div>${suVoz('carta')}` : '<p class="vacio">Todavía no hay carta.</p>'}${o.malinterpretan ? `<p class="entender"><b>Lo que le gustaría que entendieras desde el día uno:</b> ${frases(o.malinterpretan)}</p>${suVoz('malinterpretan')}` : ''}${o.martes ? `<h3 style="margin:16px 0 6px">Su martes ideal dentro de 10 años</h3><p style="color:var(--tinta-2)">${frases(o.martes)}</p>${suVoz('martes')}` : ''}`);
   h.cuerpo.onclick = (e) => { const f = e.target.closest('[data-frase]'); if (!f) return; h.cerrar(); ponerFrase(f.dataset.frase); };
 }
 function ponerFrase(frase) {
@@ -1726,7 +1739,8 @@ function pausaAmable(texto) {
    Lo que ella decide (y lo básico que tiene cualquier persona): permisos de
    la charla, cerrar, borrar, bloquear, reportar, modo discreta, «decido
    primero», «no cruzarme con» y el aviso antes de verse. Ver src/ella.js. */
-function ponerVista(v) { const sesion = V?.sesion; V = { ...v, sesion: v.sesion || sesion }; V.ajustes = { ...(V.ajustes || {}), ...aplicarEstilo(V.ajustes || {}) }; }
+function tomarVoces() { cargarVoces(V.misVoces, { demo: !!V.sesion?.demo, mando: V.persona.genero !== 'hombre' }); }
+function ponerVista(v) { const sesion = V?.sesion; V = { ...v, sesion: v.sesion || sesion }; tomarVoces(); V.ajustes = { ...(V.ajustes || {}), ...aplicarEstilo(V.ajustes || {}) }; }
 // volvió la conexión: todo se pone al día sin que la persona haga nada
 window.addEventListener('cupido:enlinea', () => { if (V) { refrescarVista(); CH.traer?.(true); } });
 async function refrescarVista() { try { ponerVista(await api('/api/yo')); if (seccion === 'charlas' && parametro) pintarLateral(); else ir(seccion); } catch {} }
@@ -1760,7 +1774,7 @@ function abrirMando() {
     <p class="sub">${e.mando ? `Con ${n}, todo esto lo decides tú, cuando quieras y sin dar explicaciones.` : e.meMandan ? `Aquí manda ella. Y lo básico también es tuyo: puedes cerrar la puerta, bloquear o reportar cuando lo necesites.` : `Tú decides qué recibes y qué enseñas en esta charla.`}</p>
     <div class="son-panel" id="mando-ctl">
       ${fila('recibir_medios', e.controles.recibir_medios, `${n} puede mandarme fotos, videos, voz y archivos`, e.mando ? 'Nace apagado. Mientras esté apagado, ni siquiera puede elegir un archivo.' : 'Si lo apagas, solo llega texto.')}
-      ${fila('mis_medios', e.controles.mis_medios, `${n} puede ver mi foto, mi voz y mi video`, e.mando ? 'Abrir la puerta no los entrega. Los enciendes tú, y los guardas de nuevo cuando quieras.' : 'Los puedes guardar de nuevo cuando quieras.')}
+      ${fila('mis_medios', e.controles.mis_medios, `${n} puede ver mi foto, mi voz y mi video`, (cuantasVoces() ? 'Incluye los audios de tus respuestas que marcaste «Que se escuche». ' : '') + (e.mando ? 'Abrir la puerta no los entrega. Los enciendes tú, y los guardas de nuevo cuando quieras.' : 'Los puedes guardar de nuevo cuando quieras.'))}
       ${fila('llamadas', e.controles.llamadas, `${n} puede llamarme por voz`, e.mando ? 'Nace apagado. Es voz dentro de Cupido: no ve tu número ni desde dónde te conectas, y cada llamada la contestas solo si quieres. Tú sí puedes llamarle cuando quieras.' : 'Voz dentro de Cupido, sin dar tu número. Cada llamada la contestas solo si quieres.')}
     </div>
     <h3 style="margin:18px 0 8px;font-size:16px">Si ya no quieres seguir</h3>
@@ -1976,8 +1990,8 @@ function tarjetaCoincidencia(c) {
     <div class="puerta-zona">${puerta}${c.demoId ? `<a class="demo-herramienta" href="/persona?id=${esc(c.demoId)}">👁 Herramienta de demo: entrar al tablero de esa persona</a>` : ''}</div>
     ${abierta ? `<div class="revelado">
       <div class="quien">${avatarDe(r, 'xl')}<div><h3>${esc(r.nombreCompleto)}</h3><div class="meta" style="color:var(--gris)">${esc(r.edad)} · ${esc(r.ciudad)}</div></div></div>
-      ${r.carta ? `<div class="carta">${esc(r.carta)}</div>` : ''}
-      ${r.malinterpretan ? `<p class="entender"><b>Lo que le gustaría que entendieras desde el día uno:</b> ${esc(r.malinterpretan)}</p>` : ''}
+      ${r.carta ? `<div class="carta">${esc(r.carta)}</div>${oir((r.voces || []).filter((v) => v.campo === 'carta'), 'En su voz')}` : ''}
+      ${r.malinterpretan ? `<p class="entender"><b>Lo que le gustaría que entendieras desde el día uno:</b> ${esc(r.malinterpretan)}</p>${oir((r.voces || []).filter((v) => v.campo === 'malinterpretan'), 'En su voz')}` : ''}
       <p style="margin:14px 0 0"><a class="boton" href="#charlas/${esc(otraDe(c))}">💬 Abrir la charla</a></p>
       <div class="revelado-medios">
         ${r.medios?.audio ? `<div class="rm"><b>🎙️ Su voz</b><audio controls preload="metadata" src="${esc(r.medios.audio.url)}"></audio></div>` : ''}

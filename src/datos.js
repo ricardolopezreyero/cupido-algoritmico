@@ -18,6 +18,8 @@ import { ESQUEMA_PAGOS, MIGRAR_PAGOS } from './pagos.js';
 import { ESQUEMA_SUBIDAS, espacioDe } from './subidas.js';
 import { ESQUEMA_CHISPA } from './chispa.js';
 import { ESQUEMA_GTM } from './gtm.js';
+import { ESQUEMA_DICTADO } from './dictado.js';
+import { ESQUEMA_VOCES, misVoces, vocesPara } from './voces.js';
 import { ESQUEMA_ELLA, filtroElla, ajustesDe, manda, control, senalesPara, vistaElla } from './ella.js';
 
 export const _RLR = 'Ricardo López Reyero';
@@ -65,6 +67,8 @@ const ESQUEMA = [
   ...ESQUEMA_SUBIDAS,
   ...ESQUEMA_CHISPA,
   ...ESQUEMA_GTM,
+  ...ESQUEMA_DICTADO,
+  ...ESQUEMA_VOCES,
   `CREATE INDEX IF NOT EXISTS idx_pares_pct ON pares(pct)`,
   `CREATE INDEX IF NOT EXISTS idx_avisos_persona ON avisos(persona, leido)`,
   `CREATE INDEX IF NOT EXISTS idx_articulos_estado ON articulos(estado, creado)`,
@@ -304,10 +308,10 @@ export async function decidir(env, yo, otra, decision) {
 /* ═══════════════════════════════════════════════════════════════════════════
    VISTA DE LA PERSONA
    ═══════════════════════════════════════════════════════════════════════════ */
-const REVELA = (O, medios = {}) => ({
+const REVELA = (O, medios = {}, voces = []) => ({
   nombre: O.nombre.split(' ')[0], nombreCompleto: O.nombre, edad: O.edad, ciudad: etiqueta('ciudad', O.r.ciudad), color: O.color,
   carta: O.r.carta || '', malinterpretan: O.r.malinterpretan || '', martes: O.r.martes || '',
-  medios, // foto, voz y video: solo llegan aquí porque la puerta ya se abrió
+  medios, voces, // foto, voz y video, y la voz con la que contestó: solo llegan aquí porque la puerta ya se abrió
 });
 const RUBRICA_PREGUNTAS = { autoconocimiento: [16, 32, 43], responsabilidad: [20, 22, 37], calidez: [26, 31, 33], coherencia: [6, 29] };
 
@@ -343,7 +347,7 @@ export async function vistaPersona(env, P) {
         genero: O.genero,
         ...razonesPersona(det, P.id),
         puerta: { estado: abierta ? 'abierta' : retirada ? 'retirada' : 'cerrada', miDecision: mia, avisada: pu?.avisada || null },
-        revelado: abierta ? REVELA(O, veMedios ? await mediosDe(env, O.id) : {}) : null,
+        revelado: abierta ? REVELA(O, veMedios ? await mediosDe(env, O.id) : {}, veMedios ? await vocesPara(env, P.id, O.id) : []) : null,
         mediosGuardados: abierta && !veMedios, // decide cuándo enseñar su foto, su voz y su video
         cerradaCon: retirada ? O.nombre.split(' ')[0] : undefined,
         mando: manda(P, O), senales: senales.get(otraId) || null,
@@ -382,6 +386,7 @@ export async function vistaPersona(env, P) {
     claridad: { q, pct: Math.round(((q - 0.85) / 0.15) * 100), flojas: flojas.map((k) => ({ eje: k, preguntas: RUBRICA_PREGUNTAS[k] })), fuente: P.l?.fuente || 'lectura' },
     avisos, umbral: UMBRAL, motor: MOTOR_VERSION,
     // lo suyo, para su propio tablero (nunca se envía nada de otra persona aquí)
+    misVoces: await misVoces(env, P.id),
     misRespuestas: P.r, rubrica: P.l?.rubrica || null,
     misMedios: await mediosDe(env, P.id),
     charlas: await misCharlas(env, P.id),
@@ -585,7 +590,7 @@ function limpiarRespuestas(entrada = {}) {
   for (const [k, v] of Object.entries(entrada)) {
     const p = PARTE[k];
     if (!p) continue;
-    if (p.k === 'text') r[k] = String(v ?? '').slice(0, 4000);
+    if (p.k === 'text') r[k] = String(v ?? '').slice(0, 12000); // hablando se dice mucho: unos 13 minutos
     else if (p.k === 'num') { const n = parseInt(v, 10); if (Number.isFinite(n)) r[k] = Math.max(p.min ?? 0, Math.min(p.max ?? 999, n)); }
     else if (p.k === 'fecha') { const t = String(v ?? ''); if (t === '') r[k] = null; else if (/^(19[2-9]\d|20[01]\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(t) && !Number.isNaN(Date.parse(t))) r[k] = t; }
     else if (p.k === 'range') { if (Array.isArray(v) && v.length === 2) { const [x, y] = v.map((z) => parseInt(z, 10)); if (Number.isFinite(x) && Number.isFinite(y)) r[k] = [Math.max(18, Math.min(x, y)), Math.min(99, Math.max(x, y))]; } }

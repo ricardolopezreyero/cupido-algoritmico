@@ -10,6 +10,8 @@ import { asegurar, vistaPersona, vistaAdmin, verBitacora, detallePar, detallePer
 import { quien, entrarDemo, pedirEnlace, canjearEnlace, canjearCodigo, cerrarSesion, cookieSesion, DEMO_ID, paginaDe, entrarRevision } from './acceso.js';
 import { publicar, moderar, paginaLista, paginaArticulo, CATEGORIAS } from './articulos.js';
 import { guardarMedio, borrarMedio, servirMedio } from './medios.js';
+import { dictarEnVivo, dictarDeCorrido, limpiar } from './dictado.js';
+import { misVoces, ponerModo, guardarVoz, cambiarVoz, borrarVoz, vocesPara, servirVoz } from './voces.js';
 import { limpiarVida } from '../public/js/vida.js';
 import { CATEGORIAS as CATEGORIAS_CORREO, mandarMuestra, correoA, despacharNovedades, correosDelDia, paginaBaja, prefsDe, ponerPrefs, catalogoCorreos, vistaPrevia, revisarCorreos, armar, plantilla as plantillaCorreo } from './correos.js';
 import { verPrograma, apoyar, confirmarApoyo, dejarDeSerSocio, efectosPagos, ajustarPrograma, aportesAdmin, distribucionPrecios } from './programa.js';
@@ -364,25 +366,37 @@ async function api(req, env, ctx, url) {
 
   /* ── Pulir: reacomoda un texto dictado sin cambiar lo que dijo la persona ── */
   if (ruta === '/api/pulir' && metodo === 'POST') {
+    const r = await limpiar(env, req, yo, await leerJson(req, 60_000));
+    if (r.error) return error(r.error, r.status);
+    return json(r);
+  }
+  /* ── Dictar: el texto aparece mientras se habla (src/dictado.js) ── */
+  if (ruta === '/api/dictar/vivo' && metodo === 'GET') return await dictarEnVivo(env, ctx, req, url, yo);
+  if (ruta === '/api/dictar' && metodo === 'POST') {
+    try { const r = await dictarDeCorrido(env, req, url, yo); return r.error ? error(r.error, r.status) : json(r); }
+    catch (e) { console.error('dictar', e.message); return error('No se pudo escribir lo que dijiste. Intenta de nuevo.', 502); }
+  }
+  /* ── La voz en cada respuesta: se comparte, se guarda o no se queda (src/voces.js) ── */
+  if (ruta === '/api/voces' || ruta.startsWith('/api/voces/')) {
     if (!yo) return sinSesion();
-    if (!env.AI) return error('El pincel no está disponible ahora.', 503);
-    const b = await leerJson(req, 20_000);
-    const texto = String(b.texto || '').trim().slice(0, 4000), contexto = String(b.contexto || '').slice(0, 200);
-    if (texto.length < 40) return error('Escribe o dicta un poco más.');
-    const sistema = `Eres un editor discreto de un cuestionario de pareja en español de México. Te dan un texto dictado por una persona. Tu única tarea: devolverlo reacomodado para que se lea claro y fluido, con puntuación y párrafos, QUITANDO muletillas y repeticiones del habla ("este", "o sea", "eh", "como que", frases repetidas). Reglas estrictas: conserva la primera persona, sus palabras, su tono, sus ejemplos y TODOS sus hechos; no agregues ideas, datos, adjetivos ni conclusiones; no resumas ni alargues (largo parecido, como mucho 10 % más corto); no uses tú ni consejos; no expliques nada. Responde solo con el texto final, sin comillas ni comentarios.`;
-    try {
-      const r = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sistema }, { role: 'user', content: `${contexto ? `Pregunta a la que responde: ${contexto}\n\n` : ''}Texto dictado:\n${texto}` }], max_tokens: 1200, temperature: 0.2 });
-      const salida = String(r?.response || '').trim().replace(/^["«]+|["»]+$/g, '');
-      if (!salida || salida.length < texto.length * 0.5 || salida.length > texto.length * 1.6) return json({ texto }); // si se pasó de listo, se deja tal cual
-      await anotar(env, 'persona', 'Se pulió un texto dictado', `${texto.length} → ${salida.length} caracteres`);
-      return json({ texto: salida });
-    } catch (e) { console.error('pulir', e.message); return error('No se pudo pulir ahora. Intenta de nuevo.', 502); }
+    if (ruta === '/api/voces' && metodo === 'GET') return json(await misVoces(env, yo.P.id));
+    if ((x = m(/^\/api\/voces\/(v[a-f0-9]{24})$/)) && metodo === 'GET') return await servirVoz(env, req, yo.P.id, x[1]);
+    if ((x = m(/^\/api\/voces\/de\/([a-z0-9]+)$/)) && metodo === 'GET') return json({ lista: await vocesPara(env, yo.P.id, x[1]) });
+    if (yo.sesion.demo) return error('En la cuenta demo no se guardan audios. Con tu cuenta sí.', 403);
+    let r = null;
+    if (ruta === '/api/voces' && metodo === 'POST') r = await guardarVoz(env, yo.P, url, req);
+    else if (ruta === '/api/voces' && metodo === 'DELETE') r = await borrarVoz(env, yo.P);
+    else if (ruta === '/api/voces/modo' && metodo === 'POST') r = await ponerModo(env, yo.P, String((await leerJson(req, 500)).modo || ''));
+    else if ((x = m(/^\/api\/voces\/(v[a-f0-9]{24})$/)) && metodo === 'POST') r = await cambiarVoz(env, yo.P, x[1], String((await leerJson(req, 500)).vista || ''));
+    else if ((x = m(/^\/api\/voces\/(v[a-f0-9]{24})$/)) && metodo === 'DELETE') r = await borrarVoz(env, yo.P, x[1]);
+    if (r) return r.error ? error(r.error, r.status) : json(r);
+    return error('No existe', 404);
   }
 
   /* ── Cuestionario conectado ─────────────────────────────────────────────── */
   if (ruta === '/api/cuestionario' && metodo === 'GET') {
     if (!yo) return sinSesion();
-    return json({ id: yo.P.id, nombre: yo.P.nombre === 'Sin nombre' ? '' : yo.P.nombre, respuestas: yo.P.r, completo: !!yo.P.completo, sesion: yo.sesion, ficticia: yo.P.origen === 'demo' });
+    return json({ id: yo.P.id, nombre: yo.P.nombre === 'Sin nombre' ? '' : yo.P.nombre, respuestas: yo.P.r, completo: !!yo.P.completo, sesion: yo.sesion, ficticia: yo.P.origen === 'demo', voces: await misVoces(env, yo.P.id) });
   }
   if (ruta === '/api/cuestionario' && metodo === 'POST') {
     const b = await leerJson(req);

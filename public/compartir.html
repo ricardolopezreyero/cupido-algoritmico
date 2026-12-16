@@ -52,8 +52,10 @@
 
 <script type="module">
 // RLR · la página pública para compartir: la misma sección del tablero, con la liga de la casa (o la tuya, si ya entraste)
-import { $, esc, api } from '/js/ui.js';
+import { $, esc, api, avisar } from '/js/ui.js';
+import { dictarTodo } from '/js/dictar.js';
 import { montarCompartir } from '/js/compartir.js';
+dictarTodo(document.body, { avisar });
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 let op = {};
 try { const v = await api('/api/yo'); const demo = v?.sesion?.demo && v?.persona?.origen === 'demo'; op = demo ? { demo: true } : { codigo: v?.invitacion?.codigo, invitados: v?.invitacion?.invitados || 0 }; } catch { /* sin sesión: la liga de la casa */ }

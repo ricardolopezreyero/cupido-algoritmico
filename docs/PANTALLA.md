@@ -40,6 +40,7 @@ Esto no se prende ni se apaga: lo íntimo **siempre aparece borroso** y hay que 
 - **En el tablero**: «Mis respuestas», el porqué del peso de intimidad, las razones íntimas de cada coincidencia y lo que otra persona te comparte.
 - **Se cierra solo** al cambiar de pestaña, de ventana o de sección, y tras un minuto sin moverse. Mientras se dicta no se interrumpe, salvo que la página deje de verse.
 - **Cerrado no es solo un borrón.** Lo que se ve es relleno y las opciones van sin marcar: la respuesta no está en lo pintado hasta abrir. En una lista, la opción marcada se adivina aunque esté borrosa.
+- **La voz íntima también**: un audio dictado en una respuesta íntima empieza siempre «Solo yo», aunque la persona haya elegido compartir su voz, y su reproductor no existe hasta abrir. Al cerrar, deja de sonar.
 - Si una pantalla nueva enseña algo íntimo, va dentro de `boveda()` (bloque) o `secreto()` (una línea). `esIntima(n)` en `elementos.js` dice cuáles preguntas son.
 - **Lo que sí se ve**: el texto de las preguntas, y lo que se escribe mientras está abierto.
 

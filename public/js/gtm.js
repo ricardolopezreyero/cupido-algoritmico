@@ -10,6 +10,8 @@
    al mes junto al dato real de hoy, y se alcanzan solos.
    ───────────────────────────────────────────────────────────────────── */
 import { $, $$, esc, avisar } from '/js/ui.js';
+import { dictarTodo } from '/js/dictar.js';
+dictarTodo(document.body, { avisar });
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 
 const raiz = $('#gtm');

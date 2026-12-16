@@ -70,6 +70,7 @@ Detalle completo, incluida la revisión de lo sexual y lo espiritual: **[MODELO.
 - `seed/` — las 20 personas ficticias (respuestas estructuradas + textos) y los artículos iniciales.
 - `scripts/probar-motor.mjs` — imprime la matriz 10 × 10 y el detalle de cualquier par.
 - `scripts/pruebas-motor.mjs` — 17 pruebas del motor; `npm run deploy` no despliega si alguna falla.
+- `scripts/pruebas-dictado.mjs` — 14 pruebas del dictado: que la limpieza no invente, no resuma ni pierda un dato.
 - `scripts/pruebas-pagos.mjs` — 34 pruebas del libro de cobros, contra una base en memoria y un Stripe de mentira; también detienen el despliegue.
 - [`montecarlo.py`](montecarlo.py) — simulación de 1,000 participantes que informó el diseño de la experiencia.
 

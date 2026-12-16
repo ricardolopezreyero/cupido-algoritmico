@@ -38,10 +38,10 @@
 
   <form id="forma" class="tarjeta" novalidate>
     <div id="errores" class="errores" hidden></div>
-    <div class="campo"><label for="titulo">Título</label><input id="titulo" class="titulo-grande" maxlength="140" placeholder="Un título que diga de qué va" required></div>
+    <div class="campo"><label for="titulo">Título</label><input data-dictar id="titulo" class="titulo-grande" maxlength="140" placeholder="Un título que diga de qué va" required></div>
     <div class="dos-col">
       <div class="campo"><label for="categoria">Categoría</label><select id="categoria"></select></div>
-      <div class="campo"><label for="resumen">Resumen <small>(opcional)</small></label><input id="resumen" maxlength="280" placeholder="Una o dos frases"></div>
+      <div class="campo"><label for="resumen">Resumen <small>(opcional)</small></label><input data-dictar id="resumen" maxlength="280" placeholder="Una o dos frases"></div>
     </div>
     <div class="campo">
       <label for="cuerpo">Tu artículo</label>
@@ -61,7 +61,7 @@
     </div>
     <div class="dos-col">
       <div class="campo"><label for="autor">¿Cómo firmas?</label><input id="autor" maxlength="60" placeholder="Tu nombre o un seudónimo" required></div>
-      <div class="campo"><label for="bio">Una línea sobre ti <small>(opcional)</small></label><input id="bio" maxlength="160" placeholder="Ej. Psicóloga de pareja en Monterrey"></div>
+      <div class="campo"><label for="bio">Una línea sobre ti <small>(opcional)</small></label><input data-dictar id="bio" maxlength="160" placeholder="Ej. Psicóloga de pareja en Monterrey"></div>
     </div>
     <div class="campo"><label for="correo">Correo <small>(opcional, nunca se publica)</small></label><input id="correo" type="email" maxlength="120" placeholder="Por si necesitamos contactarte"><small>Solo lo ve el equipo. No te suscribimos a nada.</small></div>
     <input class="trampa" id="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -75,7 +75,9 @@
 <script type="module">
 // RLR · editor
 import { $, $$, esc, api, avisar } from '/js/ui.js';
+import { dictarTodo } from '/js/dictar.js';
 const _RLR = 'Ricardo López Reyero', _rev = 181218;
+dictarTodo(document.body, { api, avisar });
 const cuerpo = $('#cuerpo');
 const BORRADOR = 'cupido.borrador';
 

@@ -870,6 +870,15 @@ html[data-tipo="moderna"] h1, html[data-tipo="moderna"] h2, html[data-tipo="mode
 .dictar-btn:hover { border-color: var(--rosa-linea); color: var(--rosa-osc); }
 .dictar-btn.on { background: var(--rosa); color: #fff; border-color: var(--rosa-osc); animation: late 1.2s infinite; }
 .dictar-btn[disabled] { opacity: .6; cursor: wait; }
+.dictar-mic { position: relative; overflow: hidden; border-color: var(--rosa-linea); color: var(--rosa-osc); background: var(--rosa-suave); }
+.dictar-mic > span { font-variant-numeric: tabular-nums; }
+.dictar-nivel { position: absolute; inset: 0; background: rgba(255,255,255,.28); transform: scaleX(var(--nivel, 0)); transform-origin: left; transition: transform .1s linear; pointer-events: none; }
+.dictar-barra.compacta .dictar-btn { font-size: 12.5px; padding: 5px 10px; }
+[hidden] + .dictar-barra { display: none; }
+.dictar-barra.en-charla { margin: 0; padding: 0 12px; }
+.dictar-barra.en-charla .dictar-mic { display: none; }
+.dictar-barra.en-charla > :not([hidden]):not(:empty):not(.dictar-mic) { margin: 6px 0 2px; }
+.voz-ficha.lleva { background: var(--rosa-suave); border-color: var(--rosa); color: var(--rosa-osc); }
 @keyframes late { 0%, 100% { box-shadow: 0 0 0 0 rgba(214,69,95,.35); } 50% { box-shadow: 0 0 0 8px rgba(214,69,95,0); } }
 .dictar-estado { font-size: 12.5px; color: var(--gris); }
 .cuest textarea.dictando { border-color: var(--rosa); box-shadow: 0 0 0 4px rgba(214,69,95,.12); }
@@ -878,6 +887,30 @@ html[data-tipo="moderna"] h1, html[data-tipo="moderna"] h2, html[data-tipo="mode
 .pulido-txt { white-space: pre-line; font-size: 15.5px; line-height: 1.6; color: var(--tinta); }
 .pulido-acc { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .ch-h#ch-dictar.on { background: var(--rosa); color: #fff; animation: late 1.2s infinite; }
+/* tu voz en tus respuestas (voces.js) */
+.voz-fila { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.voz-oir { display: inline-flex; align-items: center; gap: 9px; min-width: 150px; min-height: 36px; padding: 4px 12px 4px 5px; border: 1px solid var(--rosa-linea); border-radius: 999px; background: var(--rosa-suave); color: var(--rosa-osc); font: 600 13px var(--sans); cursor: pointer; }
+.voz-oir i { width: 28px; height: 28px; border-radius: 50%; background: var(--rosa); flex: none; display: grid; place-items: center; }
+.voz-oir i::before { content: ''; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-left: 3px; }
+.voz-oir.on i::before { border: 0; margin: 0; width: 9px; height: 11px; background: linear-gradient(90deg, #fff 0 3px, transparent 3px 6px, #fff 6px); }
+.voz-pista { flex: 1; height: 4px; border-radius: 4px; background: rgba(214,69,95,.2); overflow: hidden; }
+.voz-pista b { display: block; height: 100%; background: var(--rosa); transform: scaleX(var(--va, 0)); transform-origin: left; }
+.voz-oir em { font-style: normal; font-variant-numeric: tabular-nums; }
+.voz-quien { display: inline-flex; border: 1px solid var(--linea-2); border-radius: 999px; overflow: hidden; }
+.voz-quien button { border: 0; background: transparent; color: var(--tinta-2); font: 600 12.5px var(--sans); padding: 8px 11px; cursor: pointer; }
+.voz-quien button.on { background: var(--rosa); color: #fff; }
+.voz-borrar { border: 0; background: none; color: var(--gris); font: 600 12.5px var(--sans); padding: 8px 4px; cursor: pointer; margin-left: auto; }
+.voz-borrar:hover, .voz-borrar[data-seguro="1"] { color: var(--rosa-osc); }
+.voz-nota { flex-basis: 100%; color: var(--gris); font-size: 12.5px; }
+.voz-nota.mal { color: var(--rosa-osc); }
+.voz-pref { border: 0; background: none; padding: 4px 0; margin: 2px 0 6px; color: var(--gris); font: 12.5px var(--sans); text-align: left; cursor: pointer; }
+.voz-otra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+.voz-otra small { color: var(--gris); font-size: 12.5px; }
+.voz-modos { display: grid; gap: 8px; }
+.voz-modos button { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; border: 1px solid var(--linea-2); border-radius: 14px; background: var(--blanco); color: var(--tinta); font: 15px var(--sans); cursor: pointer; }
+.voz-modos button:hover, .voz-modos button.on { border-color: var(--rosa); background: var(--rosa-suave); }
+.voz-modos span:first-child { font-size: 20px; line-height: 1.2; }
+.voz-modos small { display: block; color: var(--tinta-2); font-size: 13px; line-height: 1.45; margin-top: 2px; }
 /* fin dictar · RLR */
 
 /* ── El programa (apoyar) · RLR ────────────────────────────────────────── */

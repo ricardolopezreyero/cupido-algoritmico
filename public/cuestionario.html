@@ -61,6 +61,7 @@ import { ETIQUETAS, listaDe, evidencia, peso, alternar } from '/js/etiquetas.js'
 import { esIntima as intimaN } from '/js/elementos.js';
 import { barra, vigilar } from '/js/intimo.js';
 import { dictable } from '/js/dictar.js';
+import { cargarVoces } from '/js/voces.js';
 import { tocar, precargar, interruptor } from '/js/sonido.js';
 precargar(['toque', 'paso', 'logro', 'coincidencia', 'error', 'guardado']);
 interruptor($('#son-barra'), 'icono');
@@ -203,7 +204,7 @@ function progreso() {
 
 /* ── pantallas ────────────────────────────────────────────────────────────── */
 async function cargarSesion() {
-  try { const previo = await api('/api/cuestionario'); R = previo.respuestas || {}; nombre = previo.nombre || ''; sesion = previo.sesion; ficticia = !!previo.ficticia; return previo; }
+  try { const previo = await api('/api/cuestionario'); R = previo.respuestas || {}; nombre = previo.nombre || ''; sesion = previo.sesion; ficticia = !!previo.ficticia; cargarVoces(previo.voces, { demo: !!sesion.demo, mando: R.genero !== 'hombre' }); return previo; }
   catch (e) { location.replace('/entrar?luego=cuestionario'); return null; }
 }
 async function inicio() {
@@ -224,7 +225,7 @@ async function inicio() {
       <p>${lleno(R.genero) ? 'Lo que nos dijiste en el recorrido ya está guardado: empiezas con ventaja.' : 'No hay respuestas correctas: hay respuestas tuyas.'}</p>
       <div class="cuest-tips">
         <div><span>👆</span><div><b>Las de opción van con un toque.</b><small>Sin ellas y sin tu carta, el motor todavía no te cruza con nadie.</small></div></div>
-        <div><span>🎤</span><div><b>Las abiertas, con etiquetas y una línea tuya.</b><small>${T('Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor aprende a filtrar por ti. También puedes dictar.', 'Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor aprende a presentarte. También puedes dictar.', 'Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor te conoce de verdad. También puedes dictar.')}</small></div></div>
+        <div><span>🎤</span><div><b>Las abiertas, con etiquetas y una línea tuya.</b><small>${T('Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor aprende a filtrar por ti. O cuéntalo hablando: se escribe solo.', 'Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor aprende a presentarte. O cuéntalo hablando: se escribe solo.', 'Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor te conoce de verdad. O cuéntalo hablando: se escribe solo.')}</small></div></div>
         <div><span>⏸️</span><div><b>No tiene que ser de corrido.</b><small>Con las etiquetas, calcula una media hora; si te explayas, un poco más. En una o varias sentadas. Todo se guarda solo${sesion.correo ? ` en tu cuenta (${esc(sesion.correo)})` : ''}.</small></div></div>
       </div>`}
     <div class="tarjeta" style="text-align:left;margin:22px auto;max-width:480px">
@@ -346,7 +347,7 @@ function parte(pt, cerrada = false) {
     const orden = Array.isArray(v) ? v : [];
     dentro = `<div class="escala-ext" style="margin:0 0 8px"><span>${pt.max && orden.length >= pt.max ? 'Listo. Toca uno para quitarlo.' : 'Toca en orden. Vuelve a tocar para quitar.'}</span></div><div class="opciones rank">${pt.o.map(([c, l]) => { const i = orden.indexOf(c); return `<button class="opcion ${i >= 0 ? 'sel' : ''}" data-rank="${pt.id}" data-v="${c}"><span class="num ${i >= 0 ? '' : 'vacio'}">${i >= 0 ? i + 1 : '·'}</span>${esc(l)}</button>`; }).join('')}</div>`;
   } else if (pt.k === 'text') {
-    dentro = cerrada === true ? '<div class="falso-texto">Esto es tuyo y está cerrado. Aquí solo entra quien tú decides, cuando tú lo decidas.</div>' : `<textarea data-txt="${pt.id}" style="min-height:${pt.espacio || pt.aparte ? 150 : pt.id === 'carta' ? 170 : 92}px" placeholder="${esc(ETIQUETAS[pt.id]?.linea || 'Escribe con calma. Aquí no hay prisa.')}">${esc(v || '')}</textarea><div class="q-nit" data-nit="${pt.id}" aria-live="polite"></div>${etiquetasDe(pt)}`;
+    dentro = cerrada === true ? '<div class="falso-texto">Esto es tuyo y está cerrado. Aquí solo entra quien tú decides, cuando tú lo decidas.</div>' : `<textarea data-txt="${pt.id}" style="min-height:${pt.espacio || pt.aparte ? 150 : pt.id === 'carta' ? 170 : 92}px" placeholder="${esc(ETIQUETAS[pt.id]?.linea || 'Escribe con calma. Aquí no hay prisa.')}">${esc(v || '')}</textarea><div class="q-nit" data-nit="${pt.id}" aria-live="polite"></div><div data-voces="${pt.id}"></div>${etiquetasDe(pt)}`;
   } else if (pt.k === 'num') {
     dentro = `<input type="number" inputmode="numeric" min="${pt.min}" max="${pt.max}" data-num="${pt.id}" value="${v ?? ''}" style="max-width:140px">`;
   } else if (pt.k === 'fecha') {
@@ -398,7 +399,7 @@ function enlazarPartes(p) {
     o = o.includes(b.dataset.v) ? o.filter((x) => x !== b.dataset.v) : [...o, b.dataset.v];
     poner(id, o); repintarPartes(p); seguir(p, id, e);
   });
-  $$('[data-txt]').forEach((t) => { nitidez(t.dataset.txt, t.value); t.oninput = () => { poner(t.dataset.txt, t.value, false); nitidez(t.dataset.txt, t.value); }; dictable(t, { contexto: p.t, api, avisar, alCambiar: (v) => { poner(t.dataset.txt, v, false); nitidez(t.dataset.txt, v); } }); });
+  $$('[data-txt]').forEach((t) => { nitidez(t.dataset.txt, t.value); t.oninput = () => { poner(t.dataset.txt, t.value, false); nitidez(t.dataset.txt, t.value); }; const id = t.dataset.txt; dictable(t, { contexto: p.t, api, avisar, campo: id, leer: () => R[id] || '', alCambiar: (v) => { poner(id, v, false); const hoy = $(`textarea[data-txt="${id}"]`); if (hoy && hoy.value !== v) hoy.value = v; nitidez(id, v); } }); });
   $$('[data-etq]').forEach((b) => b.onclick = () => {
     const id = b.dataset.etq, t = $(`textarea[data-txt="${id}"]`); if (!t) return;
     app.dispatchEvent(new Event('dictar:parar'));
