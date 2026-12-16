@@ -93,13 +93,17 @@ const pagina = (titulo, cuerpo, idioma = 'es', status = 200) => new Response(`<!
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } });
 const hora = (t) => new Date(t.replace(' ', 'T') + 'Z').toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
+// ¿Ya entra correo de internet? Se sabe porque ya llegó alguno: hasta entonces, las páginas no lo prometen
+const llegaDeFuera = async (env) => !!(await env.DB.prepare(`SELECT 1 AS v FROM buzon WHERE medio = 'internet' LIMIT 1`).first());
+
 export async function paginaBuzon(env, P, url) {
+  const abierto = await llegaDeFuera(env);
   const cuales = (await env.DB.prepare(`SELECT id, de, asunto, medio, leido, creado FROM buzon WHERE persona = ? ORDER BY id DESC LIMIT 100`).bind(P.id).all()).results;
   const id = Number(url.searchParams.get('c')) || cuales[0]?.id || 0, c = id ? await env.DB.prepare(`SELECT * FROM buzon WHERE id = ? AND persona = ?`).bind(id, P.id).first() : null;
   if (c && !c.leido) await env.DB.prepare(`UPDATE buzon SET leido = 1 WHERE id = ?`).bind(c.id).run();
   // El correo se enseña en un marco cerrado: sin código y sin formularios (por eso puede medirse su alto sin riesgo). Sus ligas abren en otra pestaña
   const cuerpo = c ? (c.html ? `<iframe class="rev-carta" title="${esc(c.asunto)}" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" onload="this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'" srcdoc="${esc(`<base target="_blank">${c.html}`)}"></iframe>` : `<pre class="rev-texto">${esc(c.texto || 'Este correo llegó vacío.')}</pre>`) : '';
-  return pagina('Buzón', `<main class="envoltura rev"><p class="eyebrow">Buzón de prueba · Test inbox</p><h1>${esc(P.nombre)}</h1><p class="sub">${esc(P.correo)} · persona sintética de nuestro equipo. Aquí llega todo lo que Cupido le manda${env.BUZON_INTERNET ? ' y lo que cualquiera le escriba' : ''}. <a class="enlace" href="/persona">Volver a su tablero</a></p>
+  return pagina('Buzón', `<main class="envoltura rev"><p class="eyebrow">Buzón de prueba · Test inbox</p><h1>${esc(P.nombre)}</h1><p class="sub">${esc(P.correo)} · persona sintética de nuestro equipo. Aquí llega todo lo que Cupido le manda${abierto ? ' y lo que cualquiera le escriba' : ''}. <a class="enlace" href="/persona">Volver a su tablero</a></p>
     ${cuales.length ? `<div class="rev-buzon"><nav class="rev-lista">${cuales.map((x) => `<a href="/buzon?c=${x.id}" class="${x.id === c?.id ? 'on' : ''}${x.leido || x.id === c?.id ? '' : ' nuevo'}"><b>${esc(x.asunto)}</b><span>${esc(x.de.replace(/<.*>/, '').replace(/"/g, '').trim() || x.de)} · ${hora(x.creado)}</span></a>`).join('')}</nav><section class="rev-leer"><h2>${esc(c?.asunto || '')}</h2>${cuerpo}</section></div>` : '<p class="vacio">Todavía no llega ningún correo.</p>'}</main>`);
 }
 
@@ -110,7 +114,7 @@ export async function paginaPanel(env, token) {
   const gente = (await env.DB.prepare(`SELECT p.id, p.nombre, p.edad, p.genero, p.correo, p.token, v.codigo, v.bio_en,
       (SELECT COUNT(*) FROM buzon b WHERE b.persona = p.id) AS cartas FROM personas p JOIN revision v ON v.persona = p.id WHERE p.pool = 'sintetico' ORDER BY p.id`).all()).results;
   const puertas = new Map(); for (const u of (await env.DB.prepare(`SELECT u.* FROM puertas u JOIN personas p ON p.id = u.a WHERE p.pool = 'sintetico' AND u.estado IN ('abierta', 'cerrada')`).all()).results) { puertas.set(u.a, { ...u, con: u.b }); puertas.set(u.b, { ...u, con: u.a }); }
-  const porId = new Map(gente.map((p) => [p.id, p]));
+  const porId = new Map(gente.map((p) => [p.id, p])), abierto = await llegaDeFuera(env);
   const estado = (p) => { const u = puertas.get(p.id), O = u && porId.get(u.con); if (!O) return 'No match yet'; const mia = u.a === p.id ? u.decision_a : u.decision_b, suya = u.a === p.id ? u.decision_b : u.decision_a, n = esc(O.nombre.split(' ')[0]);
     return `${u.pct}% with ${n} · ${u.estado === 'abierta' ? 'door open, chat available' : mia === 'si' ? `said yes, waiting for ${n}` : suya === 'si' ? `${n} already said yes (hidden from this person)` : 'nobody has answered yet'}`; };
   const tarjeta = (p) => `<article class="tarjeta rev-ficha" data-busca="${esc(`${p.nombre} ${p.correo} ${p.bio_en || ''}`.toLowerCase())}"><img src="/img/sinteticos/${esc(p.id)}.jpg" width="480" height="270" loading="lazy" alt="AI-generated photo of ${esc(p.nombre)}, a synthetic person">
@@ -125,7 +129,7 @@ export async function paginaPanel(env, token) {
       <li><b>Open a door.</b> Choose a couple where nobody has answered. Say yes as one person, then sign in as the other one and say yes. Only then do they meet.</li>
       <li><b>Chat.</b> Pick a couple with an open door. Each person decides what to share and when; women control photos, calls and files.</li>
       <li><b>Check safety.</b> In any chat open the 👑 or ⋯ menu: close the door, block, report. House rules are in <a href="/ella">/ella</a>.</li>
-      <li><b>Read the emails.</b> Every email Cupido sends to these people arrives in their inbox: open the Inbox button.${env.BUZON_INTERNET ? ' You can also write to any address from your own mail.' : ''}</li>
+      <li><b>Read the emails.</b> Every email Cupido sends to these people arrives in their inbox: open the Inbox button.${abierto ? ' You can also write to any address from your own mail.' : ''}</li>
       <li><b>Read the legal pages.</b> <a href="/terminos">Terms</a> and <a href="/privacidad">Privacy notice</a>. Members must be 18 or older and accept both before anything is stored.</li>
     </ol>
     <p class="sub">The app is in Spanish because it serves Mexico. Your browser can translate it (right click → Translate). Feel free to change anything in these accounts.</p>

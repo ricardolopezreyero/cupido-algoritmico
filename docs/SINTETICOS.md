@@ -26,5 +26,6 @@ Nuestra cultura es privacidad total. A quien revisa Cupido (Meta, por ejemplo) n
 Lo que Cupido le manda a una persona sintética llega a su buzón (`/buzon`) sin salir a internet. Para que también reciba lo que le escriban desde fuera:
 
 1. En Cloudflare: Email Service → Email Routing → `capitaltorreon.com` → Settings → **Subdomains** → `cupido`. Solo el subdominio: el correo de `capitaltorreon.com` es de Google y no se toca.
-2. En `wrangler.jsonc`: la lista `addresses` con las 60 direcciones y la variable `BUZON_INTERNET = "1"`.
-3. Desplegar y mandar un correo de prueba.
+2. Mandar un correo a cualquiera de las 60 direcciones y verlo en su buzón. Desde ese momento, las páginas de revisión ya dicen que se les puede escribir.
+
+Las 60 direcciones ya están ligadas al Worker (`addresses` en `wrangler.jsonc`); lo único que falta la primera vez es el paso 1.

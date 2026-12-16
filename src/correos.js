@@ -108,7 +108,7 @@ export async function mandar(env, { persona: pid = null, para, tipo, clave = nul
   // Gmail corta lo que pasa de 102 KB. Ningún correo debería acercarse; si alguno crece, que se sepa antes de que alguien lo reciba cortado.
   if (peso > TOPE_CORREO) await anotar(env, 'sistema', 'Un correo salió más pesado de lo debido', `${tipo} · ${(peso / 1024).toFixed(1)} KB`);
   // La gente sintética tiene su buzón aquí mismo: lo suyo se entrega sin salir a internet, menos los enlaces para entrar, que sí hacen todo el viaje
-  if (esBuzon(para) && !(env.BUZON_INTERNET && !env.CORREO_SIMULADO && ['enlace', 'prueba'].includes(tipo))) {
+  if (esBuzon(para)) {
     const entro = await alBuzon(env, para, { de: env.FROM_EMAIL || 'Cupido Algorítmico', asunto, html, texto: text, medio: 'interno' });
     await env.DB.prepare(`INSERT INTO correos (persona, correo, tipo, clave, asunto, resend_id, estado) VALUES (?, ?, ?, ?, ?, NULL, ?)`).bind(pid, para, tipo, clave, asunto, entro ? 'buzón' : 'error buzón').run();
     return entro ? 'buzón' : null;

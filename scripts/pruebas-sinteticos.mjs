@@ -55,5 +55,6 @@ await prueba('un correo de internet se lee bien: partes, acentos, base64 y asunt
   await recibirCorreo(m('Jimena@cupido.capitaltorreon.com'), env); assert.equal(rechazo, null); assert.equal(db.prepare(`SELECT asunto FROM buzon WHERE persona = 's01'`).get().asunto, '¿Cómo estás, corazón?');
   await recibirCorreo(m('nadie@cupido.capitaltorreon.com'), env); assert.ok(rechazo); assert.equal(await alBuzon(env, 'impostor@cupido.capitaltorreon.com', { asunto: 'x', medio: 'x' }), false);
 });
+await prueba('las 60 direcciones están ligadas al Worker', () => { const w = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'); for (const p of gente) assert.ok(w.includes(`"${p.correo}"`), p.correo); });
 console.log(`Gente sintética: ${n} pruebas bien`);
 // fin · RLR
