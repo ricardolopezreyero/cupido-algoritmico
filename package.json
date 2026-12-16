@@ -11,6 +11,6 @@
     "sellar": "node scripts/sellar-legal.mjs",
     "pruebas": "node scripts/sellar-legal.mjs revisar && node --no-warnings scripts/pruebas-legal.mjs && node scripts/pruebas-motor.mjs && node --no-warnings scripts/pruebas-pagos.mjs && node scripts/pruebas-proyecciones.mjs && node scripts/pruebas-dictado.mjs && node scripts/pruebas-album.mjs && node --no-warnings scripts/pruebas-sinteticos.mjs",
     "dev": "npm run semilla && wrangler dev",
-    "deploy": "npm run pruebas && npm run semilla && wrangler deploy"
+    "deploy": "npm run pruebas && npm run semilla && npx --yes wrangler@4.174.0 deploy"
   }
 }
