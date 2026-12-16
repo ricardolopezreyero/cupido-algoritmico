@@ -29,9 +29,9 @@
 .rz-pocas h2 { margin-top: 4px; }
 .rz-grupo { margin-top: 26px; }
 .rz-grupo h3 { font: 700 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--rosa); margin: 0 0 10px; }
-.rz-grupo ul { margin: 0; padding: 0 0 0 20px; display: grid; gap: 7px; }
+.rz-grupo ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .rz-grupo li { font-size: 16.5px; line-height: 1.55; color: var(--tinta); }
-.rz-grupo li::marker { color: var(--rosa); }
+.rz-frase { margin: 22px 0 0; padding: 16px 20px; border-left: 4px solid var(--rosa); background: var(--rosa-suave); border-radius: 0 16px 16px 0; font: italic 600 clamp(19px, 2.4vw, 23px)/1.4 var(--serif); color: var(--tinta); }
 .rz-firma { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--linea); font: italic 600 19px/1.4 var(--serif); color: var(--tinta-2); }
 .rz-firma small { display: block; font: 500 13.5px/1.4 var(--sans); font-style: normal; color: var(--gris); margin-top: 4px; }
 .rz-copiar[aria-pressed="true"] { background: var(--verde, #2f9e6b); border-color: transparent; }
