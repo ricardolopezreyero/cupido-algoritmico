@@ -9,7 +9,7 @@ El recorrido no es una parte del producto: es lo que decide si el producto se us
 
 1. **Primero se pregunta quién llega.** Con el nombre, «soy» y «busco» se elige la voz de todo lo demás. Y no es una pregunta de más: son las dos primeras respuestas del cuestionario, que ya llegan contestadas.
 2. **A ella se le habla de control; a él, de llegar completo.** Las mismas pantallas, textos distintos y opciones distintas.
-3. **Lo completo se enseña, no se exige.** Nadie lee «debes llenar todo». Ven los números del motor: el mismo cruce, contado con una línea o con ejemplos, queda abajo o arriba del 90 %.
+3. **Lo completo se enseña, no se exige.** Nadie lee «debes llenar todo». Ven los números del motor: el mismo cruce, contado con dos palabras o con ejemplos, queda abajo o arriba del 90 %.
 4. **Cada pantalla es una idea y algo que se toca.** Lo que no hace falta para decidir contestar con la verdad no va aquí: se explica cuando llega su momento.
 5. **Lo que se elige se queda.** Los candados de ella y la aceptación de él se guardan al tocarlos.
 
@@ -32,7 +32,7 @@ El recorrido no es una parte del producto: es lo que decide si el producto se us
 | 5 | Cuando se abre | Tu foto sigue guardada | Primero su carta, al final su foto | La charla que ya empezó |
 | 6 | La regla de la casa | «Aquí mandas tú»: modo discreta y «no cruzarme con» | Tres compromisos que acepta tocándolos | Sus candados / sus compromisos |
 | 7 | La palabra de la casa | Sin publicidad, ni la habrá | Igual | — |
-| 8 | Tu parte | Tu verdad completa es tu filtro | El motor solo presenta a quien conoce completo | La nitidez: una línea, lo justo o con ejemplos |
+| 8 | Tu parte | Tu verdad completa es tu filtro | El motor solo presenta a quien conoce completo | La nitidez: dos palabras, solo etiquetas o con ejemplos |
 
 Reglas que no cambian: obligatorio y sin salida la primera vez; tres segundos mínimo por pantalla; el avance se guarda. Quien ya lo recorrió como visita y después crea su cuenta entra directo a la pantalla 6, que es la que se acepta con cuenta.
 
@@ -41,7 +41,7 @@ Reglas que no cambian: obligatorio y sin salida la primera vez; tres segundos m�
 No son un recurso de venta: es como calcula el motor (`public/js/motor.js`).
 
 - **Sin todas las de opción y sin la carta, el perfil no entra al matching.** No cruza con nadie.
-- **Cómo están contadas las abiertas multiplica cada cruce** por un factor entre 0.85 y 1. Con respuestas de una línea, el techo es 85 %: nadie cruza el 90 % con esa persona, aunque embonen. Cuenta el menos claro de los dos.
+- **Cómo están contadas las abiertas multiplica cada cruce** por un factor entre 0.85 y 1. Con dos palabras por respuesta, el techo es 85 %: nadie cruza el 90 % con esa persona, aunque embonen. Con dos etiquetas y una línea propia, anda por 95 %. Cuenta el menos claro de los dos.
 - La pantalla 8 usa esos números tal cual: un cruce de 96 % se ve como 82 %, 88 % o 96 %.
 
 ## El cuestionario
@@ -49,6 +49,23 @@ No son un recurso de venta: es como calcula el motor (`public/js/motor.js`).
 - Abre con el nombre y con lo ya contestado en el recorrido.
 - Una línea al entrar a cada bloque, que acompaña y no regaña.
 - Debajo de cada respuesta abierta, qué tan nítida va quedando. No bloquea nada.
+
+### Rápido, sin perder profundidad (15 dic 2026)
+
+Revisión de las 43, una por una. Siguen siendo 43 y ninguna cambió de código: lo ya contestado vale igual.
+
+- **Primero se toca, al final se escribe.** En cada pregunta, las opciones van arriba y la línea propia abajo.
+- **Etiquetas en las abiertas** ([`public/js/etiquetas.js`](../public/js/etiquetas.js)): frases comunes que se escriben solas con un toque y se quitan con otro. El texto queda editable. La P11 y la P43 traen arranques («Renuncié a…») porque ahí lo que vale es el caso.
+- **Una línea, no un párrafo.** El cuadro pide algo concreto («¿quién era y qué le pasaba?»).
+- **El motor separa lo tocado de lo escrito.** Una etiqueta cuenta como una frase; la línea propia junto a ella cuenta doble. Solo con etiquetas se llega a medias. Las frases hechas no suman como «asume su parte».
+- **La carta se arma con «Te prometo» y «Te pido».** Cada etiqueta cae justo en un tema que el motor cruza: lo que pide uno contra lo que promete el otro.
+- **Opciones cortas en un renglón** (la P27 entera y las de tres opciones breves).
+- **Lenguajes del amor**: 2 que llegan y 3 que salen natural, en lugar de ordenar 5 y 5. El motor ya usaba solo los primeros.
+- **La pantalla acompaña**: baja a lo que falta y avanza sola cuando la pregunta es de puro toque. Solo la primera vez, y nunca con teclado.
+- **No se pregunta lo que no aplica**: quien no quiere hijos no ve la formación espiritual de los hijos.
+- **Retomar lleva a lo que quedó a medias**, aunque la pregunta ya tenga algo contestado.
+- **En lo íntimo**, solo la P37 tiene etiquetas, y son de cómo se maneja, nunca de prácticas. Cerrada, no aparecen.
+
 - Al cerrar sin terminar: cuántas **preguntas** faltan (no partes) y un botón que lleva a la primera.
 - Al terminar: lo que sigue (foto, voz y video), dicho a cada quien.
 

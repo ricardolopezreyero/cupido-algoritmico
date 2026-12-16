@@ -39,7 +39,9 @@ const SX = [['necesito', 'Lo necesito'], ['acepto', 'Lo acepto'], ['no', 'No lo 
 /* Tipos de parte:
    choice (una opción) · multi (varias, con max) · scale (1–5) · rank (ordenar) · text · num · range [min,max]
    city (lista + otra) · grid (varias filas con las mismas columnas; cada fila guarda su propia clave)
-   Banderas: filtro (alimenta un veto) · nuevo (agregado en v2) · opcional · si (se muestra solo si…) */
+   Banderas: filtro (alimenta un veto) · nuevo (agregado en v2) · opcional · si (se muestra solo si…; ver `aplica`)
+   · fila (opciones cortas en un renglón). Las abiertas llevan etiquetas para prellenar: están en etiquetas.js.
+   En cada pregunta va primero lo de un toque y al final lo que se escribe. */
 export const PREGUNTAS = [
   /* ── Bloque 1 · Filtros y logística ─────────────────────────────────────── */
   { n: 1, b: 1, t: '¿Quién eres y a quién buscas?',
@@ -80,7 +82,7 @@ export const PREGUNTAS = [
       { id: 'fe_compartir', k: 'choice', l: '¿Qué tan importante es que tu pareja lo comparta?', filtro: true, o: [
         ['no_importa', 'No me importa lo que crea mi pareja'], ['prefiero', 'Prefiero que sea compatible, pero es negociable'],
         ['necesito', 'Necesito que comparta mi fe (o mi ausencia de fe)']] },
-      { id: 'fe_hijos', k: 'choice', l: 'Si hay hijos, ¿cómo imaginas su formación espiritual?', filtro: true, nuevo: true, o: [
+      { id: 'fe_hijos', k: 'choice', l: 'Si hay hijos, ¿cómo imaginas su formación espiritual?', filtro: true, si: { id: 'hijos', no: ['no'] }, nuevo: true, o: [
         ['mi_fe', 'En mi fe'], ['acordada', 'En la fe que acordemos juntos'], ['elijan', 'Que ellos elijan cuando crezcan'],
         ['sin', 'Sin formación religiosa'], ['no_aplica', 'No aplica: no habrá hijos']] },
     ] },
@@ -103,35 +105,35 @@ export const PREGUNTAS = [
       start: '¿A qué hora despiertas? ¿Qué ves por la ventana? ¿Quién más está en la casa? ¿Qué haces a las 2 pm? ¿Y a las 9 de la noche?',
       ex: '«Despierto a las 6:30 en una casa con patio, no en el centro. Hago café mientras los niños se alistan. Trabajo desde casa hasta las 4…» — imperfecta y real: así se ve una buena respuesta.' },
     parts: [
-      { id: 'martes', k: 'text' },
       { id: 'entorno', k: 'choice', l: 'Ese martes, ¿dónde es?', nuevo: true, o: [
         ['ciudad_grande', 'Ciudad grande'], ['ciudad_media', 'Ciudad mediana o suburbio'], ['campo', 'Campo o pueblo'],
         ['playa', 'Cerca del mar'], ['nomada', 'Sin lugar fijo: viajando']] },
+      { id: 'martes', k: 'text', l: 'Y cómo es' },
     ] },
   { n: 7, b: 2, t: '¿Qué papel juega tu familia de origen en tu vida hoy, y qué papel esperas que juegue en tu relación?',
     help: { start: '¿Cada cuánto los ves o les hablas hoy? ¿Qué opinión esperas que tengan sobre tu pareja: mucha, poca, ninguna?' },
     parts: [
-      { id: 'familia', k: 'text' },
       { id: 'familia_origen', k: 'choice', l: 'En una frase, tu familia es…', nuevo: true, o: [
         ['muy', 'Muy presente: los veo cada semana y su opinión cuenta'], ['limites', 'Presente, con límites claros'],
         ['distante', 'Distante o poco involucrada']] },
+      { id: 'familia', k: 'text', l: 'Cómo es hoy, y qué esperas con tu pareja' },
     ] },
   { n: 8, b: 2, t: '¿Qué lugar ocupan el trabajo y la ambición en tu vida, y qué esperas del trabajo y la ambición de tu pareja?',
     note: 'Son dos preguntas: cómo eres tú, y qué buscas en el otro. Responde ambas.',
     parts: [
-      { id: 'trabajo', k: 'text' },
       { id: 'ambicion', k: 'choice', l: 'Tú:', nuevo: true, o: [
         ['central', 'Mi trabajo es central en mi vida'], ['equilibrio', 'Equilibrio: importa, pero no manda'], ['vida', 'La vida primero: trabajo para vivir']] },
       { id: 'ambicion_pareja', k: 'choice', l: 'De tu pareja esperas:', nuevo: true, o: [
         ['fuerte', 'Que tenga su propia ambición fuerte'], ['equilibrio', 'Que tenga equilibrio'], ['igual', 'Me da igual, mientras sea feliz']] },
+      { id: 'trabajo', k: 'text', l: 'En tus palabras' },
     ] },
   { n: 9, b: 2, t: 'Para ti, ¿qué es una vida bien vivida? ¿Qué no puede faltar?',
     help: { start: 'Imagina que tienes 80 años y miras atrás con paz. ¿Qué tuvo que haber pasado? ¿Qué habría hecho que sintieras que la desperdiciaste?' },
     parts: [
-      { id: 'vida', k: 'text' },
-      { id: 'ejes', k: 'multi', max: 3, l: 'Si tuvieras que elegir 3 ejes:', nuevo: true, o: [
+      { id: 'ejes', k: 'multi', max: 3, l: 'Elige tus 3 ejes', nuevo: true, o: [
         ['familia', 'Familia'], ['fe', 'Fe'], ['servicio', 'Servir a otros'], ['logro', 'Logro y legado'], ['libertad', 'Libertad'],
         ['aventura', 'Aventura'], ['conocimiento', 'Aprender y entender'], ['creatividad', 'Crear'], ['paz', 'Paz interior'], ['disfrutar', 'Disfrutar la vida']] },
+      { id: 'vida', k: 'text', l: 'Lo que no puede faltar' },
     ] },
 
   /* ── Bloque 3 · Valores ─────────────────────────────────────────────────── */
@@ -226,8 +228,8 @@ export const PREGUNTAS = [
   { n: 23, b: 6, t: '¿Cómo sientes con más fuerza que te aman — y cómo demuestras amor tú?',
     help: { why: 'No comparamos tu lista con la suya: cruzamos lo que tú necesitas recibir con lo que el otro da naturalmente, en las dos direcciones.' },
     parts: [
-      { id: 'amor_recibo', k: 'rank', l: 'Toca en orden: primero lo que MÁS te llega', o: LENGUAJES },
-      { id: 'amor_doy', k: 'rank', l: 'Ahora: cómo demuestras amor tú (primero lo más natural)', o: LENGUAJES },
+      { id: 'amor_recibo', k: 'rank', max: 2, l: 'Las 2 que más te llegan, en orden', o: LENGUAJES },
+      { id: 'amor_doy', k: 'rank', max: 3, l: 'Las 3 que te salen más natural, en orden', o: LENGUAJES },
     ] },
   { n: 24, b: 6, t: '¿Cuánta cercanía necesitas en pareja, y cuánto espacio propio?',
     help: { why: 'Ni la simbiosis ni la independencia son mejores: son incompatibles entre sí.' },
@@ -253,7 +255,7 @@ export const PREGUNTAS = [
     ] },
 
   /* ── Bloque 7 · Vida cotidiana ──────────────────────────────────────────── */
-  { n: 27, b: 7, t: 'Tus hábitos: cómo eres tú hoy, y hasta dónde los aceptas en tu pareja.',
+  { n: 27, b: 7, fila: true, t: 'Tus hábitos: cómo eres tú hoy, y hasta dónde los aceptas en tu pareja.',
     help: { why: 'La mitad de la fricción doméstica vive aquí. Un «no acepto» contra un hábito declarado es eliminatorio — por eso vale responder con verdad.' },
     parts: [
       { id: 'alcohol', k: 'choice', l: 'Alcohol — tú:', o: [['nada', 'Nada'], ['social', 'Social'], ['frecuente', 'Frecuente']] },
@@ -278,11 +280,11 @@ export const PREGUNTAS = [
   { n: 29, b: 7, t: 'Describe tu domingo perfecto, de principio a fin.',
     help: { start: '¿A qué hora abres los ojos? ¿Qué desayunas? ¿Con quién? ¿Qué NO puede pasar en tu domingo perfecto?' },
     parts: [
-      { id: 'domingo', k: 'text' },
       { id: 'domingo_tipo', k: 'multi', max: 3, l: 'Tu domingo tiene sobre todo…', nuevo: true, o: [
         ['descanso', 'Descanso en casa'], ['familia', 'Familia'], ['culto', 'Misa o servicio religioso'], ['deporte', 'Deporte'],
         ['naturaleza', 'Naturaleza'], ['amigos', 'Amigos y reuniones'], ['cultura', 'Cultura: museos, cine, lectura'],
         ['fiesta', 'Salir de fiesta'], ['proyectos', 'Mis proyectos']] },
+      { id: 'domingo', k: 'text', l: 'De principio a fin' },
     ] },
   { n: 30, b: 7, t: 'En la casa que compartan, ¿cómo imaginas repartir las tareas y las responsabilidades del hogar?',
     help: { why: 'No hay modelo correcto. Hay parejas donde los dos quieren lo mismo — y parejas condenadas a pelear cada carga de lavadora.' },
@@ -414,6 +416,9 @@ export const PARTES = PREGUNTAS.flatMap((q) => q.parts.flatMap((p) =>
   p.k === 'grid' ? p.rows.map(([id, l]) => ({ ...p, id, l, n: q.n, b: q.b, grid: true })) : [{ ...p, n: q.n, b: q.b }]));
 export const PARTE = Object.fromEntries(PARTES.map((p) => [p.id, p]));
 
+// ¿Esta parte le toca a esta persona? `si: { id, v }` solo si contestó v; `si: { id, no: [...] }` siempre, salvo que haya contestado una de esas
+export const aplica = (p, r = {}) => !p.si || (p.si.no ? !p.si.no.includes(r[p.si.id]) : r[p.si.id] === p.si.v);
+
 // Etiqueta legible de un código ('hijos', 'inc_si' → 'Me inclino a que sí')
 export function etiqueta(id, v) {
   const p = PARTE[id];
@@ -425,7 +430,7 @@ export function etiqueta(id, v) {
 
 // Qué tan completo está un perfil (lo estructurado pesa: sin eso el motor no ve)
 export function avance(r = {}) {
-  const req = PARTES.filter((p) => !p.opcional && !(p.si && r[p.si.id] !== p.si.v));
+  const req = PARTES.filter((p) => !p.opcional && aplica(p, r));
   const lleno = (p) => {
     const v = r[p.id];
     if (v == null) return false;

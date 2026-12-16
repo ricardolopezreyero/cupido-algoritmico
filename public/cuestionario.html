@@ -56,7 +56,8 @@
 <script type="module">
 // RLR · cuestionario
 import { $, $$, esc, api, avisar } from '/js/ui.js';
-import { PREGUNTAS, BLOQUES, PARTES, avance } from '/js/preguntas.js';
+import { PREGUNTAS, BLOQUES, PARTES, avance, aplica } from '/js/preguntas.js';
+import { ETIQUETAS, listaDe, evidencia, peso, alternar } from '/js/etiquetas.js';
 import { esIntima as intimaN } from '/js/elementos.js';
 import { barra, vigilar } from '/js/intimo.js';
 import { dictable } from '/js/dictar.js';
@@ -86,16 +87,20 @@ const VOZ = {
   5: () => 'El bloque que más pesa en el motor. Aquí una respuesta bonita y falsa te cruza con la persona equivocada.',
   6: () => 'Cómo das cariño y cómo necesitas recibirlo. No hay forma correcta: hay la tuya.',
   7: () => 'Lo de todos los días: dinero, casa, tiempo. Lo que casi nadie pregunta a tiempo.',
-  8: () => T('Tus palabras. Contadas con ejemplos, el motor filtra mucho mejor por ti.', 'Tus palabras. Contadas con ejemplos, el motor te presenta completo; en una línea, te quedas a medio ver.', 'Tus palabras. Contadas con ejemplos, el motor te conoce de verdad.'),
+  8: () => T('Tus palabras. Contadas con ejemplos, el motor filtra mucho mejor por ti.', 'Tus palabras. Contadas con ejemplos, el motor te presenta completo.', 'Tus palabras. Contadas con ejemplos, el motor te conoce de verdad.'),
   9: () => 'Contesta como eres, no como crees que deberías ser.',
   10: () => 'Las últimas. Lo que piensas de ti cuando nadie te está viendo.',
 };
 // Debajo de cada respuesta abierta: qué tan nítido va quedando (no bloquea, solo acompaña)
 function nitidez(id, v) {
   const el = $(`[data-nit="${id}"]`); if (!el) return;
-  const n = String(v || '').trim().length;
-  const [c, t] = n === 0 ? ['', 'Con un ejemplo de tu vida, el motor te lee mucho mejor.'] : n < 60 ? ['', 'Va empezando. Un caso concreto lo vuelve nítido.'] : n < 220 ? ['medio', 'Va tomando forma.'] : ['ok', 'Así sí te conoce ✓'];
-  el.className = 'q-nit ' + c; el.textContent = t;
+  const { tocadas, propio } = evidencia(id, v), n = peso(id, v), hay = listaDe(id).length > 0;
+  const [c, t] = !tocadas && !propio ? ['', hay && String(v || '').trim() ? ETIQUETAS[id].linea : hay ? 'Toca abajo lo que te suene y agrega una línea tuya.' : 'Con un ejemplo de tu vida, el motor te lee mucho mejor.']
+    : propio.length < 30 && tocadas ? ['medio', `Buen inicio. ${ETIQUETAS[id].linea}`]
+    : n < 60 ? ['', 'Va empezando. Un caso concreto lo vuelve nítido.'] : n < 220 ? ['medio', tocadas ? 'Va tomando forma. Otra etiqueta o un detalle más lo completa.' : 'Va tomando forma.'] : ['ok', 'Así sí te conoce ✓'];
+  el.className = 'q-nit ' + c; if (el.textContent !== t) el.textContent = t;
+  $$(`[data-etq="${id}"]`).forEach((b) => b.setAttribute('aria-pressed', String(String(v || '').includes(listaDe(id)[b.dataset.i].f))));
+  const ta = $(`textarea[data-txt="${id}"]`); if (ta) { const alto = ta.scrollHeight + 4; if (alto > ta.offsetHeight) ta.style.height = alto + 'px'; } // crece con lo que se escribe
 }
 
 const INTERS = {
@@ -154,8 +159,10 @@ function armarCola() {
 }
 
 const lleno = (v) => v != null && !(Array.isArray(v) && !v.length) && !(typeof v === 'string' && !v.trim());
-const partesVisibles = (p) => p.parts.filter((pt) => (!pt.si || R[pt.si.id] === pt.si.v) && (!pt.aparte || p.espacio));
+const partesVisibles = (p) => p.parts.filter((pt) => aplica(pt, R) && (!pt.aparte || p.espacio));
 const contestada = (p) => partesVisibles(p).some((pt) => pt.k === 'grid' ? pt.rows.some(([id]) => lleno(R[id])) : lleno(R[pt.id]));
+// Sin tocar, o con algo de opción sin contestar: ahí se retoma
+const aMedias = (p) => !contestada(p) || partesVisibles(p).some((pt) => pt.k !== 'text' && !pt.opcional && !llenaParte(pt));
 
 /* ── guardado automático ─────────────────────────────────────────────────── */
 function marcar(estado) { const g = $('#guardado'); if (g) g.textContent = estado; }
@@ -217,8 +224,8 @@ async function inicio() {
       <p>${lleno(R.genero) ? 'Lo que nos dijiste en el recorrido ya está guardado: empiezas con ventaja.' : 'No hay respuestas correctas: hay respuestas tuyas.'}</p>
       <div class="cuest-tips">
         <div><span>👆</span><div><b>Las de opción van con un toque.</b><small>Sin ellas y sin tu carta, el motor todavía no te cruza con nadie.</small></div></div>
-        <div><span>🎤</span><div><b>Las abiertas, con ejemplos de tu vida.</b><small>${T('Ahí el motor aprende a filtrar por ti. Puedes dictarlas.', 'Ahí el motor aprende a presentarte. Puedes dictarlas.', 'Ahí el motor te conoce de verdad. Puedes dictarlas.')}</small></div></div>
-        <div><span>⏸️</span><div><b>No tiene que ser de corrido.</b><small>A la mayoría le toma entre 40 y 60 minutos, en una o varias sentadas. Todo se guarda solo${sesion.correo ? ` en tu cuenta (${esc(sesion.correo)})` : ''}.</small></div></div>
+        <div><span>🎤</span><div><b>Las abiertas, con etiquetas y una línea tuya.</b><small>${T('Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor aprende a filtrar por ti. También puedes dictar.', 'Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor aprende a presentarte. También puedes dictar.', 'Toca las frases que te suenen y agrega tu ejemplo. Ahí el motor te conoce de verdad. También puedes dictar.')}</small></div></div>
+        <div><span>⏸️</span><div><b>No tiene que ser de corrido.</b><small>Con las etiquetas, calcula una media hora; si te explayas, un poco más. En una o varias sentadas. Todo se guarda solo${sesion.correo ? ` en tu cuenta (${esc(sesion.correo)})` : ''}.</small></div></div>
       </div>`}
     <div class="tarjeta" style="text-align:left;margin:22px auto;max-width:480px">
       <div class="campo" style="margin:0"><label for="nombre">¿Cómo quieres que te llamemos?</label>
@@ -233,8 +240,8 @@ async function inicio() {
   $('#empezar').onclick = () => {
     nombre = $('#nombre').value.trim();
     armarCola();
-    const primera = cola.findIndex((c) => c.t === 'q' && !c.q.espacio && !contestada(c.q));
-    idx = empezado && primera > 0 ? conEntrada(primera) : 0;
+    const primera = cola.findIndex((c) => c.t === 'q' && !c.q.espacio && aMedias(c.q));
+    idx = empezado && primera > 0 ? conEntrada(primera) : 0; // sin nada a medias, desde el principio
     if (nombre) { pendientesEnvio.nombre = nombre; enviar(); }
     pintar();
   };
@@ -299,6 +306,7 @@ function pintar() {
       <button class="boton" data-ir="1">Siguiente →</button>
     </div>`;
   if (esIntima(p)) { B.p = p; pintarBoveda(!conAlgo(p)); } else { B.p = null; enlazarPartes(p); }
+  clearTimeout(tSigue); vieneCompleta = partesVisibles(p).every((pt) => pt.opcional || llenaParte(pt));
   enlazarNavegacion(); enlazarSellos();
   $$('[data-arranque]').forEach((b) => b.onclick = () => {
     const t = $('[data-txt="intimo_libre"]'), antes = t.value.trimEnd();
@@ -309,6 +317,17 @@ function pintar() {
   if (!p.espacio) $('#despues').onclick = () => { cola.splice(idx, 1); cola.splice(cola.length - 1, 0, c); avisar('La guardamos para el final'); pintar(); };
 }
 
+// Opciones cortas, en un renglón: menos pantalla que recorrer y se comparan de un vistazo
+const FILA = new Set(PREGUNTAS.filter((p) => p.fila).flatMap((p) => p.parts.map((pt) => pt.id)));
+const enFila = (pt) => pt.k === 'choice' && pt.o.length === 3 && (FILA.has(pt.id) || pt.o.every(([, l]) => l.length <= 18));
+// Frases comunes debajo de cada abierta: un toque las escribe, otro las quita (etiquetas.js)
+function etiquetasDe(pt) {
+  const e = ETIQUETAS[pt.id], l = listaDe(pt.id); if (!l.length) return '';
+  let i = 0;
+  const fila = (n, t) => `<div class="etiquetas" role="group" aria-label="${esc(t || 'Frases para empezar')}">${t ? `<b>${esc(t)}</b>` : ''}${l.slice(i, i += n).map((x, j) => `<button type="button" data-etq="${pt.id}" data-i="${i - n + j}" aria-pressed="false">${esc(x.l)}${x.arranque ? '…' : ''}</button>`).join('')}</div>`;
+  return e.grupos ? e.grupos.map(([t, , o]) => fila(o.length, t)).join('') : fila(l.length, '');
+}
+
 // `cerrada`: lo íntimo borroso se pinta sin la respuesta (ver pintarBoveda)
 function parte(pt, cerrada = false) {
   const v = cerrada === true ? undefined : R[pt.id];
@@ -317,7 +336,7 @@ function parte(pt, cerrada = false) {
   if (pt.k === 'choice' || pt.k === 'city') {
     dentro = pt.k === 'city'
       ? `<select data-id="${pt.id}"><option value="">Elige tu ciudad…</option>${pt.o.map(([c, l]) => `<option value="${c}" ${v === c ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
-      : `<div class="opciones">${pt.o.map(([c, l]) => `<button class="opcion ${v === c ? 'sel' : ''}" data-id="${pt.id}" data-v="${c}">${esc(l)}</button>`).join('')}</div>`;
+      : `<div class="opciones ${enFila(pt) ? 'en-fila' : ''}">${pt.o.map(([c, l]) => `<button class="opcion ${v === c ? 'sel' : ''}" data-id="${pt.id}" data-v="${c}">${esc(l)}</button>`).join('')}</div>`;
   } else if (pt.k === 'multi') {
     const sel = Array.isArray(v) ? v : [];
     dentro = `<div class="opciones">${pt.o.map(([c, l]) => `<button class="opcion ${sel.includes(c) ? 'sel' : ''}" data-multi="${pt.id}" data-v="${c}">${esc(l)}</button>`).join('')}</div>${pt.max ? `<div class="escala-ext"><span>Hasta ${pt.max}</span></div>` : ''}`;
@@ -325,9 +344,9 @@ function parte(pt, cerrada = false) {
     dentro = `<div class="escala">${[1, 2, 3, 4, 5].map((n) => `<button class="opcion ${v === n ? 'sel' : ''}" data-id="${pt.id}" data-n="${n}">${n}</button>`).join('')}</div><div class="escala-ext"><span>${esc(pt.lo || '')}</span><span>${esc(pt.hi || '')}</span></div>`;
   } else if (pt.k === 'rank') {
     const orden = Array.isArray(v) ? v : [];
-    dentro = `<div class="escala-ext" style="margin:0 0 8px"><span>Toca en orden. Vuelve a tocar para quitar.</span></div><div class="opciones rank">${pt.o.map(([c, l]) => { const i = orden.indexOf(c); return `<button class="opcion ${i >= 0 ? 'sel' : ''}" data-rank="${pt.id}" data-v="${c}"><span class="num ${i >= 0 ? '' : 'vacio'}">${i >= 0 ? i + 1 : '·'}</span>${esc(l)}</button>`; }).join('')}</div>`;
+    dentro = `<div class="escala-ext" style="margin:0 0 8px"><span>${pt.max && orden.length >= pt.max ? 'Listo. Toca uno para quitarlo.' : 'Toca en orden. Vuelve a tocar para quitar.'}</span></div><div class="opciones rank">${pt.o.map(([c, l]) => { const i = orden.indexOf(c); return `<button class="opcion ${i >= 0 ? 'sel' : ''}" data-rank="${pt.id}" data-v="${c}"><span class="num ${i >= 0 ? '' : 'vacio'}">${i >= 0 ? i + 1 : '·'}</span>${esc(l)}</button>`; }).join('')}</div>`;
   } else if (pt.k === 'text') {
-    dentro = cerrada === true ? '<div class="falso-texto">Esto es tuyo y está cerrado. Aquí solo entra quien tú decides, cuando tú lo decidas.</div>' : `<textarea data-txt="${pt.id}" style="min-height:${pt.min ? Math.max(90, pt.min) : 150}px" placeholder="Escribe con calma. Aquí no hay prisa.">${esc(v || '')}</textarea><div class="q-nit" data-nit="${pt.id}"></div>`;
+    dentro = cerrada === true ? '<div class="falso-texto">Esto es tuyo y está cerrado. Aquí solo entra quien tú decides, cuando tú lo decidas.</div>' : `<textarea data-txt="${pt.id}" style="min-height:${pt.espacio || pt.aparte ? 150 : pt.id === 'carta' ? 170 : 92}px" placeholder="${esc(ETIQUETAS[pt.id]?.linea || 'Escribe con calma. Aquí no hay prisa.')}">${esc(v || '')}</textarea><div class="q-nit" data-nit="${pt.id}" aria-live="polite"></div>${etiquetasDe(pt)}`;
   } else if (pt.k === 'num') {
     dentro = `<input type="number" inputmode="numeric" min="${pt.min}" max="${pt.max}" data-num="${pt.id}" value="${v ?? ''}" style="max-width:140px">`;
   } else if (pt.k === 'fecha') {
@@ -346,24 +365,47 @@ function parte(pt, cerrada = false) {
   return `<div class="parte">${etiquetaL}${dentro}</div>`;
 }
 
+// Al contestar con un toque, la pantalla acompaña: baja a lo que falta y, si ya no falta nada ni hay qué escribir, sigue sola.
+// Solo la primera vez que se contesta: quien regresa a corregir se queda donde está. Con teclado no avanza sola.
+let vieneCompleta = false, tSigue = null;
+const suave = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+const terminada = (pt) => (pt.max && (pt.k === 'rank' || pt.k === 'multi') ? (R[pt.id] || []).length >= pt.max : llenaParte(pt));
+function seguir(p, id, e) {
+  clearTimeout(tSigue);
+  if (vieneCompleta || !e?.detail || p.espacio) return;
+  const vis = partesVisibles(p), i = vis.findIndex((pt) => pt.id === id || (pt.k === 'grid' && pt.rows.some(([r]) => r === id)));
+  if (i < 0 || !terminada(vis[i])) return;
+  const falta = vis.findIndex((pt, j) => j > i && !llenaParte(pt) && !pt.opcional);
+  if (falta >= 0) { const el = $$('#partes > .parte')[falta], r = el?.getBoundingClientRect(); if (r && r.bottom > innerHeight - 90) el.scrollIntoView({ behavior: suave(), block: r.height > innerHeight * 0.6 ? 'start' : 'center' }); return; }
+  if (vis.some((pt) => pt.k === 'text' || pt.opcional) || !vis.every(llenaParte)) return;
+  const c = cola[idx]; tSigue = setTimeout(() => { if (cola[idx] === c && vis.every(llenaParte)) $('.navega [data-ir="1"]')?.click(); }, 650);
+}
 function enlazarPartes(p) {
-  $$('[data-id][data-v]').forEach((b) => b.onclick = () => { poner(b.dataset.id, b.dataset.v); repintarPartes(p); });
-  $$('[data-id][data-n]').forEach((b) => b.onclick = () => { poner(b.dataset.id, Number(b.dataset.n)); repintarPartes(p); });
+  $$('[data-id][data-v]').forEach((b) => b.onclick = (e) => { poner(b.dataset.id, b.dataset.v); repintarPartes(p); seguir(p, b.dataset.id, e); });
+  $$('[data-id][data-n]').forEach((b) => b.onclick = (e) => { poner(b.dataset.id, Number(b.dataset.n)); repintarPartes(p); seguir(p, b.dataset.id, e); });
   $$('select[data-id]').forEach((s) => s.onchange = () => poner(s.dataset.id, s.value || null));
-  $$('[data-multi]').forEach((b) => b.onclick = () => {
+  $$('[data-multi]').forEach((b) => b.onclick = (e) => {
     const id = b.dataset.multi, pt = PARTES.find((x) => x.id === id);
     let sel = Array.isArray(R[id]) ? [...R[id]] : [];
     if (sel.includes(b.dataset.v)) sel = sel.filter((x) => x !== b.dataset.v);
     else { if (pt.max && sel.length >= pt.max) sel.shift(); sel.push(b.dataset.v); }
-    poner(id, sel); repintarPartes(p);
+    poner(id, sel); repintarPartes(p); seguir(p, id, e);
   });
-  $$('[data-rank]').forEach((b) => b.onclick = () => {
-    const id = b.dataset.rank;
+  $$('[data-rank]').forEach((b) => b.onclick = (e) => {
+    const id = b.dataset.rank, max = PARTES.find((x) => x.id === id).max || 99;
     let o = Array.isArray(R[id]) ? [...R[id]] : [];
+    if (!o.includes(b.dataset.v) && o.length >= max) { avisar(`Con ${max} basta. Toca una para quitarla.`); return; }
     o = o.includes(b.dataset.v) ? o.filter((x) => x !== b.dataset.v) : [...o, b.dataset.v];
-    poner(id, o); repintarPartes(p);
+    poner(id, o); repintarPartes(p); seguir(p, id, e);
   });
   $$('[data-txt]').forEach((t) => { nitidez(t.dataset.txt, t.value); t.oninput = () => { poner(t.dataset.txt, t.value, false); nitidez(t.dataset.txt, t.value); }; dictable(t, { contexto: p.t, api, avisar, alCambiar: (v) => { poner(t.dataset.txt, v, false); nitidez(t.dataset.txt, v); } }); });
+  $$('[data-etq]').forEach((b) => b.onclick = () => {
+    const id = b.dataset.etq, t = $(`textarea[data-txt="${id}"]`); if (!t) return;
+    app.dispatchEvent(new Event('dictar:parar'));
+    const r = alternar(id, t.value, Number(b.dataset.i)); t.value = r.texto; tocar('toque');
+    poner(id, t.value, false); nitidez(id, t.value);
+    if (r.seguir) { const en = r.en ?? t.value.length; t.focus(); t.setSelectionRange(en, en); } // un arranque se completa escribiendo
+  });
   $$('[data-num]').forEach((t) => t.oninput = () => poner(t.dataset.num, t.value === '' ? null : Number(t.value), false));
   $$('[data-fecha]').forEach((t) => t.oninput = () => {
     const id = t.dataset.fecha, g = (k) => $(`[data-fecha="${id}"][data-p="${k}"]`).value;
@@ -457,7 +499,7 @@ async function fin() {
     r = await api('/api/cuestionario', { nombre, respuestas: lote });
   } catch (e) { pendientesEnvio = { ...lote, ...pendientesEnvio }; avisar(e.status === 401 ? 'Tu sesión terminó. Entra de nuevo con tu correo.' : 'No se pudo guardar. Revisa tu conexión.'); }
   const av = avance(R);
-  const faltanEst = PARTES.filter((pt) => pt.k !== 'text' && !pt.opcional && !(pt.si && R[pt.si.id] !== pt.si.v) && !lleno(R[pt.id]));
+  const faltanEst = PARTES.filter((pt) => pt.k !== 'text' && !pt.opcional && aplica(pt, R) && !lleno(R[pt.id]));
   const hechas = PREGUNTAS.filter(contestada).length;
   tocar(av.listo ? 'coincidencia' : 'logro');
   const cartaFalta = !lleno(R.carta);
@@ -497,7 +539,7 @@ async function azar() {
   const varios = (o, n) => [...o].sort(() => Math.random() - 0.5).slice(0, n).map((x) => x[0]);
   const r = {};
   for (const pt of PARTES) {
-    if (pt.si) continue;
+    if (pt.si?.v) continue;
     if (pt.id === 'genero') r.genero = g;
     else if (pt.id === 'busca') r.busca = [g === 'mujer' ? 'hombre' : 'mujer'];
     else if (pt.k === 'num') r[pt.id] = 26 + Math.floor(Math.random() * 16);

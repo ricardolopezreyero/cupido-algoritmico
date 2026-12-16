@@ -86,7 +86,7 @@
 <script type="module">
 // RLR · tablero de la persona
 import { $, $$, esc, api, avisar, avatar, anillo, animarAnillos, hace, pronto } from '/js/ui.js';
-import { PREGUNTAS, BLOQUES, etiqueta, PARTE } from '/js/preguntas.js';
+import { PREGUNTAS, BLOQUES, etiqueta, PARTE, aplica } from '/js/preguntas.js';
 import { AREAS_VIDA, leerVida } from '/js/vida.js';
 import { ELEMENTOS, ELEMENTO, SUAVES, esIntima } from '/js/elementos.js';
 import { boveda, secreto, relleno, cerrarZonas } from '/js/intimo.js';
@@ -488,7 +488,7 @@ const SECCIONES = {
     const lleno = (v) => v != null && v !== '' && !(Array.isArray(v) && !v.length);
     const bloques = Object.entries(BLOQUES).map(([n, nombre]) => {
       const preguntas = PREGUNTAS.filter((p) => p.b === Number(n));
-      const partes = preguntas.flatMap((p) => p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid]) => rid) : (pt.si && r[pt.si.id] !== pt.si.v ? [] : [pt.id]))).filter((k) => lleno(r[k]) || !PARTE[k]?.opcional); // lo opcional vacío no le quita a nadie su 100 %
+      const partes = preguntas.flatMap((p) => p.parts.flatMap((pt) => pt.k === 'grid' ? pt.rows.map(([rid]) => rid) : (aplica(pt, r) ? [pt.id] : []))).filter((k) => lleno(r[k]) || !PARTE[k]?.opcional); // lo opcional vacío no le quita a nadie su 100 %
       const hechas = partes.filter((k) => lleno(r[k])).length;
       const pct = Math.round(100 * hechas / Math.max(1, partes.length));
       return `<details class="tarjeta bloque-resp" style="padding:0 18px">

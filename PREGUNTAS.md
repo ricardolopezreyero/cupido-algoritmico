@@ -35,6 +35,19 @@ La numeración de las 41 preguntas no cambió. Lo que cambió son **anclas estru
 
 El detalle de cómo el motor usa cada una está en [MODELO.md](MODELO.md).
 
+## Formato de cada pregunta (15 dic 2026)
+
+| Formato | Preguntas |
+|---|---|
+| **Puro toque** (avanza sola al terminar) | 2, 3, 5, 12, 13, 14, 15, 18, 19, 23, 24, 27, 28, 30, 34, 35, 39, 40, 42 |
+| **Toque + etiquetas + una línea** | 6, 7, 8, 9, 10, 17, 21, 26, 29, 41 |
+| **Etiquetas + una línea** | 16, 20 (tres renglones), 22, 31, 32, 37 |
+| **Arranque para completar** | 11, 43 |
+| **Carta armada con «Te prometo» y «Te pido»** | 33 |
+| **Toque + texto opcional** | 1, 4, 25, 36, 38 |
+
+Las etiquetas viven en [`public/js/etiquetas.js`](public/js/etiquetas.js), con las reglas para agregar una.
+
 Convenciones:
 - 🚫 = alimenta un **filtro duro** (eliminatorio, ver MODELO.md)
 - Cada pregunta indica su dimensión y qué extrae el algoritmo de ella.

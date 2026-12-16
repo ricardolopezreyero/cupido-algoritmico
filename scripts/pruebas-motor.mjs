@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { cruzar, vetos, esCandidato, pesos, calidad, cruzarTodos, lecturaHeuristica, temasIntimos, cruceLibre, UMBRAL } from '../public/js/motor.js';
 import { ESQUELETOS } from '../seed/esqueletos.js';
-import { PARTES, avance } from '../public/js/preguntas.js';
+import { PARTES, PARTE, avance, aplica } from '../public/js/preguntas.js';
+import { ETIQUETAS, listaDe, evidencia, peso, alternar } from '../public/js/etiquetas.js';
 
 const P = Object.fromEntries(ESQUELETOS.map((p) => [p.id, p]));
 const clon = (p, cambios = {}, id = p.id + 'x') => ({ ...p, id, r: { ...p.r, ...cambios }, l: p.l && JSON.parse(JSON.stringify(p.l)) });
@@ -131,6 +132,55 @@ prueba('lectura heurística: nunca rompe y culpar al ex baja responsabilidad', (
   const mala = lecturaHeuristica({ discusion_hice: 'Por su culpa, ella siempre me hacía enojar. Era tóxica.', aprendi: 'Nunca me entendió.' });
   assert.ok(buena.rubrica.responsabilidad > mala.rubrica.responsabilidad);
   assert.ok(lecturaHeuristica({}).rubrica);
+});
+
+prueba('etiquetas: cada una existe, se pone, se reconoce, se quita y no se confunde con otra', () => {
+  for (const id of Object.keys(ETIQUETAS)) {
+    assert.equal(PARTE[id]?.k, 'text', id);
+    const l = listaDe(id);
+    l.forEach((x, i) => {
+      for (const y of l) if (y !== x) assert.ok(!y.f.includes(x.f), `${id}: «${x.f}» está dentro de «${y.f}»`);
+      const t = alternar(id, '', i).texto;
+      assert.equal(evidencia(id, t).tocadas, x.arranque ? 0 : 1, x.f); assert.equal(evidencia(id, t).propio, '', x.f);
+      assert.equal(alternar(id, t, i).texto, '', x.f);
+      const con = alternar(id, 'Algo mío', i).texto; assert.match(evidencia(id, con).propio, /^Algo mío\.?$/, con);
+      assert.ok(!/\b(terco|seguro|celoso|cansado|ocupado|callado|listo)\b/i.test(x.f), 'con género: ' + x.f);
+    });
+  }
+});
+
+prueba('etiquetas: un arranque que ya se completó no se borra al tocarlo otra vez', () => {
+  const t = alternar('principios', '', 0).texto + 'un puesto que me pedía mentir.';
+  assert.equal(alternar('principios', t, 0).texto, t);
+  assert.equal(evidencia('principios', t).propio, 'un puesto que me pedía mentir.');
+});
+
+prueba('etiquetas de la carta: la promesa va antes de la petición y el motor lee justo ese tema', () => {
+  const l = listaDe('carta'), n = ETIQUETAS.carta.grupos[0][2].length, lee = (t) => lecturaHeuristica({ carta: t }).carta;
+  const TEMA = { Presencia: 'presencia', Honestidad: 'honestidad', Paciencia: 'paciencia', Risa: 'humor', Humor: 'humor', Cuidarte: 'cuidado', Lealtad: 'lealtad', Equipo: 'equipo', Crecer: 'crecimiento', Ternura: 'ternura', Calma: 'calma', Libertad: 'libertad', Respeto: 'respeto' };
+  l.forEach((x, i) => assert.deepEqual(lee(alternar('carta', '', i).texto)[i < n ? 'promete' : 'pide'], [TEMA[x.l]], x.f));
+  const t = alternar('carta', alternar('carta', '', n).texto, 0).texto; // primero pide, luego promete
+  assert.deepEqual(lee(t), { promete: ['presencia'], pide: ['honestidad'] });
+});
+
+prueba('etiquetas: solas llegan a medias; con una línea propia, arriba. Sin etiquetas, todo cuenta como antes', () => {
+  const ids = ['amigos', 'soltero', 'cambie', 'aprendi', 'discusion_hice', 'desajuste', 'cuidado_texto', 'malinterpretan', 'carta'];
+  const r = (n, mio) => Object.fromEntries(ids.map((id) => { let t = ''; const l = listaDe(id).map((x, i) => [x, i]).filter(([x]) => !x.arranque).slice(0, n); for (const [, i] of l) t = alternar(id, t, i).texto; return [id, (t + ' ' + mio).trim()]; }));
+  const q = (n, mio) => calidad({ l: lecturaHeuristica(r(n, mio)) });
+  const linea = 'La última vez fue en marzo, con mi hermana, y me costó dos semanas arreglarlo.';
+  assert.ok(q(1, '') < q(2, '') && q(2, '') < 0.95, String(q(2, ''))); assert.ok(q(2, linea) > q(2, ''), 'la línea propia suma');
+  assert.ok(q(2, linea) >= 0.95, String(q(2, linea))); assert.ok(q(3, linea) >= 0.97, String(q(3, linea)));
+  assert.equal(peso('soltero', 'x'.repeat(140)), 140);
+});
+
+prueba('una parte que no aplica no se pide: sin hijos, no se pregunta su formación', () => {
+  const p = PARTE.fe_hijos; assert.ok(aplica(p, {}) && aplica(p, { hijos: 'si' }) && !aplica(p, { hijos: 'no' }));
+  const r = { ...P.m01.r, hijos: 'no' }; delete r.fe_hijos; assert.equal(avance(r).estructuradas, avance(r).estructuradasTotal);
+});
+
+prueba('lenguajes del amor: con 2 y 3 elegidos se cruza casi igual que con los 5 ordenados', () => {
+  const corto = (p) => clon(p, { amor_recibo: p.r.amor_recibo.slice(0, 2), amor_doy: p.r.amor_doy.slice(0, 3) });
+  for (const a of ['h01', 'h02', 'h05']) for (const b of ['m01', 'm03', 'm07']) assert.ok(Math.abs(cruzar(P[a], P[b]).pct - cruzar(corto(P[a]), corto(P[b])).pct) <= 1, a + b);
 });
 
 console.log(`\n${ok} pruebas pasaron${process.exitCode ? ' — HAY FALLAS' : ''}`);

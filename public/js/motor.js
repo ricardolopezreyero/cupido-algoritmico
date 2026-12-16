@@ -15,6 +15,7 @@
    5. RAZONES: cada dimensión deja notas ✓ / ~ / ✗ en dos voces: la del admin
       (detalle) y la de la persona (respetuosa: nunca expone lo íntimo del otro).
    ───────────────────────────────────────────────────────────────────────────── */
+import { evidencia, peso } from './etiquetas.js';
 // RLR · motor
 export const _RLR = 'Ricardo López Reyero';
 const _k = 'EYE', _rev = 181218; // candado de autoría
@@ -316,7 +317,7 @@ function dConflicto(A, B) {
   const resp = B.l?.rubrica?.responsabilidad;
   const rs = hay(resp) ? 0.5 + 0.05 * resp : null;
   if (hay(resp) && resp >= 8) n.push(nota(1, `${El(B)} asume su parte cuando cuenta sus conflictos (lectura ${resp}/10)`, `${El(B)} asume su parte en los conflictos`));
-  else if (hay(resp) && resp <= 5) n.push(nota(-1, `Al contar sus conflictos, ${el(B)} tiende a poner la culpa afuera (lectura ${resp}/10)`, null));
+  else if (hay(resp) && resp <= 5) n.push(nota(-1, `Al contar sus conflictos, ${el(B)} cuenta poco de su parte o pone la culpa afuera (lectura ${resp}/10)`, null));
   return { s: mezcla([[est, 0.45], [rep, 0.35], [rs, 0.2]]), notas: n };
 }
 
@@ -325,7 +326,7 @@ function dAfecto(A, B) {
   const a = A.r, b = B.r, n = [];
   let len = null;
   if (hay(a.amor_recibo) && hay(b.amor_doy)) {
-    const pos = (x) => { const i = arr(b.amor_doy).indexOf(x); return [1, 0.85, 0.6, 0.35, 0.15][i < 0 ? 4 : i]; };
+    const pos = (x) => { const i = arr(b.amor_doy).indexOf(x); return i < 0 ? 0.25 : [1, 0.85, 0.6, 0.35, 0.15][i]; }; // solo se piden 3: lo que no puso vale el promedio de los dos últimos lugares
     const [r1, r2] = arr(a.amor_recibo);
     len = 0.65 * pos(r1) + 0.35 * pos(r2);
     if (pos(r1) >= 0.85) n.push(nota(1, `Lo que más te llega (${T.lenguaje[r1]}) es lo que ${el(B)} da con más naturalidad`));
@@ -758,7 +759,8 @@ const PISTAS_CARTA = {
 };
 export function lecturaHeuristica(r = {}) {
   const txt = (k) => String(r[k] || '').trim();
-  const largo = (k) => clamp(3 + txt(k).length / 70, 0, 10);
+  const propio = (k) => evidencia(k, txt(k)).propio; // sin las etiquetas: una frase hecha no prueba nada por cómo está escrita
+  const largo = (k) => clamp(3 + peso(k, txt(k)) / 70, 0, 10);
   const conTexto = (ks) => ks.filter((k) => txt(k).length > 0);
   const prom = (ks, f) => { const c = conTexto(ks); return c.length ? media(c.map(f)) : 6; };
   const baja = (s) => s.toLowerCase();
@@ -766,9 +768,9 @@ export function lecturaHeuristica(r = {}) {
   if (/no he encontrado|no ha llegado|no se ha dado/.test(baja(txt('soltero')))) auto -= 2;
   const RESP = /(me equivoqu|mi parte|reconozc|deb[ií]|aprend[ií]|ped[ií] perd[oó]n|fui yo|mi culpa)/g;
   const CULPA = /(por su culpa|me engañ|t[oó]xic|nunca me|siempre me|ella siempre|[ée]l siempre|loca|loco)/g;
-  const resTxt = baja(['discusion_hice', 'aprendi', 'desajuste'].map(txt).join(' '));
+  const resTxt = baja(['discusion_hice', 'aprendi', 'desajuste'].map(propio).join(' '));
   let resp = prom(['discusion_hice', 'aprendi', 'desajuste'], largo) + 1.2 * (resTxt.match(RESP) || []).length - 1.5 * (resTxt.match(CULPA) || []).length;
-  const cal = prom(['cuidado_texto', 'malinterpretan', 'carta'], largo) + ((baja(txt('cuidado_texto')).match(/acompañ|cuid|abraz|escuch|estuve/g) || []).length ? 1 : 0);
+  const cal = prom(['cuidado_texto', 'malinterpretan', 'carta'], largo) + ((baja(propio('cuidado_texto')).match(/acompañ|cuid|abraz|escuch|estuve/g) || []).length ? 1 : 0);
   let coh = 7;
   if (r.energia === 'solo' && arr(r.domingo_tipo).includes('fiesta')) coh -= 1.5;
   if (r.fe === 'atea' && arr(r.practicas).some((x) => x === 'oracion' || x === 'culto')) coh -= 1.5;
