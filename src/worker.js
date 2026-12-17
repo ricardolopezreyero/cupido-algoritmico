@@ -26,6 +26,7 @@ import { quienGtm, verGtm, marcarTarea, DOMINIOS_CASA } from './gtm.js';
 import { guardarPostulacion, avisoPostulacion, aQuienAvisar } from './ceo.js';
 import { listarCandidatos, moverCandidato, agregarCandidato } from './candidatos.js';
 import { paginaBuzon, paginaPanel, recibirCorreo, esSintetica } from './revision.js';
+import { contar, marcarHitos, embudoAdmin } from './embudo.js';
 import { faltaAceptar, registrarAceptacion, leerAceptacion, FALTA, misDatos, borrarCuenta, pedirDerecho, limpiarLoViejo, QUE_PIDE } from './legal.js';
 import { avisoDerecho, avisoBorrada, avisoRenovacion } from './legal-correos.js';
 import { mandar as correoSuelto } from './correos.js';   // un correo que no sale del catálogo: el aviso a quien administra
@@ -173,6 +174,8 @@ async function api(req, env, ctx, url) {
   let x;
 
   /* ── Acceso: correo (enlace mágico) o demo ─────────────────────────────── */
+  // La medición de /ricardo y /fernanda: un número más por día, sin correo ni IP (ver src/embudo.js)
+  if (ruta === '/api/embudo' && metodo === 'POST') { try { await contar(env, await leerJson(req, 500)); } catch { /* medir nunca rompe la página */ } return new Response(null, { status: 204 }); }
   if (ruta === '/api/entrar' && metodo === 'POST') {
     const b = await leerJson(req, 2000);
     const r = await pedirEnlace(env, req, url, b.correo, b.pista, b.acepto);
@@ -471,6 +474,7 @@ async function api(req, env, ctx, url) {
     if (!P && !b.nueva) return sinSesion();
     if (P && yo.sesion.demo && P.origen === 'demo') return error('En la cuenta demo el cuestionario ya está respondido. Crea tu cuenta con tu correo para responder el tuyo.', 403);
     const r = await guardarCuestionario(env, ctx, P, b);
+    if (P && !r.nueva) { try { await marcarHitos(env, await persona(env, P.id)); } catch (e) { console.error('hitos del embudo', e); } } // empezó, mitad, 43 de 43: la primera vez
     if (r.nueva) return json(r, 200, { 'set-cookie': cookieSesion(await entrarDemo(env, r.id), url) });
     return json(r);
   }
@@ -492,6 +496,7 @@ async function api(req, env, ctx, url) {
   const admin = await esAdmin(env, yo);
   const pideAdmin = (que) => error(`${que} pide entrar con una cuenta administradora.`, 403);
   if (ruta === '/api/admin/resumen' && metodo === 'GET') return json(await vistaAdmin(env, admin));
+  if (ruta === '/api/admin/embudo' && metodo === 'GET') return admin ? json(await embudoAdmin(env, Number(url.searchParams.get('dias')))) : json({ admin: false });
   if ((x = m(/^\/api\/admin\/par\/([a-z0-9]+)\/([a-z0-9]+)$/))) { const d = await detallePar(env, x[1], x[2], admin); return d ? json(d) : error('No existe ese par', 404); }
   if ((x = m(/^\/api\/admin\/persona\/([a-z0-9]+)$/))) { const d = await detallePersona(env, x[1], admin); return d ? json(d) : error('No existe', 404); }
   // Sin cuenta administradora la corrida es una demostración sobre la demo: no guarda ni avisa (ver correrFase)

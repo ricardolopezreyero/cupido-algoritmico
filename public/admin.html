@@ -35,6 +35,7 @@
       <a href="#coincidencias" data-s="coincidencias"><span class="ico">💘</span>Coincidencias</a>
       <a href="#personas" data-s="personas"><span class="ico">👥</span>Personas</a>
       <a href="#puertas" data-s="puertas"><span class="ico">🚪</span>Puertas</a>
+      <a href="#paginas" data-s="paginas"><span class="ico">📈</span>Páginas · embudo</a>
       <a href="#seguridad" data-s="seguridad"><span class="ico">👑</span>Aquí manda ella</a>
       <div class="sep">Motor</div>
       <a href="#laboratorio" data-s="laboratorio"><span class="ico">🧪</span>Laboratorio de pesos</a>
@@ -71,6 +72,7 @@ interruptorPrivado($('#priv-menu'), 'menu'); interruptorPrivado($('#priv-movil')
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 const cont = $('#contenido');
 let D = null, seccion = 'resumen', sondeo = null, ultimoEvento = 0;
+let diasEmbudo = 30; // la ventana del embudo de las páginas
 
 const DIM_BASE = {};
 async function cargar() { D = await api('/api/admin/resumen'); D.motor.dimensiones.forEach((d) => DIM_BASE[d.id] = d.base); ultimoEvento = D.bitacora[0]?.id || 0; }
@@ -121,6 +123,40 @@ const botonesMotor = `<button class="boton" data-accion="correr">⟳ Correr el m
 
 /* ═══ SECCIONES ═══════════════════════════════════════════════════════════ */
 const SECCIONES = {
+  // El embudo de /ricardo y /fernanda: de la visita a las 43 de 43. Solo números, nunca nombres (src/embudo.js)
+  async paginas() {
+    const E = await api(`/api/admin/embudo?dias=${diasEmbudo}`);
+    const titulo = cabeza('Páginas · embudo', 'De la visita a las 43 de 43, por página y por anuncio. Para ver en qué paso se cae la gente y cambiar justo eso.');
+    if (!E.admin) return titulo + '<section class="tarjeta"><p class="vacio">El embudo se ve solo con una cuenta administradora: son números del negocio.</p></section>';
+    const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+    const num = (n) => Number(n || 0).toLocaleString('es-MX');
+    const ventana = `<div class="emb-ventana">${[[7, '7 días'], [30, '30 días'], [90, '90 días'], [0, 'Todo']].map(([d, t]) => `<button type="button" class="chip ${d === E.dias ? 'ok' : 'gris'}" data-dias="${d}">${t}</button>`).join('')}<span class="seccion-sub">${E.desde ? `Desde el ${esc(E.desde)}` : 'Desde el principio'} · hoy ${esc(E.hoy)} (hora de México)</span></div>`;
+    const tarjeta = (P) => {
+      const v = P.pasos[0].n || 0, max = Math.max(1, ...P.pasos.map((x) => x.n));
+      // dónde se pierde más gente (de un paso al siguiente), contando solo pasos con algo antes
+      let peor = null;
+      P.pasos.forEach((x, i) => { if (!i) return; const ant = P.pasos[i - 1].n; if (ant >= 5) { const caida = 1 - x.n / ant; if (!peor || caida > peor.caida) peor = { caida, de: P.pasos[i - 1].t, a: x.t, ant, n: x.n }; } });
+      return `<section class="tarjeta"><h2>${esc(P.nombre)}</h2><p class="sub">/${esc(P.pagina)} · ${num(v)} visitas · ${num(P.pasos.at(-1).n)} terminaron sus 43 (${pct(P.pasos.at(-1).n, v)} % de las visitas)</p>
+        <div class="barras emb-barras">${P.pasos.map((x, i) => `<div class="barra-fila emb-fila" title="${esc(x.d)}"><span>${esc(x.t)}</span><div class="pista"><div class="relleno${i > 3 ? ' sube' : ''}" data-w="${(100 * x.n) / max}"></div></div><b>${num(x.n)}</b>
+          <small class="emb-pct">${i ? `${pct(x.n, P.pasos[i - 1].n)} % del paso anterior · ${pct(x.n, v)} % de las visitas` : x.d}</small></div>`).join('')}</div>
+        ${peor ? `<p class="emb-peor">🔎 <b>Donde más se cae:</b> de «${esc(peor.de)}» a «${esc(peor.a)}» se queda el ${Math.round(100 * peor.caida)} % (${num(peor.ant)} → ${num(peor.n)}). Ahí conviene el siguiente cambio.</p>` : '<p class="seccion-sub">Con pocos datos todavía: el «dónde se cae» aparece cuando un paso tenga al menos 5 personas.</p>'}
+        ${P.anuncios.length ? `<h3 style="margin:18px 0 6px">Por anuncio</h3><div style="overflow-x:auto"><table class="tabla"><thead><tr><th>Anuncio (utm_content)</th><th>Visitas</th><th>Pidieron enlace</th><th>Entraron</th><th>43 de 43</th><th>De visita a 43</th></tr></thead><tbody>
+          ${P.anuncios.map((a) => `<tr><td>${esc(a.anuncio)}</td><td>${num(a.visita)}</td><td>${num(a.pidio)}</td><td>${num(a.cuentas)}</td><td>${num(a.completas)}</td><td>${a.visita ? pct(a.completas, a.visita) + ' %' : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${P.dias.length ? `<h3 style="margin:18px 0 6px">Día por día</h3><div style="overflow-x:auto"><table class="tabla"><thead><tr><th>Día</th><th>Visitas</th><th>Formulario</th><th>Escribieron</th><th>Pidieron</th><th>Entraron</th><th>43 de 43</th></tr></thead><tbody>
+          ${P.dias.map((d) => { const c = E.cambios.filter((x) => x.dia === d.dia); return `<tr><td>${esc(d.dia)}${c.length ? ` <span class="chip ambar" title="${esc(c.map((x) => x.t).join(' · '))}">✎ cambio</span>` : ''}</td><td>${num(d.visita)}</td><td>${num(d.bajo)}</td><td>${num(d.escribio)}</td><td>${num(d.pidio)}</td><td>${num(d.cuentas)}</td><td>${num(d.completas)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+      </section>`;
+    };
+    return titulo + ventana + `<div class="rejilla-2">${E.paginas.map(tarjeta).join('')}</div>
+      <section class="tarjeta" style="margin-top:16px"><h2>Cómo se mide</h2><p class="sub">Para comparar antes y después de cada cambio</p>
+        <ul class="emb-como">
+          <li><b>Los primeros cuatro pasos</b> los cuenta la página: un número más por día, una vez por pestaña. Sin correo, sin IP, sin galletas nuevas.</li>
+          <li><b>Del «entraron» para abajo</b> salen de las cuentas que trajo cada página (la primera página por la que llegó cada quien), contadas por el día en que entraron. Así un día se lee como «de los que llegaron ese día, cuántos van en cada paso».</li>
+          <li><b>Las cuentas demo y las sintéticas no cuentan.</b> Un mismo correo que pide su enlace dos veces sí cuenta dos veces en «pidieron».</li>
+        </ul>
+        <h3 style="margin:14px 0 6px">Cambios a las páginas</h3>
+        <ul class="emb-como">${E.cambios.slice().reverse().map((c) => `<li><b>${esc(c.dia)}</b> · ${esc(c.t)}</li>`).join('')}</ul>
+      </section>`;
+  },
   async programa() {
     const [p, ap, pr] = await Promise.all([api('/api/programa'), api('/api/admin/aportes'), api('/api/admin/precios')]);
     const pesos = (n) => '$' + Number(n || 0).toLocaleString('es-MX');
@@ -341,6 +377,7 @@ const SECCIONES = {
 };
 
 const DESPUES = {
+  paginas() { animarBarras(); $$('[data-dias]').forEach((b) => b.onclick = () => { diasEmbudo = Number(b.dataset.dias); ir('paginas'); }); },
   correos() {
     const liga = (tipo, genero, discreto) => `/api/admin/correos/vista?tipo=${encodeURIComponent(tipo)}&genero=${genero}&discreto=${discreto ? 1 : 0}`;
     // uno, completo

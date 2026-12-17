@@ -83,3 +83,28 @@ export function arranque({ forma, entrada, nota, correo, formulario }) {
   });
 }
 // RLR
+
+/* ── La medición (16 dic 2026): cuántos llegan a cada paso, por página y por anuncio ──
+   Un número más por día y nada más: sin correo, sin IP, sin galletas nuevas. Una vez por pestaña
+   cada paso, para que recargar no infle nada. El tablero está en /admin#paginas. */
+export function medir(pagina, paso) {
+  try {
+    if (navigator.webdriver) return; // los robots de prueba no cuentan
+    const k = `cupido.medi.${pagina}.${paso}`;
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, '1');
+    const anuncio = document.cookie.match(/(?:^|;\s*)cupido_anu=([a-z0-9-]{2,60})/)?.[1] || '';
+    const cuerpo = JSON.stringify({ pagina, paso, anuncio });
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/api/embudo', new Blob([cuerpo], { type: 'application/json' })))) fetch('/api/embudo', { method: 'POST', body: cuerpo, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => {});
+  } catch { /* medir nunca estorba */ }
+}
+// visita al cargar, «llegó al formulario» cuando lo ve, «escribió» al primer dedazo en cualquiera de los dos campos
+export function medirPagina(pagina, { formulario, campos = [] }) {
+  medir(pagina, 'visita');
+  if (formulario && 'IntersectionObserver' in window) {
+    const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { medir(pagina, 'bajo'); o.disconnect(); } }, { threshold: 0.35 });
+    o.observe(formulario);
+  }
+  for (const c of campos) c?.addEventListener('input', () => medir(pagina, 'escribio'), { once: true });
+}
+// RLR

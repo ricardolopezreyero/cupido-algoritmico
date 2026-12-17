@@ -329,7 +329,7 @@
 // y una marca para saber que quien entra vino por él
 import { $, esc, api, avisar } from '/js/ui.js';
 import { montarLegal } from '/js/legal.js';
-import { arranque, vigilarCorreo, botonBuzon, sugerencia } from '/js/embudo.js';
+import { arranque, vigilarCorreo, botonBuzon, sugerencia, medir, medirPagina } from '/js/embudo.js';
 import { secreto } from '/js/intimo.js';
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 const PAGINA = 'ricardo';
@@ -405,6 +405,7 @@ const legal = montarLegal($('#legal'), $('#correo'));
 const pintaSugerencia = vigilarCorreo($('#correo'), $('#sugiere'), (s) => { $('#correo-arriba').value = s; });
 arranque({ forma: $('#arranque'), entrada: $('#correo-arriba'), nota: $('#sugiere-arriba'), correo: $('#correo'), formulario: $('#f-correo') });
 let avisadoPor = null;
+medirPagina(PAGINA, { formulario: $('#eres-tu'), campos: [$('#correo-arriba'), $('#correo')] }); // el tablero de esto vive en /admin#paginas
 $('#f-correo').onsubmit = async (e) => {
   e.preventDefault();
   const correo = $('#correo').value.trim();
@@ -416,6 +417,7 @@ $('#f-correo').onsubmit = async (e) => {
   try {
     const r = await api('/api/entrar', { correo, acepto });
     await legal.recordar(correo);
+    medir(PAGINA, 'pidio');
     $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2>
       <p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y empiezas: primero un recorrido corto de cómo funciona Cupido y luego las 43 preguntas.</p>
       ${botonBuzon(r.correo)}
