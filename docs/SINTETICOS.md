@@ -28,4 +28,12 @@ Lo que Cupido le manda a una persona sintética llega a su buzón (`/buzon`) sin
 1. En Cloudflare: Email Service → Email Routing → `capitaltorreon.com` → Settings → **Subdomains** → `cupido`. Solo el subdominio: el correo de `capitaltorreon.com` es de Google y no se toca.
 2. Mandar un correo a cualquiera de las 60 direcciones y verlo en su buzón. Desde ese momento, las páginas de revisión ya dicen que se les puede escribir.
 
-Las 60 direcciones ya están ligadas al Worker (`addresses` en `wrangler.jsonc`); lo único que falta la primera vez es el paso 1.
+Las 60 direcciones están ligadas al Worker (`addresses` en `wrangler.jsonc`).
+
+**Hecho el 16 de diciembre de 2026:** el subdominio `cupido` quedó prendido en Email Routing (61 reglas: las 60 y la de por defecto; el correo de `capitaltorreon.com` sigue en Google) y un correo de prueba desde fuera llegó a las 60 de 60. El aviso rojo «DNS misconfigured» de Cloudflare es por la raíz, que es de Google: no se toca.
+
+## Antes de mandarle accesos a quien revisa
+
+1. `node scripts/auditar-sinteticos.mjs <accesos.json>` (solo mira; debe salir todo bien).
+2. Lo que cambia datos (abrir una puerta, platicar, reportar, bloquear, decir que no) se prueba en parejas que no salgan en el correo, con una foto antes y después de `puertas`, `charlas`, `controles`, `bloqueos`, `avisos` y `buzon`, y se regresa tal cual. Ojo: al quitar un bloqueo el motor rehace los avisos de coincidencia de esa pareja.
+3. Al final se borran las sesiones y los correos de «aquí está tu enlace» que dejaron las pruebas, para que quien revisa encuentre todo limpio.
