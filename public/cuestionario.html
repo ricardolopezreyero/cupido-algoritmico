@@ -217,9 +217,12 @@ async function inicio() {
   const hechas = PREGUNTAS.filter(contestada).length;
   // lo que respondió en el recorrido (quién es y a quién busca) ya cuenta, pero todavía no «empezó» el cuestionario
   const empezado = hechas > 1 || lleno(R.edad);
+  // si llegó por la página de alguien (/ricardo, /fernanda), se le recuerda por qué está aquí
+  const por = previo.por ? `<p class="cuest-por">💘 Llegaste por <b>${esc(previo.por)}</b>. Al terminar tus 43, el motor los compara: si los dos pasan del 90 %, se conocen.</p>` : '';
   app.innerHTML = `<div class="intermedio">
     <div class="grande">💘</div>
     <h2>${empezado ? `Hola de nuevo${nombre ? ', ' + esc(nombre) : ''}` : `Ahora sí${nombre ? ', ' + esc(nombre) : ''}: tus 43 preguntas`}</h2>
+    ${hechas >= PREGUNTAS.length ? '' : por}
     ${empezado && hechas >= PREGUNTAS.length ? `<p>Tus <b>43 de 43</b> están completas y ya estás en el matching. Aquí puedes revisar o cambiar cualquier respuesta; al guardar, el motor vuelve a calcular.</p>` : empezado ? `<p>Llevas <b>${hechas} de 43</b>. Todo sigue exactamente donde lo dejaste.</p>
       <p>${T('Cuando termines, tu filtro se enciende: solo llega a tu puerta quien cruce el 90 % contigo.', 'Cuando termines, el motor te cruza con todas. Mientras tanto, todavía no llegas a nadie.', 'Cuando termines, el motor te cruza con todas las personas que buscan lo mismo que tú.')}</p>` : `
       <p>${lleno(R.genero) ? 'Lo que nos dijiste en el recorrido ya está guardado: empiezas con ventaja.' : 'No hay respuestas correctas: hay respuestas tuyas.'}</p>

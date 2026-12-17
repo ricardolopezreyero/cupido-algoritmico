@@ -188,6 +188,8 @@ export async function canjearCodigo(env, correoCrudo, codigoCrudo, invitadoPor =
 
 // Las páginas de una persona (/fernanda): quien entra desde ahí queda marcado, para saber que vino por ella
 export const PAGINAS = ['fernanda', 'ricardo'];
+// el nombre de la persona por la que llegó (para el cuestionario y el recordatorio), o null
+export const porPagina = (P) => { let p = null; try { p = JSON.parse(P?.ajustes || '{}').pagina; } catch {} return PAGINAS.includes(p) ? p[0].toUpperCase() + p.slice(1) : null; };
 // y si llegó por un anuncio (utm_content), cuál: así se sabe qué anuncio trae gente que sí entra
 export const paginaDe = (req) => {
   const c = req.headers.get('cookie') || '';

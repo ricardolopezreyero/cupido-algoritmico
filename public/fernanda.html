@@ -46,6 +46,12 @@
         <h1 class="pg-nombre">Fernanda</h1>
         <p class="pg-completo">Fernanda Iturbe Valenzuela <span class="pg-nacio">· nació en 1988</span></p>
         <p class="pg-frase">Entrena antes de que el día empiece, dirige marketing con la cabeza fría y en la noche se ríe con todo el cuerpo. <b>Lo tiene casi todo. Le falta con quién compartirlo.</b></p>
+        <form class="emb-arranque" id="arranque" novalidate>
+          <label for="correo-arriba">¿Eres tú? Descúbrelo en 43 preguntas</label>
+          <div class="emb-fila"><input id="correo-arriba" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" maxlength="254"><button class="boton" type="submit">Empezar →</button></div>
+          <p class="emb-sugiere" id="sugiere-arriba" hidden aria-live="polite"></p>
+          <p class="emb-nota">Gratis · sin contraseña · media hora, en una o varias veces: se guarda solo</p>
+        </form>
         <ul class="pg-chips">
           <li>🏋️ Entrena todos los días</li>
           <li>✈️ Colecciona países</li>
@@ -54,14 +60,13 @@
           <li>👨‍👩‍👧‍👦 Sueña con una familia grande</li>
         </ul>
         <div class="pg-acciones">
-          <a class="boton" href="#eres-tu">¿Eres tú? Descúbrelo en 43 preguntas →</a>
           <a class="enlace" href="#comparte">¿Pensaste en un amigo? Mándaselo</a>
           <a class="enlace" href="#como-es">Conócela primero ↓</a>
         </div>
         <ul class="fz-confianza"><li>🔒 Sin contraseña</li><li>💸 Gratis</li><li>🚫 Sin anuncios</li><li>👑 Aquí manda ella</li></ul>
       </div>
       <figure class="pg-foto-portada">
-        <img class="fz-ver" data-foto="cafe" src="/img/fernanda/cafe.jpg" width="960" height="1200" alt="Fernanda (su twin digital) sonriendo en la mesa de un café, con camisa de lino">
+        <img class="fz-ver" fetchpriority="high" data-foto="cafe" src="/img/fernanda/cafe.jpg" width="960" height="1200" alt="Fernanda (su twin digital) sonriendo en la mesa de un café, con camisa de lino">
         <figcaption class="pg-twin">✨ Su twin digital</figcaption>
         <span class="fz-flota fz-flota-1"><i class="pulso"></i>Busca algo serio</span>
         <span class="fz-flota fz-flota-2">📍 CDMX · 38</span>
@@ -180,10 +185,11 @@
 
       <div class="pg-forma" id="tarjeta-correo">
         <h2>¿Y si eres tú?</h2>
-        <p class="sub">Solo hay una forma de saberlo. Entra con tu correo, sin contraseña, y contesta las 43 preguntas. Es gratis y sin anuncios.</p>
+        <p class="sub">Solo hay una forma de saberlo. Entra con tu correo, sin contraseña, y contesta las 43 preguntas. Es gratis y sin anuncios. Calcula media hora, en una o varias veces: todo se guarda solo.</p>
         <ul class="fz-sellos"><li>🔒 Sin contraseña</li><li>🤫 Tus respuestas no se publican</li><li>👑 Aquí manda ella</li></ul>
         <form id="f-correo" novalidate>
           <div class="campo"><label for="correo">Tu correo</label><input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required maxlength="254"></div>
+          <p class="emb-sugiere" id="sugiere" hidden aria-live="polite"></p>
           <div id="legal"></div>
           <button class="boton" type="submit" id="btn-correo">Quiero saber si soy yo →</button>
           <p class="nota-entrar">Te cuesta un rato de honestidad. Lo que está en juego vale mucho más.</p>
@@ -257,6 +263,7 @@
 // y una marca para saber que quien entra vino por ella
 import { $, esc, api, avisar } from '/js/ui.js';
 import { montarLegal } from '/js/legal.js';
+import { arranque, vigilarCorreo, botonBuzon, sugerencia } from '/js/embudo.js';
 const _RLR = 'Ricardo López Reyero', _k = 'EYE', _rev = 181218;
 const PAGINA = 'fernanda';
 // si llegó por un anuncio, se recuerda cuál (utm_content) durante 30 días; nada más
@@ -276,10 +283,15 @@ $('#comp-mas').onclick = async () => {
 };
 const marcar = () => { document.cookie = `cupido_pag=${PAGINA}; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
 const legal = montarLegal($('#legal'), $('#correo'));
+// los detallitos del embudo: el correo se puede escribir arriba, y si trae un error de dedo se avisa antes de mandar
+const pintaSugerencia = vigilarCorreo($('#correo'), $('#sugiere'), (s) => { $('#correo-arriba').value = s; });
+arranque({ forma: $('#arranque'), entrada: $('#correo-arriba'), nota: $('#sugiere-arriba'), correo: $('#correo'), formulario: $('#f-correo') });
+let avisadoPor = null;
 $('#f-correo').onsubmit = async (e) => {
   e.preventDefault();
   const correo = $('#correo').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(correo)) { avisar('Ese correo no se ve bien. Revísalo.'); $('#correo').focus(); return; }
+  if (sugerencia(correo) && avisadoPor !== correo) { avisadoPor = correo; pintaSugerencia(); $('#sugiere').scrollIntoView({ block: 'center' }); return; } // una sola vez: si así está bien, el segundo toque lo manda
   const acepto = await legal.listo(); if (!acepto) return;
   const b = $('#btn-correo'); b.disabled = true; b.textContent = 'Mandando…';
   marcar();
@@ -288,6 +300,7 @@ $('#f-correo').onsubmit = async (e) => {
     await legal.recordar(correo);
     $('#tarjeta-correo').innerHTML = `<div class="enviado"><div class="grande">📬</div><h2>Revisa tu correo</h2>
       <p>Te mandamos tu enlace a <b>${esc(r.correo)}</b>. Ábrelo y empiezas: primero un recorrido corto de cómo funciona Cupido y luego las 43 preguntas.</p>
+      ${botonBuzon(r.correo)}
       <form id="f-codigo" class="codigo-caja" novalidate>
         <label for="codigo"><b>¿El enlace abrió en otro lado?</b> Escribe aquí el código de ocho números que viene en ese mismo correo:</label>
         <div class="codigo-fila"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="9" placeholder="0000 0000" aria-label="Código de ocho números"><button class="boton" type="submit" id="btn-codigo">Entrar</button></div>

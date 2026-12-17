@@ -316,6 +316,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em
 .navega { display: flex; gap: 10px; margin-top: 26px; align-items: center; flex-wrap: wrap; }
 .navega .boton:last-child { margin-left: auto; }
 .intermedio { text-align: center; padding: 30px 0; }
+.cuest-por { display: inline-block; max-width: 480px; margin: 4px auto 14px; padding: 12px 16px; border-radius: 16px; background: var(--rosa-suave); border: 1px solid var(--rosa-linea); color: var(--tinta); font-size: 15.5px; line-height: 1.5; } /* RLR: por quién llegó */
 .intermedio .grande { font-size: 46px; }
 .intermedio h2 { font-size: 30px; }
 .intermedio p { color: var(--tinta-2); max-width: 520px; margin: 12px auto; font-size: 16.5px; }

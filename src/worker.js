@@ -7,7 +7,7 @@
    ───────────────────────────────────────────────────────────────────────────── */
 // RLR
 import { asegurar, vistaPersona, vistaAdmin, verBitacora, detallePar, detallePersona, persona, decidir, correrFase, reiniciarDemo, guardarCuestionario, anotar, recalcularTodo } from './datos.js';
-import { quien, entrarDemo, pedirEnlace, canjearEnlace, canjearCodigo, cerrarSesion, cookieSesion, DEMO_ID, paginaDe, entrarRevision } from './acceso.js';
+import { quien, entrarDemo, pedirEnlace, canjearEnlace, canjearCodigo, cerrarSesion, cookieSesion, DEMO_ID, paginaDe, porPagina, entrarRevision } from './acceso.js';
 import { publicar, moderar, paginaLista, paginaArticulo, CATEGORIAS } from './articulos.js';
 import { guardarMedio, borrarMedio, mediosDe, servirMedio } from './medios.js';
 import { albumDe, cambiar as cambiarAlbum, dondeCaras, leer as leerAlbum, leerPendientes, ordenar as ordenarAlbum, ponerPieza, quitar as quitarAlbum, servirAlbum } from './album.js';
@@ -77,7 +77,7 @@ export default {
       const P = await persona(env, fila.id);
       const av = avance(P.r);
       // se cuentan preguntas, no partes: la persona sabe que son 43
-      await correoA(env, P, 'recordatorio', { faltan: Math.max(1, av.preguntasFaltan), pct: av.pct }, { cadaMinutos: 60 * 24 * 3650 });
+      await correoA(env, P, 'recordatorio', { faltan: Math.max(1, av.preguntasFaltan), pct: av.pct, por: porPagina(P) }, { cadaMinutos: 60 * 24 * 3650 }); // si llegó por la página de alguien, el recordatorio lo nombra
     }
     await hitosDelDia(env); // aniversarios de las charlas
     await limpiarSubidas(env); // lo que se quedó a medias no ocupa espacio
@@ -462,7 +462,7 @@ async function api(req, env, ctx, url) {
   /* ── Cuestionario conectado ─────────────────────────────────────────────── */
   if (ruta === '/api/cuestionario' && metodo === 'GET') {
     if (!yo) return sinSesion();
-    return json({ id: yo.P.id, nombre: yo.P.nombre === 'Sin nombre' ? '' : yo.P.nombre, respuestas: yo.P.r, completo: !!yo.P.completo, sesion: yo.sesion, ficticia: yo.P.origen === 'demo', voces: await misVoces(env, yo.P.id) });
+    return json({ id: yo.P.id, nombre: yo.P.nombre === 'Sin nombre' ? '' : yo.P.nombre, respuestas: yo.P.r, completo: !!yo.P.completo, sesion: yo.sesion, ficticia: yo.P.origen === 'demo', voces: await misVoces(env, yo.P.id), por: porPagina(yo.P) });
   }
   if (ruta === '/api/cuestionario' && metodo === 'POST') {
     const b = await leerJson(req);

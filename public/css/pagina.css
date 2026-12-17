@@ -118,3 +118,18 @@
 .pg-comparte-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
 .pg-acciones .enlace { font-size: 15px; }
 /* fin · RLR */
+
+/* los detallitos del embudo (RLR · 16 dic 2026): el correo arriba, el aviso de error de dedo y cuánto tarda */
+.emb-arranque { margin: 0 0 18px; max-width: 470px; }
+.emb-arranque label { display: block; font-weight: 700; font-size: 15.5px; margin-bottom: 8px; color: var(--tinta); }
+.emb-fila { display: flex; gap: 8px; background: var(--blanco); border: 1.5px solid var(--rosa-linea); border-radius: 999px; padding: 6px; box-shadow: var(--sombra); }
+.emb-fila:focus-within { border-color: var(--rosa); }
+.emb-fila input { flex: 1; min-width: 0; border: 0; background: none; padding: 0 14px; font: 500 16px/1 var(--sans); color: var(--tinta); outline: none; }
+.emb-fila .boton { flex: none; white-space: nowrap; }
+.emb-nota { margin: 8px 0 0 14px; font-size: 13.5px; color: var(--gris); }
+.emb-sugiere { margin: 8px 0 0 14px; font-size: 14.5px; color: var(--tinta); }
+.emb-sugiere:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.emb-corrige { min-height: 32px; padding: 4px 12px; border: 1px solid var(--rosa-linea); border-radius: 999px; background: var(--rosa-suave); color: var(--rosa-osc); font: 600 13.5px/1.2 var(--sans); cursor: pointer; }
+.pg-forma .emb-sugiere { margin-left: 0; }
+@media (max-width: 420px) { .emb-fila { flex-direction: column; border-radius: 22px; } .emb-fila input { padding: 12px 10px; } .emb-fila .boton { width: 100%; justify-content: center; } }
+/* fin · RLR */

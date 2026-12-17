@@ -95,6 +95,8 @@ const ESPERA = 3; // segundos mínimos por pantalla, el ritmo de Cupido
 let sesion = null; // { demo, completo, nombre, ajustes } o null sin cuenta
 let V = null;
 try { V = await api('/api/yo'); sesion = { demo: !!V.sesion?.demo, completo: !!V.persona?.completo, nombre: V.persona?.nombreCorto || '', ajustes: V.ajustes || {} }; } catch {}
+// si llegó por la página de alguien (/ricardo, /fernanda), el primer paso se lo recuerda: es lo que lo trajo aquí
+const POR = /^[a-z]{3,20}$/.test(sesion.ajustes?.pagina || '') ? sesion.ajustes.pagina[0].toUpperCase() + sesion.ajustes.pagina.slice(1) : null;
 const real = !!sesion && !sesion.demo;
 // El recorrido pasa una vez por computadora: si aquí ya lo terminó una cuenta, las que entren después pasan directo
 const YA_AQUI = /(?:^|;\s*)cupido_rec=1/.test(document.cookie);
@@ -240,7 +242,7 @@ function pintar(dir = 1) {
   const p = PASO, final = i === N - 1;
   const num = P.filter((x) => x.id !== 'quien').indexOf(p) + 1; // la pregunta de quién llega va antes: las pantallas numeradas son siete
   lienzo.innerHTML = `<section class="bv-paso ${dir > 0 ? 'entra' : 'entra-atras'}">
-    <div class="bv-texto"><p class="eyebrow">${num ? `Paso ${num} de 7` : 'Antes de empezar'} · ${p.eyebrow}</p><h1>${p.t}</h1><p class="lead">${p.p}</p>${p.extra || ''}</div>
+    <div class="bv-texto"><p class="eyebrow">${num ? `Paso ${num} de 7` : 'Antes de empezar'} · ${p.eyebrow}</p><h1>${p.t}</h1><p class="lead">${p.p}</p>${p.id === 'quien' && POR ? `<p class="cuest-por">💘 Llegaste por <b>${esc(POR)}</b>. Primero, un recorrido corto de cómo funciona Cupido; luego tus 43 preguntas.</p>` : ''}${p.extra || ''}</div>
     <div class="bv-demo"><div class="bv-demo-in">${p.demo}</div><p class="bv-nota">${p.nota}</p></div>
   </section>`;
   $('#bv-relleno').style.width = ((i + 1) / N * 100) + '%';
