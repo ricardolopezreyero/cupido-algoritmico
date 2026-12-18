@@ -1,0 +1,11 @@
+# Cupido Algorítmico · RLR · EYE · 181218
+# Páginas públicas sí; datos internos (api, admin, docs) no.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /gtm
+Disallow: /docs/
+Disallow: /entrar
+
+Sitemap: https://capitaltorreon.com/sitemaps/cupido.xml
