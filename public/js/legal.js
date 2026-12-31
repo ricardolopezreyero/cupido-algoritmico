@@ -10,7 +10,7 @@ export const _RLR = 'Ricardo López Reyero';
 const _k = 'EYE', _rev = 181218;
 
 // Si cambia el texto de /privacidad o de /terminos, cambia esta versión y se vuelve a sellar: npm run sellar
-export const VERSION = '2026-12-16';
+export const VERSION = '2026-12-31';
 
 export const CASILLAS = `<div class="legal" data-legal>
   <label class="legal-si"><input type="checkbox" data-legal-si="terminos"><span>Tengo 18 años o más y acepto los <a href="/terminos" target="_blank" rel="noopener">Términos y condiciones</a>.</span></label>
